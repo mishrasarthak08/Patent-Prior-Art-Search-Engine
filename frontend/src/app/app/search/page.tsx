@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { getApiBaseUrl, getAuthHeaders, isConfidentialMode } from "@/lib/api";
+import { cleanPatentExcerpt, formatElementCode } from "@/lib/formatPatent";
 import { ATELIER_EASE, HighlightQuote } from "@/components/motion/AtelierMotion";
 
 const SAMPLE_CLAIMS = {
@@ -699,10 +700,10 @@ export default function PriorArtSearchPage() {
                 </span>
                 {compareSelection.length === 2 ? (
                   <Link
-                    href={`/app/compare?a=${encodeURIComponent(compareSelection[0])}&b=${encodeURIComponent(compareSelection[1])}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[4px] bg-[#1F4EB8] text-[#FAF7F0] font-mono text-[11px] font-semibold hover:bg-[#173D96] transition-colors"
+                    href={`/app/explorer?tab=compare&a=${encodeURIComponent(compareSelection[0])}&b=${encodeURIComponent(compareSelection[1])}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[4px] bg-[#1D4ED8] text-[#FAF7F0] font-mono text-[11px] font-semibold hover:bg-[#163EAB] transition-colors"
                   >
-                    <GitCompare className="h-3.5 w-3.5" />
+                    <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />
                     Compare {compareSelection[0]} vs {compareSelection[1]} &rarr;
                   </Link>
                 ) : (
@@ -753,8 +754,8 @@ export default function PriorArtSearchPage() {
                       </h3>
 
                       {doc.abstract && (
-                        <p className="text-[11px] text-[#544E45] mt-1.5 line-clamp-2 leading-relaxed">
-                          {doc.abstract}
+                        <p className="text-[11px] text-[#524B42] mt-1.5 line-clamp-2 leading-relaxed">
+                          {cleanPatentExcerpt(doc.abstract)}
                         </p>
                       )}
 
@@ -844,21 +845,21 @@ export default function PriorArtSearchPage() {
                       .map((chart: any, i: number) => (
                         <div key={i} className="p-3 border border-[#E3DAC9] bg-[#F7F3EB] rounded-[5px] space-y-2 text-xs">
                           <div className="flex items-center justify-between">
-                            <span className="font-mono text-[10px] font-bold text-[#1F4EB8]">
-                              Limitation [{chart.element_id}]
+                            <span className="font-mono text-[10px] font-bold text-[#1D4ED8]">
+                              [{formatElementCode(chart.element_id)}]
                             </span>
                             <span
                               className={`font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-[3px] ${
                                 chart.support_level === "DIRECTLY_SUPPORTED"
                                   ? "badge-verified"
-                                  : "bg-[#FDF4E1] text-[#8F5906] border border-[#F1D48F]"
+                                  : "bg-[#FDF2DA] text-[#8A5103] border border-[#EFCE88]"
                               }`}
                             >
                               {chart.support_level}
                             </span>
                           </div>
 
-                          {chart.exact_quote && <HighlightQuote quote={chart.exact_quote} />}
+                          {chart.exact_quote && <HighlightQuote quote={cleanPatentExcerpt(chart.exact_quote)} />}
 
                           <div className="flex items-center justify-between text-[10px] font-mono text-[#8A8275] pt-0.5">
                             <span>{chart.passage_location || "Specification"}</span>

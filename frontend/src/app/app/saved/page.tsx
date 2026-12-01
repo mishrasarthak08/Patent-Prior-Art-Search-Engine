@@ -110,10 +110,10 @@ export default function SavedPublicationsPage() {
           <div className="flex flex-wrap items-center gap-2.5">
             {compareIds.length === 2 && (
               <Link
-                href={`/app/compare?a=${encodeURIComponent(compareIds[0])}&b=${encodeURIComponent(compareIds[1])}`}
-                className="px-3.5 py-2 text-xs font-semibold rounded-[5px] bg-[#1F4EB8] text-[#FAF7F0] hover:bg-[#173D96] flex items-center gap-1.5 transition-colors"
+                href={`/app/explorer?tab=compare&a=${encodeURIComponent(compareIds[0])}&b=${encodeURIComponent(compareIds[1])}`}
+                className="px-3.5 py-2 text-xs font-semibold rounded-[5px] bg-[#1D4ED8] text-[#FAF7F0] hover:bg-[#163EAB] flex items-center gap-1.5 transition-colors"
               >
-                <GitCompare className="h-3.5 w-3.5" />
+                <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />
                 Compare {compareIds[0]} vs {compareIds[1]}
               </Link>
             )}

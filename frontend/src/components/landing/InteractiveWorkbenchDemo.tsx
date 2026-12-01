@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, AlertCircle, Flag } from "lucide-react";
-import { ATELIER_EASE, HighlightQuote } from "@/components/motion/AtelierMotion";
+import { ATELIER_EASE, HighlightQuote, InkStampBadge } from "@/components/motion/AtelierMotion";
 
 interface Limitation {
   id: string;
@@ -210,6 +210,7 @@ export function InteractiveWorkbenchDemo() {
   const activeCandidate = matter.candidates.find((c) => c.docId === selectedCandidateId) || matter.candidates[0];
   const activeEvidence = activeCandidate.matchedEvidence[activeLimitationId];
   const currentDecision = reviewStatus[`${activeLimitationId}-${activeCandidate.docId}`] || "UNREVIEWED";
+  const mappedCount = Object.keys(activeCandidate.matchedEvidence).length;
 
   const handleDecision = (decision: string) => {
     const key = `${activeLimitationId}-${activeCandidate.docId}`;
@@ -217,19 +218,19 @@ export function InteractiveWorkbenchDemo() {
   };
 
   return (
-    <div className="rounded-[8px] border border-[#CFC3AD] bg-[#FFFDF8] shadow-xs overflow-hidden">
+    <div className="atelier-frame overflow-hidden">
       {/* Control Ribbon */}
-      <div className="border-b border-[#E3DAC9] bg-[#EFE9DC] px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="border-b border-[#161412] bg-[#172030] px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-[#FAF7F0]">
         <div className="flex items-center gap-3">
-          <span className="font-mono text-[10px] font-bold text-[#FAF7F0] bg-[#1F4EB8] px-2.5 py-1 rounded-[4px]">
+          <span className="font-mono text-[10px] font-bold text-[#172030] bg-[#FCEEC7] px-2.5 py-1 rounded-[4px]">
             SAMPLE BENCHMARK
           </span>
-          <span className="text-xs font-mono text-[#544E45]">
-            Test atomic limitation matching &amp; human sign-off
+          <span className="text-xs font-mono text-[#EDE5D5]">
+            Inspect limitation coverage &amp; record practitioner sign-off
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 bg-[#FFFDF8] p-1 rounded-[5px] border border-[#CFC3AD]">
+        <div className="flex flex-wrap items-center gap-1.5 bg-[#0F172A] p-1 rounded-[5px] border border-[#334155]">
           {(["battery", "ai", "therapeutics"] as const).map((key) => {
             const active = activeMatterKey === key;
             return (
@@ -243,14 +244,14 @@ export function InteractiveWorkbenchDemo() {
                   setSelectedCandidateId(m.candidates[0].docId);
                 }}
                 className={`relative px-3 py-1 rounded-[4px] font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
-                  active ? "text-[#FAF7F0]" : "text-[#544E45] hover:text-[#181613]"
+                  active ? "text-[#161412]" : "text-[#CBBFA7] hover:text-[#FAF7F0]"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="demoDomainPill"
                     transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                    className="absolute inset-0 rounded-[4px] bg-[#181613]"
+                    className="absolute inset-0 rounded-[4px] bg-[#FCEEC7]"
                   />
                 )}
                 <span className="relative z-10">{DEMO_MATTERS[key].label}</span>
@@ -260,11 +261,30 @@ export function InteractiveWorkbenchDemo() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[480px]">
+      {/* Coverage Progress Ribbon */}
+      <div className="border-b border-[#D8CCB6] bg-[#EDE5D5] px-6 py-2 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] tabular-nums">
+        <span className="text-[#524B42]">
+          ACTIVE CANDIDATE: <strong className="text-[#161412]">{activeCandidate.docId}</strong> &middot; {activeCandidate.jurisdiction}
+        </span>
+        <div className="flex items-center gap-3">
+          <span className="text-[#161412] font-bold">
+            {mappedCount} / {matter.limitations.length} CLAUSES MATCHED
+          </span>
+          <div className="w-24 h-2 rounded-[2px] bg-[#FFFDF9] border border-[#CBBFA7] overflow-hidden">
+            <motion.div
+              animate={{ width: `${Math.round((mappedCount / matter.limitations.length) * 100)}%` }}
+              transition={{ duration: 0.35, ease: ATELIER_EASE }}
+              className="h-full bg-[#147D55]"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[465px]">
         {/* Left 4 Columns: Claim Limitations */}
-        <div className="lg:col-span-4 p-5 bg-[#F7F3EB] border-b lg:border-b-0 lg:border-r border-[#E3DAC9] space-y-4">
-          <div className="flex items-center justify-between font-mono text-[10px] text-[#8A8275]">
-            <span className="font-bold text-[#181613]">01. LIMITATION TREE</span>
+        <div className="lg:col-span-4 p-5 bg-[#F6F1E7] border-b lg:border-b-0 lg:border-r border-[#CBBFA7] space-y-4">
+          <div className="flex items-center justify-between font-mono text-[10px] text-[#6E6659]">
+            <span className="font-bold text-[#161412]">01. LIMITATION TREE</span>
             <span>{matter.limitations.length} CLAUSES</span>
           </div>
 
@@ -277,38 +297,38 @@ export function InteractiveWorkbenchDemo() {
                   key={elem.id}
                   type="button"
                   onClick={() => setActiveLimitationId(elem.id)}
-                  className={`w-full text-left p-3 rounded-[6px] border cursor-pointer transition-all space-y-1.5 ${
+                  className={`w-full text-left p-3 rounded-[6px] border cursor-pointer transition-colors space-y-1.5 ${
                     isSelected
-                      ? "bg-[#FFFDF8] border-[#1F4EB8] shadow-2xs ring-1 ring-[#1F4EB8]"
-                      : "bg-[#FFFDF8]/75 border-[#E3DAC9] hover:border-[#CFC3AD] hover:bg-[#FFFDF8]"
+                      ? "bg-[#FFFDF9] border-[#1D4ED8] shadow-[2px_2px_0_0_#1D4ED8]"
+                      : "bg-[#FFFDF9]/80 border-[#E1D7C4] hover:border-[#CBBFA7] hover:bg-[#FFFDF9]"
                   }`}
                 >
                   <div className="flex items-center justify-between font-mono text-[10px]">
-                    <span className="font-bold text-[#1F4EB8]">[{elem.id}] {elem.type}</span>
+                    <span className="font-bold text-[#1D4ED8]">[{elem.id}] {elem.type}</span>
                     {hasMatch ? (
-                      <span className="text-[#1B7A54] font-bold flex items-center gap-1">
-                        <Check className="h-3 w-3" /> MAPPED
+                      <span className="text-[#0E583B] font-bold flex items-center gap-1">
+                        <Check className="h-3 w-3 text-[#147D55]" aria-hidden="true" /> MAPPED
                       </span>
                     ) : (
-                      <span className="text-[#8A8275]">UNMATCHED</span>
+                      <span className="text-[#847B6D]">NO MATCH</span>
                     )}
                   </div>
-                  <p className="text-xs text-[#181613] leading-relaxed line-clamp-2">{elem.text}</p>
+                  <p className="text-xs text-[#161412] leading-relaxed line-clamp-2">{elem.text}</p>
                 </button>
               );
             })}
           </div>
 
-          <div className="pt-2 border-t border-[#E3DAC9] text-[10px] font-mono text-[#544E45] flex items-center justify-between">
+          <div className="pt-2 border-t border-[#D8CCB6] text-[10px] font-mono text-[#524B42] flex items-center justify-between">
             <span>{matter.cpc}</span>
-            <span className="text-[#CC4B24] font-bold">{matter.domain}</span>
+            <span className="text-[#D64928] font-bold">{matter.domain}</span>
           </div>
         </div>
 
         {/* Middle 4 Columns: Retrieved Candidates */}
-        <div className="lg:col-span-4 p-5 border-b lg:border-b-0 lg:border-r border-[#E3DAC9] space-y-4 bg-[#FFFDF8]">
-          <div className="flex items-center justify-between font-mono text-[10px] text-[#8A8275]">
-            <span className="font-bold text-[#181613]">02. RANKED PUBLICATIONS</span>
+        <div className="lg:col-span-4 p-5 border-b lg:border-b-0 lg:border-r border-[#CBBFA7] space-y-4 bg-[#FFFDF9]">
+          <div className="flex items-center justify-between font-mono text-[10px] text-[#6E6659]">
+            <span className="font-bold text-[#161412]">02. RANKED PUBLICATIONS</span>
             <span>{matter.candidates.length} CANDIDATES</span>
           </div>
 
@@ -320,22 +340,22 @@ export function InteractiveWorkbenchDemo() {
                   key={cand.docId}
                   type="button"
                   onClick={() => setSelectedCandidateId(cand.docId)}
-                  className={`w-full text-left p-3.5 rounded-[6px] border cursor-pointer transition-all space-y-2 ${
+                  className={`w-full text-left p-3.5 rounded-[6px] border cursor-pointer transition-colors space-y-2 ${
                     isSelected
-                      ? "bg-[#F7F3EB] border-[#181613] ring-1 ring-[#181613]"
-                      : "bg-[#FFFDF8] border-[#E3DAC9] hover:border-[#CFC3AD]"
+                      ? "bg-[#F6F1E7] border-[#161412] shadow-[2px_2px_0_0_#161412]"
+                      : "bg-[#FFFDF9] border-[#E1D7C4] hover:border-[#CBBFA7]"
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-mono font-bold text-[#181613]">{cand.docId}</span>
-                    <span className="font-mono text-[10px] text-[#1F4EB8] bg-[#EAEFFC] border border-[#B8C8F5] px-2 py-0.5 rounded-[3px] font-bold">
+                    <span className="font-mono font-bold text-[#161412]">{cand.docId}</span>
+                    <span className="font-mono text-[10px] text-[#1D4ED8] bg-[#E8EFFC] border border-[#B3C6F5] px-2 py-0.5 rounded-[3px] font-bold tabular-nums">
                       SCORE {(cand.score * 100).toFixed(1)}%
                     </span>
                   </div>
-                  <h5 className="text-xs font-semibold text-[#181613] leading-snug line-clamp-2">
+                  <h5 className="text-xs font-semibold text-[#161412] leading-snug line-clamp-2">
                     {cand.title}
                   </h5>
-                  <div className="flex items-center justify-between text-[11px] font-mono text-[#8A8275]">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-[#6E6659]">
                     <span className="truncate pr-2">{cand.assignee}</span>
                     <span>{cand.date}</span>
                   </div>
@@ -346,12 +366,12 @@ export function InteractiveWorkbenchDemo() {
         </div>
 
         {/* Right 4 Columns: Certified Evidence & Decision */}
-        <div className="lg:col-span-4 p-5 bg-[#F7F3EB] flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-4 p-5 bg-[#F6F1E7] flex flex-col justify-between space-y-4">
           <div className="space-y-3">
             <div className="flex items-center justify-between font-mono text-[10px]">
-              <span className="font-bold text-[#181613]">03. VERBATIM EVIDENCE</span>
+              <span className="font-bold text-[#161412]">03. VERBATIM EVIDENCE</span>
               <span className="badge-verified">
-                <Check className="h-3 w-3" /> VERIFIED
+                <Check className="h-3 w-3" aria-hidden="true" /> VERIFIED
               </span>
             </div>
 
@@ -365,52 +385,51 @@ export function InteractiveWorkbenchDemo() {
                   transition={{ duration: 0.2, ease: ATELIER_EASE }}
                   className="space-y-3"
                 >
-                  <div className="p-3 rounded-[5px] bg-[#FFFDF8] border border-[#E3DAC9] space-y-2">
-                    <div className="flex items-center justify-between font-mono text-[10px] text-[#8A8275]">
-                      <span className="font-bold text-[#1F4EB8]">{activeEvidence.paragraph}</span>
+                  <div className="p-3 rounded-[5px] bg-[#FFFDF9] border border-[#D8CCB6] space-y-2">
+                    <div className="flex items-center justify-between font-mono text-[10px] text-[#6E6659] tabular-nums">
+                      <span className="font-bold text-[#1D4ED8]">{activeEvidence.paragraph}</span>
                       <span>chars {activeEvidence.charStart}–{activeEvidence.charEnd}</span>
                     </div>
                     <HighlightQuote quote={activeEvidence.quote} />
                   </div>
 
                   {/* Practitioner Review Sign-Off */}
-                  <div className="p-3.5 rounded-[5px] bg-[#FFFDF8] border border-[#CFC3AD] space-y-2.5">
+                  <div className="p-3.5 rounded-[5px] bg-[#FFFDF9] border border-[#CBBFA7] space-y-2.5">
                     <div className="flex items-center justify-between font-mono text-[10px]">
-                      <span className="font-bold text-[#181613]">PRACTITIONER SIGN-OFF:</span>
-                      <span
-                        className={`font-bold ${
+                      <span className="font-bold text-[#161412]">COUNSEL SIGN-OFF:</span>
+                      <InkStampBadge
+                        label={currentDecision}
+                        tone={
                           currentDecision === "ACCEPTED"
-                            ? "text-[#1B7A54]"
+                            ? "verified"
                             : currentDecision === "FLAGGED"
-                            ? "text-[#C47D0E]"
-                            : "text-[#8A8275]"
-                        }`}
-                      >
-                        {currentDecision}
-                      </span>
+                            ? "warning"
+                            : "neutral"
+                        }
+                      />
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
                         onClick={() => handleDecision("ACCEPTED")}
-                        className={`px-2.5 py-1.5 rounded-[4px] font-mono text-[11px] font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1 ${
+                        className={`px-2.5 py-1.5 rounded-[4px] font-mono text-[11px] font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1 border ${
                           currentDecision === "ACCEPTED"
-                            ? "bg-[#1B7A54] text-[#FFFDF8]"
-                            : "bg-[#E7F6EF] text-[#12583C] border border-[#A6DEC3] hover:bg-[#d5efe2]"
+                            ? "bg-[#147D55] text-[#FFFDF9] border-[#161412]"
+                            : "bg-[#E5F5EE] text-[#0E583B] border-[#A0DAC1] hover:bg-[#d5efe2]"
                         }`}
                       >
-                        <Check className="h-3 w-3" /> ACCEPT
+                        <Check className="h-3 w-3" aria-hidden="true" /> ACCEPT
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDecision("FLAGGED")}
-                        className={`px-2.5 py-1.5 rounded-[4px] font-mono text-[11px] font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1 ${
+                        className={`px-2.5 py-1.5 rounded-[4px] font-mono text-[11px] font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1 border ${
                           currentDecision === "FLAGGED"
-                            ? "bg-[#C47D0E] text-[#FFFDF8]"
-                            : "bg-[#FDF4E1] text-[#8F5906] border border-[#F1D48F] hover:bg-[#faeac7]"
+                            ? "bg-[#D98B14] text-[#FFFDF9] border-[#161412]"
+                            : "bg-[#FDF2DA] text-[#8A5103] border-[#EFCE88] hover:bg-[#faeac7]"
                         }`}
                       >
-                        <Flag className="h-3 w-3" /> FLAG
+                        <Flag className="h-3 w-3" aria-hidden="true" /> FLAG
                       </button>
                     </div>
                   </div>
@@ -420,13 +439,13 @@ export function InteractiveWorkbenchDemo() {
                   key="no-evidence"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="p-6 rounded-[5px] bg-[#FFFDF8] border border-dashed border-[#CFC3AD] text-center space-y-2"
+                  className="p-6 rounded-[5px] bg-[#FFFDF9] border border-dashed border-[#CBBFA7] text-center space-y-2"
                 >
-                  <AlertCircle className="h-6 w-6 text-[#8A8275] mx-auto" />
-                  <p className="text-xs text-[#544E45]">
+                  <AlertCircle className="h-6 w-6 text-[#847B6D] mx-auto" aria-hidden="true" />
+                  <p className="text-xs text-[#524B42]">
                     No direct passage mapped for limitation [{activeLimitationId}] in {activeCandidate.docId}.
                   </p>
-                  <span className="font-mono text-[10px] text-[#CC4B24] block">
+                  <span className="font-mono text-[10px] text-[#D64928] block">
                     Try limitation [1.1] or [1.2] above
                   </span>
                 </motion.div>
@@ -434,10 +453,10 @@ export function InteractiveWorkbenchDemo() {
             </AnimatePresence>
           </div>
 
-          <div className="pt-3 border-t border-[#E3DAC9] flex items-center justify-between text-xs">
-            <span className="font-mono text-[10px] text-[#8A8275]">Live Workbench Runs Full Corpus</span>
-            <Link href="/app/search" className="font-semibold text-[#1F4EB8] hover:text-[#CC4B24] transition-colors">
-              Run Your Own Claim &rarr;
+          <div className="pt-3 border-t border-[#D8CCB6] flex items-center justify-between text-xs">
+            <span className="font-mono text-[10px] text-[#6E6659]">Full Corpus in Workbench</span>
+            <Link href="/app/claim-charts?tab=matrix" className="font-semibold text-[#1D4ED8] hover:text-[#D64928] transition-colors">
+              Open Multi-Ref Matrix &rarr;
             </Link>
           </div>
         </div>

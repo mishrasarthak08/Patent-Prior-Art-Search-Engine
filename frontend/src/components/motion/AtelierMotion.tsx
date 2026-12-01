@@ -11,7 +11,7 @@ export const draftingVariants: Variants = {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.52,
+      duration: 0.5,
       delay,
       ease: ATELIER_EASE,
     },
@@ -37,7 +37,7 @@ export function DraftingReveal({
         id={id}
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay, ease: ATELIER_EASE }}
+        transition={{ duration: 0.48, delay, ease: ATELIER_EASE }}
         className={className}
       >
         {children}
@@ -48,10 +48,10 @@ export function DraftingReveal({
   return (
     <motion.div
       id={id}
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.52, delay, ease: ATELIER_EASE }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.48, delay, ease: ATELIER_EASE }}
       className={className}
     >
       {children}
@@ -62,7 +62,7 @@ export function DraftingReveal({
 export function StaggerDeck({
   children,
   className = "",
-  stagger = 0.055,
+  stagger = 0.05,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -72,7 +72,7 @@ export function StaggerDeck({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.1 }}
+      viewport={{ once: true, amount: 0.08 }}
       variants={{
         hidden: {},
         visible: {
@@ -102,7 +102,7 @@ export function StaggerCard({
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.44, ease: ATELIER_EASE },
+          transition: { duration: 0.42, ease: ATELIER_EASE },
         },
       }}
       className={className}
@@ -115,8 +115,8 @@ export function StaggerCard({
 export function HighlightQuote({
   quote,
   className = "",
-  accentColor = "#C47D0E",
-  tintColor = "#FDF4E1",
+  accentColor = "#D98B14",
+  tintColor = "#FDF2DA",
 }: {
   quote: string;
   className?: string;
@@ -128,22 +128,51 @@ export function HighlightQuote({
       key={quote}
       initial={{ opacity: 0, x: -6 }}
       animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.3, ease: ATELIER_EASE }}
+      transition={{ duration: 0.28, ease: ATELIER_EASE }}
       style={{
         backgroundColor: tintColor,
         borderLeft: `3px solid ${accentColor}`,
       }}
-      className={`px-3.5 py-3 rounded-r-[5px] text-[#181613] text-xs leading-relaxed relative overflow-hidden ${className}`}
+      className={`px-3.5 py-2.5 rounded-r-[5px] text-[#161412] text-xs leading-relaxed relative overflow-hidden ${className}`}
     >
       <motion.span
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1 }}
-        transition={{ duration: 0.45, ease: ATELIER_EASE }}
+        transition={{ duration: 0.42, ease: ATELIER_EASE }}
         style={{ originX: 0, backgroundColor: accentColor }}
-        className="absolute top-0 left-0 right-0 h-[1.5px] opacity-25"
+        className="absolute top-0 left-0 right-0 h-[1.5px] opacity-30"
       />
       &ldquo;{quote}&rdquo;
     </motion.div>
+  );
+}
+
+export function InkStampBadge({
+  label,
+  tone = "verified",
+}: {
+  label: string;
+  tone?: "verified" | "warning" | "rejected" | "neutral";
+}) {
+  const palette =
+    tone === "verified"
+      ? "bg-[#E5F5EE] border-[#147D55] text-[#0E583B]"
+      : tone === "warning"
+      ? "bg-[#FDF2DA] border-[#D98B14] text-[#8A5103]"
+      : tone === "rejected"
+      ? "bg-[#FCECE6] border-[#D64928] text-[#9C2E14]"
+      : "bg-[#F2EBDD] border-[#CBBFA7] text-[#524B42]";
+
+  return (
+    <motion.span
+      key={label}
+      initial={{ scale: 1.16, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ type: "spring", stiffness: 420, damping: 26 }}
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] border font-mono text-[10px] font-bold uppercase tracking-wider ${palette}`}
+    >
+      {label}
+    </motion.span>
   );
 }
 

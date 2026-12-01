@@ -18,7 +18,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { getApiBaseUrl, getAuthHeaders } from "@/lib/api";
-import { ATELIER_EASE, HighlightQuote } from "@/components/motion/AtelierMotion";
+import { cleanPatentExcerpt, formatElementCode } from "@/lib/formatPatent";
+import { ATELIER_EASE, HighlightQuote, InkStampBadge } from "@/components/motion/AtelierMotion";
 
 interface EvidenceRow {
   id: string;
@@ -432,8 +433,8 @@ export default function ClaimChartsStudioPage() {
                     {matrixData.elements?.map((elem: any, rowIdx: number) => (
                       <tr key={elem.element_id} className="hover:bg-[#F7F3EB]/60 transition-colors">
                         <td className="py-3.5 px-4 border-r border-[#E3DAC9] bg-[#F7F3EB] align-top">
-                          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-[3px] bg-[#181613] text-[#FAF7F0] inline-block mb-1">
-                            {elem.element_id}
+                          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-[3px] bg-[#172030] text-[#FAF7F0] inline-block mb-1">
+                            {formatElementCode(elem.element_id)}
                           </span>
                           <p className="text-xs text-[#181613] leading-relaxed font-medium">{elem.text}</p>
                         </td>
@@ -450,12 +451,12 @@ export default function ClaimChartsStudioPage() {
                             >
                               <div className="flex items-center justify-between mb-1.5">
                                 {renderSupportBadge(cell.support_level)}
-                                <span className="font-mono text-[10px] text-[#544E45]">
+                                <span className="font-mono text-[10px] text-[#544E45] tabular-nums">
                                   {Math.round((cell.confidence_score || 0) * 100)}%
                                 </span>
                               </div>
                               <p className="text-[11px] text-[#544E45] line-clamp-2 italic mb-1.5">
-                                &ldquo;{cell.exact_quote || "No literal excerpt extracted."}&rdquo;
+                                &ldquo;{cleanPatentExcerpt(cell.exact_quote) || "No literal excerpt extracted."}&rdquo;
                               </p>
                               <div className="flex items-center justify-between text-[10px] font-mono text-[#8A8275] pt-1 border-t border-[#F3EDE0]">
                                 <span>{cell.paragraph_number || "N/A"}</span>
@@ -585,48 +586,51 @@ export default function ClaimChartsStudioPage() {
                       className="hover:bg-[#F7F3EB] transition-colors cursor-pointer"
                     >
                       <td className="p-3.5 max-w-xs">
-                        <span className="font-mono font-bold text-[#1F4EB8] block text-[11px]">
-                          [{row.element_id || row.claim_element_id || "el-1"}]
+                        <span className="font-mono font-bold text-[#1D4ED8] block text-[11px]">
+                          [{formatElementCode(row.element_id || row.claim_element_id)}]
                         </span>
-                        <p className="text-[12px] text-[#181613] line-clamp-2 leading-relaxed">
+                        <p className="text-[12px] text-[#161412] line-clamp-2 leading-relaxed">
                           {row.limitation_text || "Limitation text"}
                         </p>
                       </td>
                       <td className="p-3.5 whitespace-nowrap">
-                        <span className="font-mono font-bold text-[#181613] block">
+                        <span className="font-mono font-bold text-[#161412] block">
                           {row.publication_number || row.doc_id || row.patent_id}
                         </span>
-                        <span className="text-[10px] text-[#CC4B24] font-mono font-semibold">
+                        <span className="text-[10px] text-[#D64928] font-mono font-semibold">
                           {row.paragraph_number || row.passage_location || "[0001]"}
                         </span>
                       </td>
                       <td className="p-3.5 max-w-md">
-                        <div className="source-passage-highlight text-[11px] line-clamp-2">
-                          &ldquo;{row.exact_quote || row.passage_text || ""}&rdquo;
+                        <div className="source-passage-highlight text-[11px]">
+                          <span className="line-clamp-2">
+                            &ldquo;{cleanPatentExcerpt(row.exact_quote || row.passage_text)}&rdquo;
+                          </span>
                         </div>
                       </td>
                       <td className="p-3.5 whitespace-nowrap">{renderSupportBadge(row.support_level)}</td>
                       <td className="p-3.5 whitespace-nowrap">
                         {row.verified || row.is_verified ? (
                           <span className="badge-verified">
-                            <Check className="h-3 w-3" /> VERIFIED
+                            <Check className="h-3 w-3" aria-hidden="true" /> VERIFIED
                           </span>
                         ) : (
                           <span className="badge-tech">UNVERIFIED</span>
                         )}
                       </td>
                       <td className="p-3.5 text-right whitespace-nowrap">
-                        <span
-                          className={`font-mono text-[10px] font-bold px-2 py-0.5 rounded-[4px] uppercase ${
-                            row.attorney_review_status === "ACCEPTED"
-                              ? "bg-[#E7F6EF] text-[#12583C] border border-[#A6DEC3]"
-                              : row.attorney_review_status === "REJECTED"
-                              ? "bg-[#FDECE6] text-[#9C3213] border border-[#F3BEA8]"
-                              : "bg-[#F7F3EB] border border-[#CFC3AD] text-[#544E45]"
-                          }`}
-                        >
-                          {row.attorney_review_status || "PENDING"}
-                        </span>
+                        <InkStampBadge
+                          label={row.attorney_review_status || "PENDING"}
+                          tone={
+                            row.attorney_review_status === "ACCEPTED" || row.attorney_review_status === "HUMAN_VERIFIED"
+                              ? "verified"
+                              : row.attorney_review_status === "FLAGGED" || row.attorney_review_status === "PARTIALLY_SUPPORTING"
+                              ? "warning"
+                              : row.attorney_review_status === "REJECTED" || row.attorney_review_status === "HUMAN_REJECTED"
+                              ? "rejected"
+                              : "neutral"
+                          }
+                        />
                       </td>
                     </tr>
                   ))}
@@ -680,7 +684,7 @@ export default function ClaimChartsStudioPage() {
                   <span className="font-mono text-[10px] font-bold text-[#8A8275] uppercase block mb-1">
                     Authoritative Passage ({activeEvidence.paragraph_number || activeEvidence.passage_location || "Description"})
                   </span>
-                  <HighlightQuote quote={activeEvidence.exact_quote || activeEvidence.passage_text || ""} />
+                  <HighlightQuote quote={cleanPatentExcerpt(activeEvidence.exact_quote || activeEvidence.passage_text)} />
                 </div>
 
                 {activeEvidence.rationale && (
@@ -810,7 +814,7 @@ export default function ClaimChartsStudioPage() {
                     {selectedCell.cell.paragraph_number} ({selectedCell.cell.section})
                   </span>
                 </div>
-                <HighlightQuote quote={selectedCell.cell.exact_quote || "No quote extracted."} />
+                <HighlightQuote quote={cleanPatentExcerpt(selectedCell.cell.exact_quote) || "No quote extracted."} />
               </div>
 
               <div>

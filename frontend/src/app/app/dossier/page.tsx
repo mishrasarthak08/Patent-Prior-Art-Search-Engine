@@ -14,7 +14,8 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { getApiBaseUrl, getAuthHeaders, getStoredUser, isConfidentialMode } from "@/lib/api";
-import { HighlightQuote } from "@/components/motion/AtelierMotion";
+import { cleanPatentExcerpt, formatElementCode } from "@/lib/formatPatent";
+import { HighlightQuote, InkStampBadge } from "@/components/motion/AtelierMotion";
 
 interface SearchSummary {
   id: string;
@@ -35,11 +36,16 @@ export default function DossierStudioPage() {
   const [matterTitle, setMatterTitle] = useState("Prior-Art Research Dossier");
   const [clientName, setClientName] = useState("Internal IP Review");
   const [preparedBy, setPreparedBy] = useState("Registered Patent Practitioner");
+  const [counselNotes, setCounselNotes] = useState(
+    "Preliminary prior-art research survey covering independent claim elements across indexed USPTO, EPO, and WIPO disclosures. Counsel should confirm legal teaching combinations before formal prosecution or invalidity filings."
+  );
+  const [excludedDocs, setExcludedDocs] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState(false);
 
   const loadSearchDetail = async (id: string) => {
     if (!id) return;
     setSelectedSearchId(id);
+    setExcludedDocs({});
     try {
       const base = getApiBaseUrl();
       const headers = getAuthHeaders();
@@ -96,6 +102,14 @@ export default function DossierStudioPage() {
     return () => window.removeEventListener("patent_workspace_changed", loadInitial);
   }, []);
 
+  const toggleIncludeDoc = (docId: string) => {
+    setExcludedDocs((prev) => ({ ...prev, [docId]: !prev[docId] }));
+  };
+
+  const includedResults = (searchDetail?.results || []).filter(
+    (doc: any) => !excludedDocs[doc.doc_id]
+  );
+
   const handleCopyMarkdown = async () => {
     if (!selectedSearchId) return;
     try {
@@ -105,7 +119,9 @@ export default function DossierStudioPage() {
       );
       if (res.ok) {
         const data = await res.json();
-        const headerBlock = `# ${matterTitle}\n**Client**: ${clientName}\n**Prepared By**: ${preparedBy}\n\n`;
+        const headerBlock =
+          `# ${matterTitle}\n**Client**: ${clientName}\n**Prepared By**: ${preparedBy}\n\n` +
+          (counselNotes.trim() ? `## Executive Summary & Searcher Notes\n${counselNotes.trim()}\n\n` : "");
         await navigator.clipboard.writeText(headerBlock + (data.report || ""));
         setCopied(true);
         setTimeout(() => setCopied(false), 2200);
@@ -115,7 +131,7 @@ export default function DossierStudioPage() {
     }
   };
 
-  const handleDownloadExport = async (format: "json" | "csv" | "html") => {
+  const handleDownloadExport = async (format: "json" | "csv") => {
     if (!selectedSearchId) return;
     const res = await fetch(
       `${getApiBaseUrl()}/api/v1/searches/${encodeURIComponent(selectedSearchId)}/export?format=${format}`,
@@ -133,20 +149,27 @@ export default function DossierStudioPage() {
     URL.revokeObjectURL(url);
   };
 
+  const getReviewTone = (status?: string) => {
+    if (status === "HUMAN_VERIFIED" || status === "ACCEPTED") return "verified";
+    if (status === "PARTIALLY_SUPPORTING" || status === "FLAGGED") return "warning";
+    if (status === "HUMAN_REJECTED" || status === "REJECTED") return "rejected";
+    return "neutral";
+  };
+
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#CFC3AD] pb-5 no-print">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#CBBFA7] pb-5 no-print">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#1B7A54] uppercase tracking-wider">
-            <FileText className="w-3.5 h-3.5" />
+          <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#147D55] uppercase tracking-wider">
+            <FileText className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Research Dossier Studio</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-serif text-[#181613] mt-1">
-            Compile Auditable Prior-Art Reports
+          <h1 className="text-2xl sm:text-3xl font-serif text-[#161412] mt-1">
+            Compile &amp; Curate Prior-Art Memoranda
           </h1>
-          <p className="text-xs sm:text-sm text-[#544E45] mt-1">
-            Built directly from your workspace search executions and human-reviewed evidence ledger.
+          <p className="text-xs sm:text-sm text-[#524B42] mt-1">
+            Curate selected candidate disclosures, author cover commentary, and print court-ready PDF dossiers.
           </p>
         </div>
 
@@ -155,121 +178,169 @@ export default function DossierStudioPage() {
             type="button"
             disabled={!selectedSearchId}
             onClick={handleCopyMarkdown}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[5px] border border-[#CFC3AD] bg-[#FFFDF8] hover:bg-[#EFE9DC] text-[#181613] transition-colors cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[5px] border border-[#CBBFA7] bg-[#FFFDF9] hover:bg-[#EDE5D5] text-[#161412] transition-colors cursor-pointer disabled:opacity-50"
           >
-            {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-[#1B7A54]" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-[#147D55]" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
             <span>{copied ? "Copied Markdown" : "Copy Markdown"}</span>
           </button>
           <button
             type="button"
             disabled={!selectedSearchId}
             onClick={() => handleDownloadExport("json")}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[5px] border border-[#CFC3AD] bg-[#FFFDF8] hover:bg-[#EFE9DC] text-[#181613] transition-colors cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[5px] border border-[#CBBFA7] bg-[#FFFDF9] hover:bg-[#EDE5D5] text-[#161412] transition-colors cursor-pointer disabled:opacity-50"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
             <span>JSON</span>
           </button>
           <button
             type="button"
             disabled={!selectedSearchId}
             onClick={() => window.print()}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-[5px] bg-[#181613] hover:bg-[#CC4B24] text-[#FAF7F0] transition-colors cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-[5px] bg-[#172030] hover:bg-[#D64928] text-[#FAF7F0] transition-colors cursor-pointer disabled:opacity-50"
           >
-            <Printer className="w-3.5 h-3.5" />
+            <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Print / Save PDF</span>
           </button>
         </div>
       </div>
 
       {loading ? (
-        <div className="surface-panel p-14 text-center text-xs text-[#8A8275]">
-          Loading workspace investigations...
+        <div className="surface-panel p-14 text-center text-xs text-[#6E6659]">
+          Loading workspace investigations…
         </div>
       ) : searches.length === 0 ? (
         <div className="surface-panel p-14 text-center space-y-3">
-          <Search className="h-9 w-9 text-[#8A8275] mx-auto opacity-50" />
-          <h2 className="text-base font-semibold text-[#181613]">No Saved Search Executions Yet</h2>
-          <p className="text-xs text-[#544E45] max-w-md mx-auto leading-relaxed">
+          <Search className="h-9 w-9 text-[#847B6D] mx-auto opacity-50" aria-hidden="true" />
+          <h2 className="text-base font-semibold text-[#161412]">No Saved Search Executions Yet</h2>
+          <p className="text-xs text-[#524B42] max-w-md mx-auto leading-relaxed">
             Run an investigation in the Prior-Art Workbench first so your decomposed claim, retrieved candidates, and verified passages can be compiled into a live research dossier.
           </p>
           <Link
             href="/app/search"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-[#181613] text-[#FAF7F0] rounded-[5px] text-xs font-semibold hover:bg-[#CC4B24] transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[#172030] text-[#FAF7F0] rounded-[5px] text-xs font-semibold hover:bg-[#D64928] transition-colors"
           >
             Open Prior-Art Workbench &rarr;
           </Link>
         </div>
       ) : (
         <>
-          {/* Configuration Controls */}
-          <div className="surface-panel p-4 grid grid-cols-1 md:grid-cols-4 gap-4 no-print">
-            <div>
-              <label className="text-[10px] font-mono font-bold text-[#8A8275] uppercase block mb-1">
-                Select Investigation Run
-              </label>
-              <select
-                value={selectedSearchId}
-                onChange={(e) => loadSearchDetail(e.target.value)}
-                className="w-full text-xs font-mono py-1.5 px-2.5 rounded-[4px] border border-[#CFC3AD] bg-[#F7F3EB] text-[#181613]"
-              >
-                {searches.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {new Date(s.created_at).toLocaleDateString()} — {(s.preamble || s.raw_claim).slice(0, 42)}
-                  </option>
-                ))}
-              </select>
+          {/* Curation & Metadata Controls (Hidden when printing) */}
+          <div className="surface-panel p-5 space-y-4 no-print border-l-4 border-l-[#1D4ED8]">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div>
+                <label htmlFor="dossier-run" className="text-[10px] font-mono font-bold text-[#6E6659] uppercase block mb-1">
+                  Investigation Run
+                </label>
+                <select
+                  id="dossier-run"
+                  value={selectedSearchId}
+                  onChange={(e) => loadSearchDetail(e.target.value)}
+                  className="w-full text-xs font-mono py-1.5 px-2.5 rounded-[4px] border border-[#CBBFA7] bg-[#F6F1E7] text-[#161412]"
+                >
+                  {searches.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {new Date(s.created_at).toLocaleDateString()} — {(s.preamble || s.raw_claim).slice(0, 42)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="dossier-title" className="text-[10px] font-mono font-bold text-[#6E6659] uppercase block mb-1">
+                  Memorandum Header Title
+                </label>
+                <input
+                  id="dossier-title"
+                  type="text"
+                  value={matterTitle}
+                  onChange={(e) => setMatterTitle(e.target.value)}
+                  className="w-full text-xs font-medium py-1.5 px-2.5 rounded-[4px] border border-[#CBBFA7] bg-[#F6F1E7] text-[#161412]"
+                />
+              </div>
+              <div>
+                <label htmlFor="dossier-client" className="text-[10px] font-mono font-bold text-[#6E6659] uppercase block mb-1">
+                  Client / Assignee
+                </label>
+                <input
+                  id="dossier-client"
+                  type="text"
+                  value={clientName}
+                  onChange={(e) => setClientName(e.target.value)}
+                  className="w-full text-xs font-medium py-1.5 px-2.5 rounded-[4px] border border-[#CBBFA7] bg-[#F6F1E7] text-[#161412]"
+                />
+              </div>
+              <div>
+                <label htmlFor="dossier-author" className="text-[10px] font-mono font-bold text-[#6E6659] uppercase block mb-1">
+                  Prepared By
+                </label>
+                <input
+                  id="dossier-author"
+                  type="text"
+                  value={preparedBy}
+                  onChange={(e) => setPreparedBy(e.target.value)}
+                  className="w-full text-xs font-medium py-1.5 px-2.5 rounded-[4px] border border-[#CBBFA7] bg-[#F6F1E7] text-[#161412]"
+                />
+              </div>
             </div>
+
             <div>
-              <label className="text-[10px] font-mono font-bold text-[#8A8275] uppercase block mb-1">
-                Dossier Header Title
+              <label htmlFor="dossier-notes" className="text-[10px] font-mono font-bold text-[#6E6659] uppercase block mb-1">
+                Executive Cover Summary &amp; Counsel Notes (Included in PDF &amp; Markdown)
               </label>
-              <input
-                type="text"
-                value={matterTitle}
-                onChange={(e) => setMatterTitle(e.target.value)}
-                className="w-full text-xs font-medium py-1.5 px-2.5 rounded-[4px] border border-[#CFC3AD] bg-[#F7F3EB] text-[#181613]"
+              <textarea
+                id="dossier-notes"
+                rows={2}
+                value={counselNotes}
+                onChange={(e) => setCounselNotes(e.target.value)}
+                className="w-full text-xs leading-relaxed p-2.5 rounded-[4px] border border-[#CBBFA7] bg-[#F6F1E7] text-[#161412] focus:bg-[#FFFDF9]"
               />
             </div>
-            <div>
-              <label className="text-[10px] font-mono font-bold text-[#8A8275] uppercase block mb-1">
-                Client / Assignee
-              </label>
-              <input
-                type="text"
-                value={clientName}
-                onChange={(e) => setClientName(e.target.value)}
-                className="w-full text-xs font-medium py-1.5 px-2.5 rounded-[4px] border border-[#CFC3AD] bg-[#F7F3EB] text-[#181613]"
-              />
-            </div>
-            <div>
-              <label className="text-[10px] font-mono font-bold text-[#8A8275] uppercase block mb-1">
-                Prepared By
-              </label>
-              <input
-                type="text"
-                value={preparedBy}
-                onChange={(e) => setPreparedBy(e.target.value)}
-                className="w-full text-xs font-medium py-1.5 px-2.5 rounded-[4px] border border-[#CFC3AD] bg-[#F7F3EB] text-[#181613]"
-              />
-            </div>
+
+            {searchDetail?.results && (
+              <div className="pt-2 border-t border-[#E1D7C4] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-mono text-[10.5px] text-[#524B42]">
+                  CURATE REPORT REFERENCES: <strong className="text-[#161412]">{includedResults.length}</strong> of{" "}
+                  {searchDetail.results.length} included in client memorandum
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {(searchDetail.results || []).slice(0, 8).map((doc: any) => {
+                    const isIncluded = !excludedDocs[doc.doc_id];
+                    return (
+                      <button
+                        key={doc.doc_id}
+                        type="button"
+                        onClick={() => toggleIncludeDoc(doc.doc_id)}
+                        className={`px-2 py-0.5 rounded-[3px] font-mono text-[10px] font-semibold border cursor-pointer transition-colors ${
+                          isIncluded
+                            ? "bg-[#E5F5EE] border-[#A0DAC1] text-[#0E583B]"
+                            : "bg-[#F6F1E7] border-[#E1D7C4] text-[#847B6D] line-through"
+                        }`}
+                      >
+                        {isIncluded ? "✓ " : "+ "}
+                        {doc.doc_id}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Printable Dossier Paper */}
           {searchDetail && (
-            <div className="bg-[#FFFDF8] border border-[#CFC3AD] rounded-[7px] shadow-md p-8 md:p-12 space-y-8 text-[#181613] print:border-none print:shadow-none print:p-0">
+            <div className="atelier-frame p-8 md:p-12 space-y-8 text-[#161412] print:border-none print:shadow-none print:p-0">
               {/* Document Header */}
-              <div className="border-b-2 border-[#181613] pb-6 flex flex-wrap items-start justify-between gap-4">
+              <div className="border-b-2 border-[#161412] pb-6 flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1.5">
-                  <div className="font-mono text-[11px] font-bold tracking-widest text-[#CC4B24] uppercase">
+                  <div className="font-mono text-[11px] font-bold tracking-widest text-[#D64928] uppercase">
                     PRIOR-ART RESEARCH MEMORANDUM
                   </div>
-                  <h2 className="text-2xl font-serif text-[#181613]">{matterTitle}</h2>
-                  <div className="flex flex-wrap gap-4 text-xs text-[#544E45] pt-1">
-                    <span>Client: <strong>{clientName}</strong></span>
-                    <span>Practitioner: <strong>{preparedBy}</strong></span>
+                  <h2 className="text-2xl font-serif text-[#161412]">{matterTitle}</h2>
+                  <div className="flex flex-wrap gap-4 text-xs text-[#524B42] pt-1">
+                    <span>Client: <strong className="text-[#161412]">{clientName}</strong></span>
+                    <span>Practitioner: <strong className="text-[#161412]">{preparedBy}</strong></span>
                     <span>
                       Executed:{" "}
-                      <strong>
+                      <strong className="text-[#161412]">
                         {searchDetail.created_at
                           ? new Date(searchDetail.created_at).toLocaleString()
                           : "Current Session"}
@@ -282,93 +353,122 @@ export default function DossierStudioPage() {
                   <span className={isConfidentialMode() ? "badge-verified" : "badge-tech"}>
                     {isConfidentialMode() ? "ZERO-RETENTION ACTIVE" : "WORKSPACE RECORD"}
                   </span>
-                  <span className="text-[#8A8275]">RUN ID: {searchDetail.id.slice(0, 12)}</span>
+                  <span className="text-[#6E6659]">RUN ID: {searchDetail.id.slice(0, 12)}</span>
                 </div>
               </div>
 
+              {/* Cover Summary */}
+              {counselNotes.trim() && (
+                <section className="space-y-2">
+                  <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#161412] border-b border-[#E1D7C4] pb-1.5">
+                    Executive Summary &amp; Scope Note
+                  </h3>
+                  <p className="text-xs text-[#524B42] leading-relaxed">{counselNotes}</p>
+                </section>
+              )}
+
               {/* 1. Raw Claim & Decomposition */}
               <section className="space-y-3">
-                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#181613] border-b border-[#E3DAC9] pb-1.5">
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#161412] border-b border-[#E1D7C4] pb-1.5">
                   1. Subject Claim &amp; Decomposed Technical Limitations
                 </h3>
-                <div className="p-3.5 bg-[#F7F3EB] border border-[#E3DAC9] rounded-[5px] text-xs font-serif italic text-[13.5px] leading-relaxed">
+                <div className="p-3.5 bg-[#F6F1E7] border border-[#E1D7C4] rounded-[5px] font-serif italic text-[13.5px] leading-relaxed">
                   &ldquo;{searchDetail.raw_claim}&rdquo;
                 </div>
-                <ol className="list-decimal pl-5 space-y-1.5 text-xs text-[#181613]">
+                <ol className="list-decimal pl-5 space-y-1.5 text-xs text-[#161412]">
                   {(searchDetail.decomposed_elements || []).map((el: any) => (
                     <li key={el.element_id}>
-                      <span className="font-mono font-bold text-[#1F4EB8] mr-1.5">[{el.element_id}]</span>
+                      <span className="font-mono font-bold text-[#1D4ED8] mr-1.5">
+                        [{formatElementCode(el.element_id)}]
+                      </span>
                       <span>{el.text}</span>
                     </li>
                   ))}
                 </ol>
               </section>
 
-              {/* 2. Prior Art Results */}
+              {/* 2. Curated Prior Art Results */}
               <section className="space-y-3">
-                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#181613] border-b border-[#E3DAC9] pb-1.5">
-                  2. Ranked Candidate Prior-Art Publications ({searchDetail.results?.length || 0})
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#161412] border-b border-[#E1D7C4] pb-1.5">
+                  2. Curated Prior-Art Publications ({includedResults.length})
                 </h3>
-                <div className="border border-[#E3DAC9] rounded-[5px] overflow-hidden">
+                <div className="border border-[#E1D7C4] rounded-[5px] overflow-hidden">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="bg-[#EFE9DC] border-b border-[#E3DAC9] font-mono text-[10px] text-[#544E45] uppercase">
-                        <th className="py-2.5 px-3 w-40">Publication</th>
-                        <th className="py-2.5 px-3 w-36">Scores</th>
+                      <tr className="bg-[#EDE5D5] border-b border-[#E1D7C4] font-mono text-[10px] text-[#524B42] uppercase">
+                        <th className="py-2.5 px-3 w-44">Publication</th>
+                        <th className="py-2.5 px-3 w-36">Scores &amp; Status</th>
                         <th className="py-2.5 px-3">Representative Evidence Excerpts</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E3DAC9]">
-                      {(searchDetail.results || []).map((doc: any) => (
-                        <tr key={doc.doc_id}>
-                          <td className="py-3 px-3 align-top">
-                            <Link
-                              href={`/app/explorer?id=${encodeURIComponent(doc.doc_id)}`}
-                              className="font-mono font-bold text-[#1F4EB8] hover:underline flex items-center gap-1"
-                            >
-                              {doc.doc_id} <ExternalLink className="h-2.5 w-2.5 no-print" />
-                            </Link>
-                            <div className="text-[11px] font-medium text-[#181613] mt-0.5">{doc.title}</div>
-                            <div className="text-[10px] text-[#8A8275]">{doc.assignee || "Recorded Assignee"}</div>
-                          </td>
-                          <td className="py-3 px-3 align-top font-mono text-[11px]">
-                            <div className="text-[#1F4EB8] font-bold">RRF: {doc.fused_score}</div>
-                            {doc.rerank_score != null && (
-                              <div className="text-[#1B7A54] font-semibold">Rerank: {doc.rerank_score}</div>
-                            )}
-                          </td>
-                          <td className="py-3 px-3 align-top space-y-2">
-                            {(() => {
-                              const chartQuotes = (doc.claim_chart || []).filter((c: any) => c.exact_quote);
-                              const ledgerQuotes = evidenceRows.filter((ev) => ev.doc_id === doc.doc_id && ev.exact_quote);
-                              const itemsToShow = chartQuotes.length > 0 ? chartQuotes : ledgerQuotes;
-                              if (itemsToShow.length > 0) {
-                                return itemsToShow.slice(0, 2).map((c: any, ci: number) => (
-                                  <div key={ci} className="space-y-1">
-                                    <HighlightQuote quote={c.exact_quote} className="text-[11px]" />
-                                    <div className="text-[10px] font-mono text-[#8A8275] flex items-center gap-2">
-                                      <span>[{c.element_id}] {c.passage_location || "Spec"}</span>
-                                      {c.verified && (
-                                        <span className="text-[#1B7A54] font-semibold flex items-center gap-0.5">
-                                          <Check className="h-3 w-3" /> Verified Substring
+                    <tbody className="divide-y divide-[#E1D7C4]">
+                      {includedResults.map((doc: any) => {
+                        const docEvidence = evidenceRows.filter((ev) => ev.doc_id === doc.doc_id);
+                        const signedRow = docEvidence.find(
+                          (ev) => ev.attorney_review_status && ev.attorney_review_status !== "PENDING"
+                        );
+                        return (
+                          <tr key={doc.doc_id}>
+                            <td className="py-3 px-3 align-top">
+                              <Link
+                                href={`/app/explorer?id=${encodeURIComponent(doc.doc_id)}`}
+                                className="font-mono font-bold text-[#1D4ED8] hover:underline flex items-center gap-1"
+                              >
+                                {doc.doc_id} <ExternalLink className="h-2.5 w-2.5 no-print" aria-hidden="true" />
+                              </Link>
+                              <div className="text-[11px] font-medium text-[#161412] mt-0.5">{doc.title}</div>
+                              <div className="text-[10px] text-[#6E6659]">{doc.assignee || "Recorded Assignee"}</div>
+                            </td>
+                            <td className="py-3 px-3 align-top font-mono text-[11px] space-y-1.5 tabular-nums">
+                              <div className="text-[#1D4ED8] font-bold">RRF: {doc.fused_score}</div>
+                              {doc.rerank_score != null && (
+                                <div className="text-[#147D55] font-semibold">Rerank: {doc.rerank_score}</div>
+                              )}
+                              {signedRow && (
+                                <InkStampBadge
+                                  label={signedRow.attorney_review_status}
+                                  tone={getReviewTone(signedRow.attorney_review_status)}
+                                />
+                              )}
+                            </td>
+                            <td className="py-3 px-3 align-top space-y-2">
+                              {(() => {
+                                const chartQuotes = (doc.claim_chart || []).filter((c: any) => c.exact_quote);
+                                const ledgerQuotes = docEvidence.filter((ev) => ev.exact_quote);
+                                const itemsToShow = chartQuotes.length > 0 ? chartQuotes : ledgerQuotes;
+                                if (itemsToShow.length > 0) {
+                                  return itemsToShow.slice(0, 2).map((c: any, ci: number) => (
+                                    <div key={ci} className="space-y-1">
+                                      <HighlightQuote
+                                        quote={cleanPatentExcerpt(c.exact_quote)}
+                                        className="text-[11px]"
+                                      />
+                                      <div className="text-[10px] font-mono text-[#6E6659] flex items-center gap-2">
+                                        <span>
+                                          [{formatElementCode(c.element_id)}] {c.passage_location || "Specification"}
                                         </span>
-                                      )}
+                                        {c.verified && (
+                                          <span className="text-[#147D55] font-semibold flex items-center gap-0.5">
+                                            <Check className="h-3 w-3" aria-hidden="true" /> Verified Substring
+                                          </span>
+                                        )}
+                                      </div>
                                     </div>
-                                  </div>
-                                ));
-                              }
-                              const fallbackText = doc.snippet || doc.explanation || doc.abstract || "";
-                              return fallbackText ? (
-                                <p className="text-[11px] text-[#544E45] bg-[#F7F3EB] p-2.5 rounded-[4px] border border-[#E3DAC9] leading-relaxed">
-                                  {fallbackText}
-                                </p>
-                              ) : (
-                                <span className="text-[11px] font-mono text-[#8A8275]">Ranked candidate disclosure</span>
-                              );
-                            })()}
-                          </td>
-                        </tr>
-                      ))}
+                                  ));
+                                }
+                                const fallbackText = cleanPatentExcerpt(doc.snippet || doc.explanation || doc.abstract);
+                                return fallbackText ? (
+                                  <p className="text-[11px] text-[#524B42] bg-[#F6F1E7] p-2.5 rounded-[4px] border border-[#E1D7C4] leading-relaxed">
+                                    {fallbackText}
+                                  </p>
+                                ) : (
+                                  <span className="text-[11px] font-mono text-[#6E6659]">Ranked candidate disclosure</span>
+                                );
+                              })()}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -377,20 +477,25 @@ export default function DossierStudioPage() {
               {/* 3. Practitioner Review Ledger */}
               {evidenceRows.length > 0 && (
                 <section className="space-y-3">
-                  <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#181613] border-b border-[#E3DAC9] pb-1.5">
+                  <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#161412] border-b border-[#E1D7C4] pb-1.5">
                     3. Persisted Human Review &amp; Sign-Off Ledger ({evidenceRows.length} entries)
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                     {evidenceRows.slice(0, 6).map((ev) => (
-                      <div key={ev.id} className="p-3 rounded-[4px] bg-[#F7F3EB] border border-[#E3DAC9] flex items-center justify-between">
-                        <div>
-                          <span className="font-mono font-bold text-[#181613]">{ev.doc_id}</span>{" "}
-                          <span className="font-mono text-[10px] text-[#1F4EB8]">[{ev.element_id}]</span>
-                          <div className="text-[10px] text-[#544E45] truncate max-w-[230px]">
+                      <div key={ev.id} className="p-3 rounded-[4px] bg-[#F6F1E7] border border-[#E1D7C4] flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="font-mono font-bold text-[#161412]">{ev.doc_id}</span>{" "}
+                          <span className="font-mono text-[10px] text-[#1D4ED8]">
+                            [{formatElementCode(ev.element_id)}]
+                          </span>
+                          <div className="text-[10px] text-[#524B42] truncate">
                             {ev.attorney_notes || ev.support_level}
                           </div>
                         </div>
-                        <span className="badge-tech text-[10px] font-bold">{ev.attorney_review_status || "PENDING"}</span>
+                        <InkStampBadge
+                          label={ev.attorney_review_status || "PENDING"}
+                          tone={getReviewTone(ev.attorney_review_status)}
+                        />
                       </div>
                     ))}
                   </div>
@@ -398,11 +503,11 @@ export default function DossierStudioPage() {
               )}
 
               {/* 4. Statutory Notice */}
-              <section className="pt-4 border-t border-[#E3DAC9]">
-                <div className="p-4 rounded-[5px] bg-[#FDF4E1] border border-[#F1D48F] flex items-start gap-3">
-                  <AlertCircle className="w-4 h-4 text-[#C47D0E] shrink-0 mt-0.5" />
-                  <div className="text-[10.5px] leading-relaxed text-[#544E45] space-y-1">
-                    <strong className="text-[#181613] block uppercase font-mono">
+              <section className="pt-4 border-t border-[#E1D7C4]">
+                <div className="p-4 rounded-[5px] bg-[#FDF2DA] border border-[#EFCE88] flex items-start gap-3">
+                  <AlertCircle className="w-4 h-4 text-[#D98B14] shrink-0 mt-0.5" aria-hidden="true" />
+                  <div className="text-[10.5px] leading-relaxed text-[#524B42] space-y-1">
+                    <strong className="text-[#161412] block uppercase font-mono">
                       Statutory Research Notice (Not Legal Advice)
                     </strong>
                     <p>

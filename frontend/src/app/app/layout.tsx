@@ -208,22 +208,23 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         { label: "Matters & Dockets", href: "/app/matters", icon: Briefcase },
         { label: "Claim Charts & Matrix", href: "/app/claim-charts", icon: FileCheck },
         { label: "Saved References", href: "/app/saved", icon: Bookmark },
-        { label: "Research Reports", href: "/app/dossier", icon: FileText },
+        { label: "Research Dossiers", href: "/app/dossier", icon: FileText },
       ],
     },
     {
       title: "PATENT LIBRARY",
       items: [
-        { label: "Explorer & Citations", href: "/app/explorer", icon: Layers },
-        { label: "Side-by-Side Compare", href: "/app/compare", icon: GitCompare },
+        { label: "Explorer, Diff & Graph", href: "/app/explorer", icon: Layers },
       ],
     },
     {
-      title: "GOVERNANCE",
+      title: "ADMINISTRATION",
       items: [
-        ...(isOwnerOrAdmin ? [{ label: "Team & Seats", href: "/app/team", icon: Users }] : []),
-        ...(isOwnerOrAdmin ? [{ label: "Compliance Audit", href: "/app/audit", icon: Shield }] : []),
-        { label: "Workspace Settings", href: "/app/settings", icon: Settings },
+        {
+          label: isOwnerOrAdmin ? "Workspace & Governance" : "Privacy & Preferences",
+          href: "/app/settings",
+          icon: Settings,
+        },
       ],
     },
   ];
@@ -498,21 +499,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <Link
               href="/app/settings"
               title="Configure Confidentiality Mode"
-              className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] border text-[10px] font-mono font-bold transition-colors ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] border text-[10px] font-mono font-bold transition-colors ${
                 confMode
-                  ? "bg-[#E7F6EF] border-[#A6DEC3] text-[#12583C]"
-                  : "bg-[#F7F3EB] border-[#CFC3AD] text-[#544E45] hover:text-[#181613]"
+                  ? "bg-[#E5F5EE] border-[#A0DAC1] text-[#0E583B]"
+                  : "bg-[#F6F1E7] border-[#CBBFA7] text-[#524B42] hover:text-[#161412]"
               }`}
             >
-              <Lock className="h-3 w-3" />
-              <span>{confMode ? "ZERO-RETENTION ON" : "STANDARD MODE"}</span>
-            </Link>
-
-            <Link
-              href="/app/search"
-              className="px-3 py-1.5 text-xs font-semibold rounded-[5px] bg-[#181613] hover:bg-[#CC4B24] text-[#FAF7F0] transition-colors"
-            >
-              Submit Claim
+              <Lock className="h-3 w-3" aria-hidden="true" />
+              <span className="hidden sm:inline">{confMode ? "ZERO-RETENTION ON" : "STANDARD MODE"}</span>
             </Link>
           </div>
         </header>

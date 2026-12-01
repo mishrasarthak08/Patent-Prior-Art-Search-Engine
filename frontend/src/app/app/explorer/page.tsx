@@ -16,6 +16,8 @@ import {
   Info,
 } from "lucide-react";
 import { getApiBaseUrl, getAuthHeaders } from "@/lib/api";
+import { cleanPatentExcerpt } from "@/lib/formatPatent";
+import { PatentComparePanel } from "@/components/workspace/PatentComparePanel";
 
 interface PatentItem {
   id: string;
@@ -49,7 +51,8 @@ interface GraphEdge {
 }
 
 export default function PatentExplorerStudioPage() {
-  const [studioTab, setStudioTab] = useState<"reader" | "graph" | "coverage">("reader");
+  const [studioTab, setStudioTab] = useState<"reader" | "graph" | "compare" | "coverage">("reader");
+  const [comparePair, setComparePair] = useState<{ a?: string; b?: string }>({});
 
   // Reader State
   const [patents, setPatents] = useState<PatentItem[]>([]);
@@ -130,26 +133,54 @@ export default function PatentExplorerStudioPage() {
       });
       if (!res.ok) throw new Error(`Patent graph unavailable for ${docId}`);
       const data = await res.json();
-      const centerX = 370;
-      const centerY = 230;
-      const radius = 160;
-      const nonRoot = (data.nodes || []).filter((n: GraphNode) => !n.is_root);
-      const angleStep = nonRoot.length > 0 ? (2 * Math.PI) / nonRoot.length : 0;
+      const centerX = 360;
+      const centerY = 265;
+      const allNodes: GraphNode[] = data.nodes || [];
 
-      (data.nodes || []).forEach((node: GraphNode) => {
+      const familyNodes = allNodes.filter((n) => !n.is_root && n.type === "family_member");
+      const backwardNodes = allNodes.filter((n) => !n.is_root && n.type === "backward_citation");
+      const forwardNodes = allNodes.filter(
+        (n) => !n.is_root && n.type !== "family_member" && n.type !== "backward_citation"
+      );
+
+      allNodes.forEach((node) => {
         if (node.is_root) {
           node.x = centerX;
           node.y = centerY;
-        } else {
-          const i = nonRoot.findIndex((n: GraphNode) => n.id === node.id);
-          const angle = i * angleStep - Math.PI / 2;
-          node.x = Math.round(centerX + radius * Math.cos(angle));
-          node.y = Math.round(centerY + radius * Math.sin(angle));
         }
       });
 
+      // Upper canopy for family members
+      familyNodes.forEach((node, idx) => {
+        const count = familyNodes.length;
+        const spreadX = Math.min(340, Math.max(120, count * 120));
+        const step = count > 1 ? spreadX / (count - 1) : 0;
+        node.x = Math.round(centerX - spreadX / 2 + idx * step);
+        node.y = Math.round(88 + (idx % 2 === 1 ? 30 : 0));
+      });
+
+      // Staggered Left Hemisphere (Backward Citations)
+      backwardNodes.forEach((node, idx) => {
+        const count = backwardNodes.length;
+        const t = count > 1 ? idx / (count - 1) : 0.5;
+        const y = 78 + t * 340;
+        const staggerX = idx % 2 === 0 ? 135 : 225;
+        node.x = staggerX;
+        node.y = Math.round(y);
+      });
+
+      // Staggered Right Hemisphere (Subsequent Citings) — staggered dual columns avoid vertical collision
+      forwardNodes.forEach((node, idx) => {
+        const count = forwardNodes.length;
+        const t = count > 1 ? idx / (count - 1) : 0.5;
+        const y = 74 + t * 348;
+        const staggerX = idx % 2 === 0 ? 555 : 685;
+        node.x = staggerX;
+        node.y = Math.round(y);
+      });
+
       setGraphData(data);
-      const root = data.nodes?.find((n: GraphNode) => n.is_root) || data.nodes?.[0] || null;
+      const root = allNodes.find((n) => n.is_root) || allNodes[0] || null;
       setSelectedGraphNode(root);
     } catch (e: any) {
       setGraphError(e.message || "Failed to load citation graph");
@@ -174,14 +205,29 @@ export default function PatentExplorerStudioPage() {
     }
   };
 
+  const switchStudioTab = (tab: "reader" | "graph" | "compare" | "coverage") => {
+    setStudioTab(tab);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (tab === "reader") url.searchParams.delete("tab");
+      else url.searchParams.set("tab", tab);
+      window.history.replaceState({}, "", url.toString());
+    }
+  };
+
   useEffect(() => {
     if (typeof window !== "undefined") {
       const urlParams = new URLSearchParams(window.location.search);
       const idParam = urlParams.get("id");
       const qParam = urlParams.get("q");
       const tabParam = urlParams.get("tab");
+      const aParam = urlParams.get("a");
+      const bParam = urlParams.get("b");
 
-      if (tabParam === "graph" || tabParam === "coverage") {
+      if (aParam || bParam) {
+        setComparePair({ a: aParam || undefined, b: bParam || undefined });
+      }
+      if (tabParam === "graph" || tabParam === "compare" || tabParam === "coverage") {
         setStudioTab(tabParam);
       }
       if (idParam) {
@@ -304,6 +350,7 @@ export default function PatentExplorerStudioPage() {
               {[
                 { key: "reader", label: "Document Reader" },
                 { key: "graph", label: "Citation & Family Graph" },
+                { key: "compare", label: "Side-by-Side Diff" },
                 { key: "coverage", label: "Corpus Coverage" },
               ].map((t) => {
                 const active = studioTab === t.key;
@@ -311,16 +358,16 @@ export default function PatentExplorerStudioPage() {
                   <button
                     key={t.key}
                     type="button"
-                    onClick={() => setStudioTab(t.key as "reader" | "graph" | "coverage")}
+                    onClick={() => switchStudioTab(t.key as "reader" | "graph" | "compare" | "coverage")}
                     className={`relative px-3 py-1.5 text-xs font-semibold rounded-[4px] transition-colors cursor-pointer ${
-                      active ? "text-[#181613]" : "text-[#544E45] hover:text-[#181613]"
+                      active ? "text-[#161412]" : "text-[#524B42] hover:text-[#161412]"
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="explorerActiveTab"
                         transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                        className="absolute inset-0 bg-[#FFFDF8] rounded-[4px] shadow-2xs border border-[#CFC3AD]"
+                        className="absolute inset-0 bg-[#FFFDF9] rounded-[4px] shadow-2xs border border-[#CBBFA7]"
                       />
                     )}
                     <span className="relative z-10">{t.label}</span>
@@ -329,13 +376,18 @@ export default function PatentExplorerStudioPage() {
               })}
             </div>
 
-            {fullDoc && (
-              <Link
-                href={`/app/compare?a=${encodeURIComponent(fullDoc.publication_number || fullDoc.id)}`}
-                className="px-3 py-2 text-xs font-semibold rounded-[5px] border border-[#CFC3AD] bg-[#F7F3EB] hover:bg-[#EFE9DC] text-[#181613] flex items-center gap-1.5 transition-colors"
+            {fullDoc && studioTab !== "compare" && (
+              <button
+                type="button"
+                onClick={() => {
+                  const pub = fullDoc.publication_number || fullDoc.id;
+                  setComparePair({ a: pub, b: pub === "US10892482B2" ? "US10454101B2" : "US10892482B2" });
+                  switchStudioTab("compare");
+                }}
+                className="px-3 py-2 text-xs font-semibold rounded-[5px] border border-[#CBBFA7] bg-[#F6F1E7] hover:bg-[#EDE5D5] text-[#161412] flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <GitCompare className="h-3.5 w-3.5 text-[#1F4EB8]" /> Compare
-              </Link>
+                <GitCompare className="h-3.5 w-3.5 text-[#1D4ED8]" aria-hidden="true" /> Compare Patent
+              </button>
             )}
           </div>
         </div>
@@ -557,8 +609,8 @@ export default function PatentExplorerStudioPage() {
 
                 <div className="max-h-[480px] overflow-y-auto pr-2 space-y-4 text-xs leading-relaxed">
                   {activeSection === "abstract" && (
-                    <p className="p-4 bg-[#F7F3EB] border border-[#E3DAC9] rounded-[5px] text-[#181613] leading-relaxed text-[13px]">
-                      {renderHighlightedText(fullDoc.abstract || "")}
+                    <p className="p-4 bg-[#F6F1E7] border border-[#E1D7C4] rounded-[5px] text-[#161412] leading-relaxed text-[13px]">
+                      {renderHighlightedText(cleanPatentExcerpt(fullDoc.abstract))}
                     </p>
                   )}
 
@@ -674,12 +726,45 @@ export default function PatentExplorerStudioPage() {
               )}
 
               {graphData && (
-                <svg viewBox="0 0 740 460" className="w-full h-full">
+                <svg viewBox="0 0 820 500" className="w-full h-full select-none">
+                  {/* Architectural Hemisphere Labels & Guides */}
+                  <g stroke="#E1D7C4" strokeWidth="0.9" strokeDasharray="4 4">
+                    <circle cx={360} cy={265} r={195} fill="none" />
+                    <line x1="60" y1="265" x2="760" y2="265" />
+                    <line x1="360" y1="35" x2="360" y2="465" />
+                  </g>
+                  <text x="360" y="28" textAnchor="middle" fill="#147D55" fontSize="9.5" fontWeight="700" fontFamily="monospace">
+                    GLOBAL PATENT FAMILY CANOPY
+                  </text>
+                  <text x="120" y="476" textAnchor="middle" fill="#D98B14" fontSize="9.5" fontWeight="700" fontFamily="monospace">
+                    ← CITED PRIOR ART
+                  </text>
+                  <text x="640" y="476" textAnchor="middle" fill="#6539A8" fontSize="9.5" fontWeight="700" fontFamily="monospace">
+                    SUBSEQUENT CITINGS →
+                  </text>
+
+                  {/* Curved Bezier Citation Edges */}
                   {filteredEdges.map((edge, idx) => {
                     const source = graphData.nodes.find((n) => n.id === edge.source);
                     const target = graphData.nodes.find((n) => n.id === edge.target);
                     if (!source || !target) return null;
+                    const sx = source.x || 360;
+                    const sy = source.y || 265;
+                    const tx = target.x || 360;
+                    const ty = target.y || 265;
                     const isFamily = edge.relationship === "SAME_FAMILY";
+                    const touchesSelectedNonRoot =
+                      Boolean(selectedGraphNode && !selectedGraphNode.is_root) &&
+                      (selectedGraphNode?.id === source.id || selectedGraphNode?.id === target.id);
+                    const nonRoot = source.is_root ? target : source;
+                    const nx = nonRoot.x || 360;
+                    const ny = nonRoot.y || 265;
+                    const cxCurve = (sx + tx) / 2;
+                    const cyCurve = (sy + ty) / 2 - (isFamily ? 28 : idx % 2 === 0 ? 18 : -18);
+                    const d = `M ${sx} ${sy} Q ${cxCurve} ${cyCurve} ${tx} ${ty}`;
+
+                    const lx = 360 + (nx - 360) * 0.56;
+                    const ly = 265 + (ny - 265) * 0.56 - 7;
                     const shortLabel = isFamily
                       ? "Family"
                       : edge.relationship === "CITES"
@@ -687,39 +772,42 @@ export default function PatentExplorerStudioPage() {
                       : edge.relationship === "CITED_BY"
                       ? "Cited By"
                       : edge.label;
-                    const lx = source.x! + (target.x! - source.x!) * 0.62;
-                    const ly = source.y! + (target.y! - source.y!) * 0.62 - 6;
+
                     return (
                       <g key={idx}>
-                        <line
-                          x1={source.x}
-                          y1={source.y}
-                          x2={target.x}
-                          y2={target.y}
-                          stroke={isFamily ? "#1B7A54" : "#8A8275"}
-                          strokeWidth={isFamily ? 2.2 : 1.4}
-                          strokeDasharray={isFamily ? "4 3" : undefined}
+                        <path
+                          d={d}
+                          fill="none"
+                          stroke={isFamily ? "#147D55" : touchesSelectedNonRoot ? "#D64928" : "#CBBFA7"}
+                          strokeWidth={touchesSelectedNonRoot ? 2.4 : isFamily ? 2 : 1.35}
+                          strokeDasharray={isFamily ? "5 3" : undefined}
                         />
-                        <text
-                          x={lx}
-                          y={ly}
-                          textAnchor="middle"
-                          fill="#544E45"
-                          stroke="#F7F3EB"
-                          strokeWidth="4"
-                          style={{ paintOrder: "stroke" }}
-                          fontSize="9"
-                          fontFamily="monospace"
-                        >
-                          {shortLabel}
-                        </text>
+                        {touchesSelectedNonRoot && (
+                          <text
+                            x={lx}
+                            y={ly}
+                            textAnchor="middle"
+                            fill="#161412"
+                            stroke="#F6F1E7"
+                            strokeWidth="4"
+                            style={{ paintOrder: "stroke" }}
+                            fontSize="9"
+                            fontWeight="700"
+                            fontFamily="monospace"
+                          >
+                            {shortLabel}
+                          </text>
+                        )}
                       </g>
                     );
                   })}
 
+                  {/* Nodes */}
                   {graphData.nodes.map((node) => {
                     const isSelected = selectedGraphNode?.id === node.id;
                     const color = getNodeColor(node.type);
+                    const nx = node.x || 360;
+                    const ny = node.y || 265;
                     return (
                       <g
                         key={node.id}
@@ -728,43 +816,43 @@ export default function PatentExplorerStudioPage() {
                       >
                         {isSelected && (
                           <circle
-                            cx={node.x}
-                            cy={node.y}
-                            r={node.is_root ? 33 : 25}
+                            cx={nx}
+                            cy={ny}
+                            r={node.is_root ? 34 : 24}
                             fill="none"
                             stroke={color}
-                            strokeWidth={1.5}
+                            strokeWidth={1.6}
                             strokeDasharray="3 2"
                           />
                         )}
                         <circle
-                          cx={node.x}
-                          cy={node.y}
-                          r={node.is_root ? 27 : 19}
+                          cx={nx}
+                          cy={ny}
+                          r={node.is_root ? 27 : 17}
                           fill={color}
-                          stroke={isSelected ? "#181613" : "#FFFDF8"}
+                          stroke={isSelected ? "#161412" : "#FFFDF9"}
                           strokeWidth={isSelected ? 3 : 2}
                         />
                         <text
-                          x={node.x}
-                          y={(node.y || 0) + (node.is_root ? 41 : 31)}
+                          x={nx}
+                          y={ny + (node.is_root ? 43 : 29)}
                           textAnchor="middle"
-                          fill="#181613"
-                          stroke="#F7F3EB"
-                          strokeWidth="4"
+                          fill="#161412"
+                          stroke="#F6F1E7"
+                          strokeWidth="4.5"
                           style={{ paintOrder: "stroke" }}
-                          fontSize="10.5"
+                          fontSize="10"
                           fontWeight="700"
                           fontFamily="monospace"
                         >
                           {node.label}
                         </text>
                         <text
-                          x={node.x}
-                          y={(node.y || 0) + 4}
+                          x={nx}
+                          y={ny + 3.5}
                           textAnchor="middle"
-                          fill="#FFFDF8"
-                          fontSize={node.is_root ? "11" : "9"}
+                          fill="#FFFDF9"
+                          fontSize={node.is_root ? "11" : "8.5"}
                           fontWeight="700"
                           fontFamily="monospace"
                         >
@@ -858,6 +946,17 @@ export default function PatentExplorerStudioPage() {
             )}
           </div>
         </div>
+      )}
+
+      {studioTab === "compare" && (
+        <PatentComparePanel
+          initialA={comparePair.a}
+          initialB={comparePair.b}
+          onSelectForReader={(docId) => {
+            loadDocument(docId);
+            switchStudioTab("reader");
+          }}
+        />
       )}
 
       {studioTab === "coverage" && (
@@ -955,7 +1054,7 @@ export default function PatentExplorerStudioPage() {
                       onClick={() => {
                         const kw = sec.sector.split(" ")[0];
                         setQuery(kw);
-                        setStudioTab("reader");
+                        switchStudioTab("reader");
                         handleExplore(kw, "");
                       }}
                       className="text-left p-3 rounded-[5px] border border-[#E3DAC9] bg-[#F7F3EB] hover:border-[#CC4B24] hover:bg-[#FFFDF8] transition-colors cursor-pointer"

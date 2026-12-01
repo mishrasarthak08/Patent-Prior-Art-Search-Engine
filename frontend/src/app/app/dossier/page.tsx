@@ -1,325 +1,420 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   FileText,
-  Download,
   Printer,
   Copy,
   CheckCircle2,
-  Shield,
-  Layers,
-  FileCheck,
-  Building2,
-  Calendar,
-  Share2,
-  Lock,
-  AlertCircle
+  Download,
+  AlertCircle,
+  Search,
+  Check,
+  ExternalLink,
 } from "lucide-react";
+import { getApiBaseUrl, getAuthHeaders, getStoredUser, isConfidentialMode } from "@/lib/api";
+import { HighlightQuote } from "@/components/motion/AtelierMotion";
+
+interface SearchSummary {
+  id: string;
+  raw_claim: string;
+  preamble?: string;
+  candidate_count: number;
+  result_count: number;
+  created_at: string;
+}
 
 export default function DossierStudioPage() {
-  const [matterName, setMatterName] = useState("MATTER-2026-CORE: Lithium Silicon Energy Storage");
-  const [clientName, setClientName] = useState("QuantumVolt Technologies Corp.");
-  const [examinerName, setExaminerName] = useState("Sarah Jenkins, Reg. Patent Attorney #74,219");
-  const [includeMatrix, setIncludeMatrix] = useState(true);
-  const [includeLedger, setIncludeLedger] = useState(true);
-  const [includeGraph, setIncludeGraph] = useState(true);
-  const [includeAudit, setIncludeAudit] = useState(true);
+  const [searches, setSearches] = useState<SearchSummary[]>([]);
+  const [selectedSearchId, setSelectedSearchId] = useState<string>("");
+  const [searchDetail, setSearchDetail] = useState<any | null>(null);
+  const [evidenceRows, setEvidenceRows] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const [matterTitle, setMatterTitle] = useState("Prior-Art Research Dossier");
+  const [clientName, setClientName] = useState("Internal IP Review");
+  const [preparedBy, setPreparedBy] = useState("Registered Patent Practitioner");
   const [copied, setCopied] = useState(false);
 
-  const currentDate = new Date().toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-
-  const handleCopyMarkdown = () => {
-    const text = `# PRIOR-ART RESEARCH DOSSIER
-**Matter**: ${matterName}
-**Client**: ${clientName}
-**Prepared By**: ${examinerName}
-**Date**: ${currentDate}
-**Security Level**: ZERO-RETENTION CONFIDENTIAL
-
----
-
-## 1. EXECUTIVE SUMMARY
-A comprehensive multi-strategy prior-art investigation was conducted across 52 full-text indexed patent publications spanning the United States Patent and Trademark Office (USPTO), European Patent Office (EPO), and World Intellectual Property Organization (WIPO).
-
-The subject patent claim was decomposed into atomic technical limitations, evaluated against lexical field-weighted BM25 indices, dense embedding representations, citation graph links, and cross-border patent family clusters.
-
----
-
-## 2. TARGET PATENT CLAIM & ATOMIC LIMITATION DECOMPOSITION
-**Preamble**: A lithium-ion secondary battery
-**Transition**: comprising
-
-- **Limitation 1 (el-1)**: A cathode comprising a current collector and a cathode active material layer comprising lithium nickel cobalt manganese oxide.
-- **Limitation 2 (el-2)**: An anode comprising an anode current collector and an anode active material layer comprising silicon-graphite composite nanoparticles wherein nanostructured silicon particles having an average particle diameter of 20 nm to 80 nm are dispersed in an amorphous carbonaceous graphite matrix.
-- **Limitation 3 (el-3)**: A microporous polyolefin separator interposed between the cathode and the anode.
-- **Limitation 4 (el-4)**: A non-aqueous liquid electrolyte comprising an organic solvent, a lithium salt, and fluoroethylene carbonate present in an amount of 2.0 wt% to 8.0 wt%.
-
----
-
-## 3. PRIOR-ART CITATIONS & EVIDENCE LEDGER
-1. **US10892482B2** - *Lithium-ion secondary battery with silicon-graphite composite anode and fluoroethylene carbonate electrolyte additive*
-   - **Jurisdiction**: US | **Assignee**: QuantumVolt Technologies Inc.
-   - **Support**: DIRECTLY_SUPPORTING (100% limitation coverage)
-   - **Paragraph Reference**: [0022], [0035]
-   - **Exact Citation**: "Fluoroethylene carbonate (FEC) is incorporated as a sacrificial SEI-forming additive in an amount of 2.0 wt% to 8.0 wt%... generating a flexible, passivating LiF-rich SEI layer."
-   - **Integrity**: Character offsets 1633–1717 | Verified verbatim substring.
-
-2. **EP3890123A1** - *Electrochemical cell with hybrid silicon-nanocarbon negative electrode and fluorinated ether co-solvents*
-   - **Jurisdiction**: EP | **Family ID**: FAM-BAT-001 (Direct cross-border family equivalent)
-   - **Support**: PARTIALLY_SUPPORTING
-
----
-
-## 4. STATUTORY NON-LEGAL-ADVICE NOTICE & DISCLAIMER
-This Research Dossier is an automated computer-assisted information retrieval output prepared by the Patent Prior-Art Search Engine. It is NOT a formal legal opinion, patentability opinion, freedom-to-operate clearance, or non-infringement determination under 35 U.S.C. §§ 102/103. Final validity and scope determinations require evaluation by a registered patent practitioner.
-`;
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const loadSearchDetail = async (id: string) => {
+    if (!id) return;
+    setSelectedSearchId(id);
+    try {
+      const base = getApiBaseUrl();
+      const headers = getAuthHeaders();
+      const [detailRes, evRes] = await Promise.all([
+        fetch(`${base}/api/v1/searches/${encodeURIComponent(id)}`, { headers }),
+        fetch(`${base}/api/v1/searches/${encodeURIComponent(id)}/evidence`, { headers }),
+      ]);
+      if (detailRes.ok) {
+        const detail = await detailRes.json();
+        setSearchDetail(detail);
+        if (detail.preamble) setMatterTitle(`Prior-Art Investigation: ${detail.preamble}`);
+      }
+      if (evRes.ok) {
+        const ev = await evRes.json();
+        setEvidenceRows(Array.isArray(ev) ? ev : []);
+      }
+    } catch {
+      // safe
+    }
   };
 
-  const handlePrint = () => {
-    window.print();
+  useEffect(() => {
+    const u = getStoredUser();
+    if (u?.full_name) setPreparedBy(u.full_name);
+
+    const loadInitial = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(`${getApiBaseUrl()}/api/v1/searches?limit=25`, {
+          headers: getAuthHeaders(),
+        });
+        const list = res.ok ? await res.json() : [];
+        if (Array.isArray(list) && list.length > 0) {
+          setSearches(list);
+          let targetId = list[0].id;
+          if (typeof window !== "undefined") {
+            const p = new URLSearchParams(window.location.search).get("search_id");
+            if (p && list.some((s: SearchSummary) => s.id === p)) {
+              targetId = p;
+            }
+          }
+          setSelectedSearchId(targetId);
+          await loadSearchDetail(targetId);
+        }
+      } catch {
+        // empty safe
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadInitial();
+    window.addEventListener("patent_workspace_changed", loadInitial);
+    return () => window.removeEventListener("patent_workspace_changed", loadInitial);
+  }, []);
+
+  const handleCopyMarkdown = async () => {
+    if (!selectedSearchId) return;
+    try {
+      const res = await fetch(
+        `${getApiBaseUrl()}/api/v1/searches/${encodeURIComponent(selectedSearchId)}/export?format=markdown`,
+        { headers: getAuthHeaders() }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const headerBlock = `# ${matterTitle}\n**Client**: ${clientName}\n**Prepared By**: ${preparedBy}\n\n`;
+        await navigator.clipboard.writeText(headerBlock + (data.report || ""));
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2200);
+      }
+    } catch {
+      // silent
+    }
+  };
+
+  const handleDownloadExport = async (format: "json" | "csv" | "html") => {
+    if (!selectedSearchId) return;
+    const res = await fetch(
+      `${getApiBaseUrl()}/api/v1/searches/${encodeURIComponent(selectedSearchId)}/export?format=${format}`,
+      { headers: getAuthHeaders() }
+    );
+    if (!res.ok) return;
+    const content =
+      format === "json" ? JSON.stringify(await res.json(), null, 2) : await res.text();
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Research_Dossier_${selectedSearchId.slice(0, 8)}.${format}`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in duration-150">
+    <div className="max-w-6xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#CFC3AD] pb-5 no-print">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[#1E40AF] uppercase tracking-wider">
+          <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#1B7A54] uppercase tracking-wider">
             <FileText className="w-3.5 h-3.5" />
             <span>Research Dossier Studio</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] mt-1">
-            Prior-Art Dossier & Report Builder
+          <h1 className="text-2xl sm:text-3xl font-serif text-[#181613] mt-1">
+            Compile Auditable Prior-Art Reports
           </h1>
-          <p className="text-sm text-[#64748B] mt-1">
-            Generate publication-ready, legally structured invalidity dossiers with exact evidence quotations and provenance.
+          <p className="text-xs sm:text-sm text-[#544E45] mt-1">
+            Built directly from your workspace search executions and human-reviewed evidence ledger.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
+            type="button"
+            disabled={!selectedSearchId}
             onClick={handleCopyMarkdown}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[5px] border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[5px] border border-[#CFC3AD] bg-[#FFFDF8] hover:bg-[#EFE9DC] text-[#181613] transition-colors cursor-pointer disabled:opacity-50"
           >
-            {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A]" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-[#1B7A54]" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copied ? "Copied Markdown" : "Copy Markdown"}</span>
           </button>
           <button
-            onClick={handlePrint}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-[5px] bg-[#0F172A] hover:bg-[#1E40AF] text-white transition shadow-xs cursor-pointer"
+            type="button"
+            disabled={!selectedSearchId}
+            onClick={() => handleDownloadExport("json")}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[5px] border border-[#CFC3AD] bg-[#FFFDF8] hover:bg-[#EFE9DC] text-[#181613] transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>JSON</span>
+          </button>
+          <button
+            type="button"
+            disabled={!selectedSearchId}
+            onClick={() => window.print()}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-[5px] bg-[#181613] hover:bg-[#CC4B24] text-[#FAF7F0] transition-colors cursor-pointer disabled:opacity-50"
           >
             <Printer className="w-3.5 h-3.5" />
-            <span>Print / Save as PDF</span>
+            <span>Print / Save PDF</span>
           </button>
         </div>
       </div>
 
-      {/* Configuration Controls Bar */}
-      <div className="bg-white border border-[#E2E8F0] rounded-[6px] p-4 shadow-xs grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div>
-          <label className="text-[10px] font-mono font-bold text-[#64748B] uppercase block mb-1">
-            MATTER TITLE / DOCKET NUMBER
-          </label>
-          <input
-            type="text"
-            value={matterName}
-            onChange={(e) => setMatterName(e.target.value)}
-            className="w-full text-xs font-medium py-1.5 px-2.5 rounded-[4px] border border-[#CBD5E1] bg-[#F8FAFC] text-[#0F172A]"
-          />
+      {loading ? (
+        <div className="surface-panel p-14 text-center text-xs text-[#8A8275]">
+          Loading workspace investigations...
         </div>
-
-        <div>
-          <label className="text-[10px] font-mono font-bold text-[#64748B] uppercase block mb-1">
-            CLIENT / ASSIGNEE NAME
-          </label>
-          <input
-            type="text"
-            value={clientName}
-            onChange={(e) => setClientName(e.target.value)}
-            className="w-full text-xs font-medium py-1.5 px-2.5 rounded-[4px] border border-[#CBD5E1] bg-[#F8FAFC] text-[#0F172A]"
-          />
-        </div>
-
-        <div>
-          <label className="text-[10px] font-mono font-bold text-[#64748B] uppercase block mb-1">
-            PREPARED BY / ATTORNEY
-          </label>
-          <input
-            type="text"
-            value={examinerName}
-            onChange={(e) => setExaminerName(e.target.value)}
-            className="w-full text-xs font-medium py-1.5 px-2.5 rounded-[4px] border border-[#CBD5E1] bg-[#F8FAFC] text-[#0F172A]"
-          />
-        </div>
-      </div>
-
-      {/* Styled Legal Dossier Document Preview */}
-      <div className="bg-white border border-[#CBD5E1] rounded-[6px] shadow-lg p-8 md:p-12 space-y-8 font-sans text-[#0F172A] print:border-none print:shadow-none print:p-0">
-        {/* Document Header */}
-        <div className="border-b-2 border-[#0F172A] pb-6 flex items-start justify-between">
-          <div>
-            <div className="font-mono text-xs font-bold tracking-widest text-[#1E40AF] uppercase">
-              CONFIDENTIAL PRIOR-ART RESEARCH DOSSIER
-            </div>
-            <h2 className="text-xl font-bold tracking-tight text-[#0F172A] mt-2">
-              {matterName}
-            </h2>
-            <div className="flex flex-wrap gap-4 mt-2 text-xs text-[#64748B]">
-              <span>Client: <strong>{clientName}</strong></span>
-              <span>Counsel: <strong>{examinerName}</strong></span>
-              <span>Date: <strong>{currentDate}</strong></span>
-            </div>
-          </div>
-          <div className="flex flex-col items-end gap-1 shrink-0 font-mono text-[10px]">
-            <span className="px-2 py-0.5 rounded-[3px] bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] font-bold">
-              ZERO-RETENTION SECURE
-            </span>
-            <span className="text-[#94A3B8]">DOC-ID: DOSSIER-2026-v2</span>
-          </div>
-        </div>
-
-        {/* Section 1: Executive Summary */}
-        <section className="space-y-2">
-          <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#0F172A] border-b border-[#E2E8F0] pb-1">
-            1. Executive Research Summary
-          </h3>
-          <p className="text-xs leading-relaxed text-[#334155]">
-            This dossier reports the findings of an algorithmic multi-strategy prior-art search across full-text patent disclosures from the United States Patent and Trademark Office (USPTO), European Patent Office (EPO), and World Intellectual Property Organization (WIPO). The submitted claim was partitioned into its constituent atomic technical limitations and evaluated against field-weighted BM25 indices, dense vector embeddings, backward/forward citation networks, and cross-border patent family clusters.
+      ) : searches.length === 0 ? (
+        <div className="surface-panel p-14 text-center space-y-3">
+          <Search className="h-9 w-9 text-[#8A8275] mx-auto opacity-50" />
+          <h2 className="text-base font-semibold text-[#181613]">No Saved Search Executions Yet</h2>
+          <p className="text-xs text-[#544E45] max-w-md mx-auto leading-relaxed">
+            Run an investigation in the Prior-Art Workbench first so your decomposed claim, retrieved candidates, and verified passages can be compiled into a live research dossier.
           </p>
-        </section>
-
-        {/* Section 2: Atomic Limitations */}
-        <section className="space-y-3">
-          <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#0F172A] border-b border-[#E2E8F0] pb-1">
-            2. Claim Decomposition & Technical Limitations
-          </h3>
-          <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[4px] text-xs space-y-1.5 font-sans">
-            <div className="font-bold text-[#0F172A]">Claim 1 Preamble: A lithium-ion secondary battery comprising:</div>
-            <ol className="list-decimal pl-5 space-y-1 text-[#334155]">
-              <li><strong>Cathode</strong>: A current collector and a cathode active material layer comprising lithium nickel cobalt manganese oxide (NMC).</li>
-              <li><strong>Anode</strong>: Silicon-graphite composite nanoparticles wherein nanostructured silicon particles (20 nm to 80 nm) are dispersed in an amorphous carbonaceous graphite matrix.</li>
-              <li><strong>Separator</strong>: A microporous polyolefin separator interposed between the cathode and the anode.</li>
-              <li><strong>Electrolyte</strong>: A non-aqueous liquid electrolyte containing fluoroethylene carbonate (FEC) in an amount of 2.0 wt% to 8.0 wt%.</li>
-            </ol>
+          <Link
+            href="/app/search"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[#181613] text-[#FAF7F0] rounded-[5px] text-xs font-semibold hover:bg-[#CC4B24] transition-colors"
+          >
+            Open Prior-Art Workbench &rarr;
+          </Link>
+        </div>
+      ) : (
+        <>
+          {/* Configuration Controls */}
+          <div className="surface-panel p-4 grid grid-cols-1 md:grid-cols-4 gap-4 no-print">
+            <div>
+              <label className="text-[10px] font-mono font-bold text-[#8A8275] uppercase block mb-1">
+                Select Investigation Run
+              </label>
+              <select
+                value={selectedSearchId}
+                onChange={(e) => loadSearchDetail(e.target.value)}
+                className="w-full text-xs font-mono py-1.5 px-2.5 rounded-[4px] border border-[#CFC3AD] bg-[#F7F3EB] text-[#181613]"
+              >
+                {searches.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {new Date(s.created_at).toLocaleDateString()} — {(s.preamble || s.raw_claim).slice(0, 42)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-[10px] font-mono font-bold text-[#8A8275] uppercase block mb-1">
+                Dossier Header Title
+              </label>
+              <input
+                type="text"
+                value={matterTitle}
+                onChange={(e) => setMatterTitle(e.target.value)}
+                className="w-full text-xs font-medium py-1.5 px-2.5 rounded-[4px] border border-[#CFC3AD] bg-[#F7F3EB] text-[#181613]"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] font-mono font-bold text-[#8A8275] uppercase block mb-1">
+                Client / Assignee
+              </label>
+              <input
+                type="text"
+                value={clientName}
+                onChange={(e) => setClientName(e.target.value)}
+                className="w-full text-xs font-medium py-1.5 px-2.5 rounded-[4px] border border-[#CFC3AD] bg-[#F7F3EB] text-[#181613]"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] font-mono font-bold text-[#8A8275] uppercase block mb-1">
+                Prepared By
+              </label>
+              <input
+                type="text"
+                value={preparedBy}
+                onChange={(e) => setPreparedBy(e.target.value)}
+                className="w-full text-xs font-medium py-1.5 px-2.5 rounded-[4px] border border-[#CFC3AD] bg-[#F7F3EB] text-[#181613]"
+              />
+            </div>
           </div>
-        </section>
 
-        {/* Section 3: Evidence Matrix & Integrity Ledger */}
-        <section className="space-y-3">
-          <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#0F172A] border-b border-[#E2E8F0] pb-1">
-            3. Prior-Art Evidence Matrix & Verified Quotations
-          </h3>
-
-          <div className="border border-[#E2E8F0] rounded-[4px] overflow-hidden">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] font-mono text-[10px] text-[#64748B] uppercase">
-                  <th className="py-2.5 px-3 w-40">Patent Citation</th>
-                  <th className="py-2.5 px-3 w-28">Support Degree</th>
-                  <th className="py-2.5 px-3">Verbatim Disclosure Quotation & Coordinates</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
-                <tr>
-                  <td className="py-3 px-3 align-top">
-                    <span className="font-mono font-bold text-[#1E40AF]">US10892482B2</span>
-                    <div className="text-[10px] text-[#64748B]">QuantumVolt Technologies</div>
-                    <div className="text-[9px] font-mono text-[#16A34A] mt-0.5">Direct Family: EP3890123A1</div>
-                  </td>
-                  <td className="py-3 px-3 align-top">
-                    <span className="inline-block px-2 py-0.5 rounded-[3px] bg-[#ECFDF5] text-[#065F46] font-mono font-bold text-[10px]">
-                      DIRECT SUPPORT
+          {/* Printable Dossier Paper */}
+          {searchDetail && (
+            <div className="bg-[#FFFDF8] border border-[#CFC3AD] rounded-[7px] shadow-md p-8 md:p-12 space-y-8 text-[#181613] print:border-none print:shadow-none print:p-0">
+              {/* Document Header */}
+              <div className="border-b-2 border-[#181613] pb-6 flex flex-wrap items-start justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="font-mono text-[11px] font-bold tracking-widest text-[#CC4B24] uppercase">
+                    PRIOR-ART RESEARCH MEMORANDUM
+                  </div>
+                  <h2 className="text-2xl font-serif text-[#181613]">{matterTitle}</h2>
+                  <div className="flex flex-wrap gap-4 text-xs text-[#544E45] pt-1">
+                    <span>Client: <strong>{clientName}</strong></span>
+                    <span>Practitioner: <strong>{preparedBy}</strong></span>
+                    <span>
+                      Executed:{" "}
+                      <strong>
+                        {searchDetail.created_at
+                          ? new Date(searchDetail.created_at).toLocaleString()
+                          : "Current Session"}
+                      </strong>
                     </span>
-                    <div className="text-[10px] text-[#64748B] mt-0.5">100% limitation coverage</div>
-                  </td>
-                  <td className="py-3 px-3 align-top space-y-1">
-                    <p className="font-mono text-[11px] text-[#334155] bg-[#FEFCE8] p-2 rounded-[3px] border border-[#FEF08A]">
-                      "Fluoroethylene carbonate (FEC) is incorporated as a sacrificial SEI-forming additive in an amount of 2.0 wt% to 8.0 wt%, preferably 5.0 wt%... generating a flexible, passivating LiF-rich SEI layer."
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-end gap-1 font-mono text-[10px]">
+                  <span className={isConfidentialMode() ? "badge-verified" : "badge-tech"}>
+                    {isConfidentialMode() ? "ZERO-RETENTION ACTIVE" : "WORKSPACE RECORD"}
+                  </span>
+                  <span className="text-[#8A8275]">RUN ID: {searchDetail.id.slice(0, 12)}</span>
+                </div>
+              </div>
+
+              {/* 1. Raw Claim & Decomposition */}
+              <section className="space-y-3">
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#181613] border-b border-[#E3DAC9] pb-1.5">
+                  1. Subject Claim &amp; Decomposed Technical Limitations
+                </h3>
+                <div className="p-3.5 bg-[#F7F3EB] border border-[#E3DAC9] rounded-[5px] text-xs font-serif italic text-[13.5px] leading-relaxed">
+                  &ldquo;{searchDetail.raw_claim}&rdquo;
+                </div>
+                <ol className="list-decimal pl-5 space-y-1.5 text-xs text-[#181613]">
+                  {(searchDetail.decomposed_elements || []).map((el: any) => (
+                    <li key={el.element_id}>
+                      <span className="font-mono font-bold text-[#1F4EB8] mr-1.5">[{el.element_id}]</span>
+                      <span>{el.text}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+
+              {/* 2. Prior Art Results */}
+              <section className="space-y-3">
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#181613] border-b border-[#E3DAC9] pb-1.5">
+                  2. Ranked Candidate Prior-Art Publications ({searchDetail.results?.length || 0})
+                </h3>
+                <div className="border border-[#E3DAC9] rounded-[5px] overflow-hidden">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="bg-[#EFE9DC] border-b border-[#E3DAC9] font-mono text-[10px] text-[#544E45] uppercase">
+                        <th className="py-2.5 px-3 w-40">Publication</th>
+                        <th className="py-2.5 px-3 w-36">Scores</th>
+                        <th className="py-2.5 px-3">Representative Evidence Excerpts</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E3DAC9]">
+                      {(searchDetail.results || []).map((doc: any) => (
+                        <tr key={doc.doc_id}>
+                          <td className="py-3 px-3 align-top">
+                            <Link
+                              href={`/app/explorer?id=${encodeURIComponent(doc.doc_id)}`}
+                              className="font-mono font-bold text-[#1F4EB8] hover:underline flex items-center gap-1"
+                            >
+                              {doc.doc_id} <ExternalLink className="h-2.5 w-2.5 no-print" />
+                            </Link>
+                            <div className="text-[11px] font-medium text-[#181613] mt-0.5">{doc.title}</div>
+                            <div className="text-[10px] text-[#8A8275]">{doc.assignee || "Recorded Assignee"}</div>
+                          </td>
+                          <td className="py-3 px-3 align-top font-mono text-[11px]">
+                            <div className="text-[#1F4EB8] font-bold">RRF: {doc.fused_score}</div>
+                            {doc.rerank_score != null && (
+                              <div className="text-[#1B7A54] font-semibold">Rerank: {doc.rerank_score}</div>
+                            )}
+                          </td>
+                          <td className="py-3 px-3 align-top space-y-2">
+                            {(() => {
+                              const chartQuotes = (doc.claim_chart || []).filter((c: any) => c.exact_quote);
+                              const ledgerQuotes = evidenceRows.filter((ev) => ev.doc_id === doc.doc_id && ev.exact_quote);
+                              const itemsToShow = chartQuotes.length > 0 ? chartQuotes : ledgerQuotes;
+                              if (itemsToShow.length > 0) {
+                                return itemsToShow.slice(0, 2).map((c: any, ci: number) => (
+                                  <div key={ci} className="space-y-1">
+                                    <HighlightQuote quote={c.exact_quote} className="text-[11px]" />
+                                    <div className="text-[10px] font-mono text-[#8A8275] flex items-center gap-2">
+                                      <span>[{c.element_id}] {c.passage_location || "Spec"}</span>
+                                      {c.verified && (
+                                        <span className="text-[#1B7A54] font-semibold flex items-center gap-0.5">
+                                          <Check className="h-3 w-3" /> Verified Substring
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                ));
+                              }
+                              const fallbackText = doc.snippet || doc.explanation || doc.abstract || "";
+                              return fallbackText ? (
+                                <p className="text-[11px] text-[#544E45] bg-[#F7F3EB] p-2.5 rounded-[4px] border border-[#E3DAC9] leading-relaxed">
+                                  {fallbackText}
+                                </p>
+                              ) : (
+                                <span className="text-[11px] font-mono text-[#8A8275]">Ranked candidate disclosure</span>
+                              );
+                            })()}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              {/* 3. Practitioner Review Ledger */}
+              {evidenceRows.length > 0 && (
+                <section className="space-y-3">
+                  <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#181613] border-b border-[#E3DAC9] pb-1.5">
+                    3. Persisted Human Review &amp; Sign-Off Ledger ({evidenceRows.length} entries)
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                    {evidenceRows.slice(0, 6).map((ev) => (
+                      <div key={ev.id} className="p-3 rounded-[4px] bg-[#F7F3EB] border border-[#E3DAC9] flex items-center justify-between">
+                        <div>
+                          <span className="font-mono font-bold text-[#181613]">{ev.doc_id}</span>{" "}
+                          <span className="font-mono text-[10px] text-[#1F4EB8]">[{ev.element_id}]</span>
+                          <div className="text-[10px] text-[#544E45] truncate max-w-[230px]">
+                            {ev.attorney_notes || ev.support_level}
+                          </div>
+                        </div>
+                        <span className="badge-tech text-[10px] font-bold">{ev.attorney_review_status || "PENDING"}</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* 4. Statutory Notice */}
+              <section className="pt-4 border-t border-[#E3DAC9]">
+                <div className="p-4 rounded-[5px] bg-[#FDF4E1] border border-[#F1D48F] flex items-start gap-3">
+                  <AlertCircle className="w-4 h-4 text-[#C47D0E] shrink-0 mt-0.5" />
+                  <div className="text-[10.5px] leading-relaxed text-[#544E45] space-y-1">
+                    <strong className="text-[#181613] block uppercase font-mono">
+                      Statutory Research Notice (Not Legal Advice)
+                    </strong>
+                    <p>
+                      This research dossier reports algorithmic search rankings and verbatim substring checks across indexed patent publications. It is NOT a patentability opinion, invalidity conclusion, or Freedom-to-Operate clearance under 35 U.S.C. §§ 102/103. Independent legal judgment by registered counsel is required.
                     </p>
-                    <div className="text-[10px] font-mono text-[#64748B] flex items-center gap-3">
-                      <span>Coordinates: Section DETAILED_DESCRIPTION [0035]</span>
-                      <span>Offsets: 1633–1717</span>
-                      <span className="text-[#16A34A] font-semibold">✓ Exact Substring Verified</span>
-                    </div>
-                  </td>
-                </tr>
-
-                <tr>
-                  <td className="py-3 px-3 align-top">
-                    <span className="font-mono font-bold text-[#1E40AF]">EP3890123A1</span>
-                    <div className="text-[10px] text-[#64748B]">QuantumVolt Technologies</div>
-                    <div className="text-[9px] font-mono text-[#64748B] mt-0.5">European Equivalent</div>
-                  </td>
-                  <td className="py-3 px-3 align-top">
-                    <span className="inline-block px-2 py-0.5 rounded-[3px] bg-[#FEF3C7] text-[#92400E] font-mono font-bold text-[10px]">
-                      PARTIAL SUPPORT
-                    </span>
-                    <div className="text-[10px] text-[#64748B] mt-0.5">75% limitation coverage</div>
-                  </td>
-                  <td className="py-3 px-3 align-top space-y-1">
-                    <p className="font-mono text-[11px] text-[#334155] bg-[#F8FAFC] p-2 rounded-[3px] border border-[#E2E8F0]">
-                      "A negative electrode comprising silicon nanoparticles coated with an amorphous carbon shell; and an electrolyte solution comprising a fluorinated acyclic ether co-solvent..."
-                    </p>
-                    <div className="text-[10px] font-mono text-[#64748B] flex items-center gap-3">
-                      <span>Coordinates: Section CLAIMS Claim 1</span>
-                      <span className="text-[#16A34A] font-semibold">✓ Exact Substring Verified</span>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        {/* Section 4: Audit & Provenance */}
-        <section className="space-y-2">
-          <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#0F172A] border-b border-[#E2E8F0] pb-1">
-            4. Cryptographic Provenance & Review Status
-          </h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-            <div className="p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[3px]">
-              <span className="text-[10px] font-mono text-[#64748B] block">DOCUMENT HASH</span>
-              <span className="font-mono text-[11px] font-bold text-[#0F172A]">sha256:7e8cb27b4a15</span>
+                  </div>
+                </div>
+              </section>
             </div>
-            <div className="p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[3px]">
-              <span className="text-[10px] font-mono text-[#64748B] block">AUDIT DECISION</span>
-              <span className="font-mono text-[11px] font-bold text-[#16A34A]">HUMAN_VERIFIED</span>
-            </div>
-            <div className="p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[3px]">
-              <span className="text-[10px] font-mono text-[#64748B] block">SEARCH STRATEGY</span>
-              <span className="font-mono text-[11px] font-bold text-[#0F172A]">HYBRID_RRF_ITERATIVE</span>
-            </div>
-            <div className="p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[3px]">
-              <span className="text-[10px] font-mono text-[#64748B] block">EVALUATOR</span>
-              <span className="font-mono text-[11px] font-bold text-[#0F172A]">examiner-1</span>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 5: Statutory Disclaimer */}
-        <section className="pt-4 border-t border-[#E2E8F0]">
-          <div className="p-4 rounded-[4px] bg-[#F8FAFC] border border-[#CBD5E1] flex items-start gap-3">
-            <AlertCircle className="w-4 h-4 text-[#64748B] shrink-0 mt-0.5" />
-            <div className="text-[10px] leading-relaxed text-[#475569] space-y-1">
-              <strong className="text-[#0F172A] block uppercase font-mono">
-                Mandatory Legal Disclaimer (37 C.F.R. § 1.56 & Rule 11 Notice)
-              </strong>
-              <p>
-                This Prior-Art Research Dossier is an automated technical retrieval compilation. It is NOT a substitute for formal review by a licensed patent attorney or agent. Automated scoring, similarity scores, and claim-element alignments are retrieval heuristics and do not constitute legal conclusions regarding validity, novelty, obviousness, or enforceability.
-              </p>
-            </div>
-          </div>
-        </section>
-      </div>
+          )}
+        </>
+      )}
     </div>
   );
 }

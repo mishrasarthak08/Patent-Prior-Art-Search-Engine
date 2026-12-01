@@ -1,142 +1,192 @@
 "use client";
 
 import React, { useState } from "react";
-import { AlertTriangle, ArrowRight, CheckCircle2, Split, Database, FileText } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { AlertTriangle, Scale, FlaskConical, Zap, Globe2 } from "lucide-react";
+import { ATELIER_EASE, HighlightQuote } from "@/components/motion/AtelierMotion";
+
+const VOCABULARIES = [
+  {
+    id: "legal",
+    label: "Broad Legalistic Claim",
+    author: "USPTO Independent Claim 1 (2022)",
+    phrase: "an inorganic lithium-ion conductive medium having sulfur-containing framework anions",
+    blindspot: "Strict literal keywords miss specific stoichiometric formulas like Li₆PS₅Cl or 'argyrodite'.",
+    color: "#CC4B24",
+    tint: "#FDECE6",
+    border: "#F3BEA8",
+    Icon: Scale,
+  },
+  {
+    id: "formula",
+    label: "Stoichiometric Formula",
+    author: "EPO European Patent Application (2020)",
+    phrase: "crystalline argyrodite compound represented by general formula Li₆₋ₓPS₅₋ₓCl₁₊ₓ",
+    blindspot: "Functional searches looking for 'solid electrolyte separator' return zero lexical hits.",
+    color: "#1F4EB8",
+    tint: "#EAEFFC",
+    border: "#B8C8F5",
+    Icon: FlaskConical,
+  },
+  {
+    id: "functional",
+    label: "Phenomenological / Performance",
+    author: "WIPO PCT International Filing (2021)",
+    phrase: "solid electrochemical separator exhibiting bulk ionic conductivity exceeding 2.0 mS/cm at ambient temperature",
+    blindspot: "Contains zero chemical names—standard BM25 keyword queries miss this completely.",
+    color: "#1B7A54",
+    tint: "#E7F6EF",
+    border: "#A6DEC3",
+    Icon: Zap,
+  },
+  {
+    id: "foreign",
+    label: "Cross-Border Equivalent",
+    author: "German Priority Publication (2019)",
+    phrase: "lithiumionenleitender Festkörperelektrolyt auf Sulfidbasis mit Argyrodit-Kristallstruktur",
+    blindspot: "Single-jurisdiction keyword search omits equivalent priority filings in foreign languages.",
+    color: "#5C3B9E",
+    tint: "#F1ECFB",
+    border: "#CABDF2",
+    Icon: Globe2,
+  },
+];
 
 export function VocabularyDriftVisual() {
   const [activeVocab, setActiveVocab] = useState<number>(0);
-
-  const VOCABULARIES = [
-    {
-      label: "Legalistic Broad Claim",
-      author: "USPTO Independent Claim 1 (2022)",
-      phrase: "an inorganic lithium-ion conductive medium having sulfur-containing framework anions",
-      result: "Misses specific stoichiometric terms like 'Li₆PS₅Cl' or 'argyrodite'",
-      blindspot: "Oversimplified lexical matching fails to identify chemical class equivalents.",
-      icon: "⚖️"
-    },
-    {
-      label: "Chemical Stoichiometric Formula",
-      author: "EPO European Patent Application (2020)",
-      phrase: "crystalline argyrodite compound represented by general formula Li₆₋ₓPS₅₋ₓCl₁₊ₓ",
-      result: "Misses functional descriptions that omit chemical formulas",
-      blindspot: "Keywords looking for 'solid electrolyte' or 'separator' return 0 hits.",
-      icon: "🧪"
-    },
-    {
-      label: "Functional Phenomenological",
-      author: "WIPO PCT International Publication (2021)",
-      phrase: "solid electrochemical separator exhibiting bulk ionic conductivity exceeding 2.0 mS/cm at ambient temperature",
-      result: "Contains zero chemical names or composition formulas",
-      blindspot: "BM25 keyword search completely misses this critical anticipating art.",
-      icon: "⚡"
-    },
-    {
-      label: "German Jurisdictional Prior Art",
-      author: "DPMA German Patent Specification (2019)",
-      phrase: "lithiumionenleitender Festkörperelektrolyt auf Sulfidbasis mit Argyrodit-Kristallstruktur",
-      result: "Foreign language disclosure with equivalent technical priority",
-      blindspot: "English-only queries fail without cross-border patent family resolution.",
-      icon: "🌐"
-    }
-  ];
+  const active = VOCABULARIES[activeVocab];
 
   return (
-    <div className="rounded-[8px] border border-[#CBD5E1] bg-white shadow-xs overflow-hidden">
-      {/* Top Banner */}
-      <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+    <div className="rounded-[8px] border border-[#CFC3AD] bg-[#FFFDF8] shadow-xs overflow-hidden">
+      {/* Header Bar */}
+      <div className="border-b border-[#E3DAC9] bg-[#EFE9DC] px-6 py-4 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span className="font-mono text-[10px] font-bold text-[#1E40AF] uppercase tracking-wider">
-            ANATOMY OF A SEARCH FAILURE:
+          <span className="font-mono text-[10px] font-bold text-[#CC4B24] uppercase tracking-wider">
+            SEMANTIC DRIFT DIAGNOSTIC
           </span>
-          <h3 className="text-base font-semibold text-[#0F172A] mt-0.5">
-            One Single Invention, Four Incompatible Semantic Vocabularies
+          <h3 className="text-base font-semibold text-[#181613] mt-0.5">
+            One Technical Concept, Four Mutually Exclusive Patent Vocabularies
           </h3>
         </div>
-        <div className="inline-flex items-center gap-2 font-mono text-xs text-[#DC2626] bg-[#FEF2F2] px-3 py-1 rounded-[4px] border border-[#FECACA]">
+        <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold text-[#9C3213] bg-[#FDECE6] px-3 py-1 rounded-[4px] border border-[#F3BEA8]">
           <AlertTriangle className="h-3.5 w-3.5" />
-          <span>ORDINARY KEYWORD SEARCH FAILS ON 3 OUT OF 4</span>
+          <span>KEYWORD-ONLY SEARCH MISSES 3 OF 4</span>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* Left 5 Columns: Vocabulary Selection Tabs */}
-        <div className="lg:col-span-5 p-5 border-b lg:border-b-0 lg:border-r border-[#E2E8F0] space-y-2 bg-[#F8FAFC]">
-          <p className="font-mono text-[11px] text-[#64748B] mb-3">
-            SELECT A JURISDICTIONAL DISCLOSURE VARIANT:
+        {/* Left 5 Columns: Tab Selector */}
+        <div className="lg:col-span-5 p-5 border-b lg:border-b-0 lg:border-r border-[#E3DAC9] space-y-2.5 bg-[#F7F3EB]">
+          <p className="font-mono text-[10px] font-bold text-[#8A8275] uppercase tracking-wider mb-3">
+            Select Disclosure Formulation:
           </p>
-          {VOCABULARIES.map((v, idx) => (
-            <div
-              key={idx}
-              onClick={() => setActiveVocab(idx)}
-              className={`p-3.5 rounded-[6px] border cursor-pointer transition text-left space-y-1.5 ${
-                activeVocab === idx
-                  ? "bg-white border-[#1E40AF] shadow-xs ring-1 ring-[#1E40AF]"
-                  : "bg-white border-[#E2E8F0] hover:border-[#CBD5E1]"
-              }`}
-            >
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-[#0F172A] flex items-center gap-1.5">
-                  <span>{v.icon}</span> {v.label}
-                </span>
-                <span className="font-mono text-[10px] text-[#64748B]">{v.author.split(" ")[0]}</span>
-              </div>
-              <p className="font-mono text-[11px] text-[#475569] line-clamp-1 italic">
-                &ldquo;{v.phrase}&rdquo;
-              </p>
-            </div>
-          ))}
+          {VOCABULARIES.map((v, idx) => {
+            const Icon = v.Icon;
+            const isSelected = activeVocab === idx;
+            return (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setActiveVocab(idx)}
+                className={`relative w-full p-3.5 rounded-[6px] border cursor-pointer transition-colors text-left space-y-1.5 overflow-hidden ${
+                  isSelected
+                    ? "bg-[#FFFDF8] border-[#181613] shadow-2xs"
+                    : "bg-[#FFFDF8]/70 border-[#E3DAC9] hover:bg-[#FFFDF8] hover:border-[#CFC3AD]"
+                }`}
+              >
+                {isSelected && (
+                  <motion.span
+                    layoutId="vocabActiveRail"
+                    style={{ backgroundColor: v.color }}
+                    transition={{ type: "spring", stiffness: 360, damping: 32 }}
+                    className="absolute left-0 top-0 bottom-0 w-1"
+                  />
+                )}
+                <div className="flex items-center justify-between text-xs pl-1">
+                  <span className="font-semibold text-[#181613] flex items-center gap-2">
+                    <span
+                      style={{ backgroundColor: v.tint, color: v.color }}
+                      className="h-5 w-5 rounded-[4px] inline-flex items-center justify-center"
+                    >
+                      <Icon className="h-3 w-3" />
+                    </span>
+                    <span>{v.label}</span>
+                  </span>
+                  <span className="font-mono text-[10px] text-[#8A8275]">
+                    {v.author.split(" ")[0]}
+                  </span>
+                </div>
+                <p className="font-mono text-[11px] text-[#544E45] line-clamp-1 italic pl-1">
+                  &ldquo;{v.phrase}&rdquo;
+                </p>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Right 7 Columns: Semantic Divergence Deep Dive */}
-        <div className="lg:col-span-7 p-6 sm:p-8 space-y-6 flex flex-col justify-between">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
-              <div>
-                <span className="font-mono text-[10px] text-[#1E40AF] font-bold">SOURCE:</span>
-                <h4 className="font-semibold text-sm text-[#0F172A]">
-                  {VOCABULARIES[activeVocab].author}
-                </h4>
-              </div>
-              <span className="font-mono text-[10px] bg-[#EFF6FF] text-[#1E40AF] px-2.5 py-1 rounded-[4px] border border-[#BFDBFE] font-bold">
-                VARIATION #{activeVocab + 1} OF 4
-              </span>
-            </div>
-
-            {/* Quoted Disclosure */}
-            <div className="p-4 rounded-[6px] bg-[#FEF3C7]/40 border-l-4 border-[#D97706] text-xs font-mono text-[#0F172A] leading-relaxed">
-              &ldquo;{VOCABULARIES[activeVocab].phrase}&rdquo;
-            </div>
-
-            {/* Comparison Details */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="p-3 rounded-[5px] bg-[#FEF2F2] border border-[#FEE2E2] space-y-1">
-                <span className="font-mono text-[10px] font-bold text-[#DC2626] uppercase">
-                  Ordinary Keyword Search:
+        {/* Right 7 Columns: Deep Dive */}
+        <div className="lg:col-span-7 p-6 sm:p-8 space-y-6 flex flex-col justify-between bg-[#FFFDF8]">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={active.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: ATELIER_EASE }}
+              className="space-y-5"
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-[#E3DAC9]">
+                <div>
+                  <span style={{ color: active.color }} className="font-mono text-[10px] font-bold uppercase">
+                    PUBLISHED SOURCE
+                  </span>
+                  <h4 className="font-semibold text-sm text-[#181613] mt-0.5">{active.author}</h4>
+                </div>
+                <span
+                  style={{
+                    backgroundColor: active.tint,
+                    color: active.color,
+                    borderColor: active.border,
+                  }}
+                  className="font-mono text-[10px] px-2.5 py-1 rounded-[4px] border font-bold"
+                >
+                  VARIANT 0{activeVocab + 1} / 04
                 </span>
-                <p className="text-xs text-[#991B1B] leading-relaxed">
-                  {VOCABULARIES[activeVocab].blindspot}
-                </p>
               </div>
 
-              <div className="p-3 rounded-[5px] bg-[#ECFDF5] border border-[#D1FAE5] space-y-1">
-                <span className="font-mono text-[10px] font-bold text-[#059669] uppercase">
-                  Our Multi-Strategy Engine:
-                </span>
-                <p className="text-xs text-[#065F46] leading-relaxed">
-                  Synthesizes BM25 + Qdrant Dense embeddings + cross-border family resolution to guarantee 100% recall.
-                </p>
-              </div>
-            </div>
-          </div>
+              <HighlightQuote
+                quote={active.phrase}
+                accentColor={active.color}
+                tintColor="#FDF4E1"
+                className="font-mono text-xs"
+              />
 
-          <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-mono text-[#64748B]">
-            <span>Solution: Field-Weighted BM25 + Dense RRF Fusion (k=60)</span>
-            <span className="text-[#059669] font-bold">RECOVERED VIA CROSS-ENCODER</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="p-3.5 rounded-[5px] bg-[#FDECE6] border border-[#F3BEA8] space-y-1">
+                  <span className="font-mono text-[10px] font-bold text-[#9C3213] uppercase">
+                    Conventional Lexical Query
+                  </span>
+                  <p className="text-xs text-[#6B210B] leading-relaxed">{active.blindspot}</p>
+                </div>
+
+                <div className="p-3.5 rounded-[5px] bg-[#E7F6EF] border border-[#A6DEC3] space-y-1">
+                  <span className="font-mono text-[10px] font-bold text-[#12583C] uppercase">
+                    Multi-Channel Prior-Art Engine
+                  </span>
+                  <p className="text-xs text-[#0E442E] leading-relaxed">
+                    Resolves terminology drift via field-weighted BM25, dense semantic embeddings, iterative gap expansion, and cross-border family clustering.
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+
+          <div className="pt-4 border-t border-[#E3DAC9] flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#544E45]">
+            <span>Fusion Basis: Field-Weighted BM25 + Dense Vector RRF (k=60)</span>
+            <span className="text-[#1B7A54] font-bold">VERIFIED CITATION COVERAGE</span>
           </div>
         </div>
       </div>
     </div>
   );
 }
-

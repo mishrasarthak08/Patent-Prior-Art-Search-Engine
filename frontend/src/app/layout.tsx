@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Newsreader } from "next/font/google";
+import { AtelierProvider } from "@/components/motion/AtelierProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -19,8 +20,9 @@ const newsreader = Newsreader({
 });
 
 export const metadata: Metadata = {
-  title: "Patent Prior-Art Search Engine — Enterprise Patent Intelligence Platform",
-  description: "Enterprise patent prior-art intelligence, atomic claim decomposition, and certified evidence claim charts.",
+  title: "Patent Prior-Art Search Engine — Precision Patent Research & Evidence Ledger",
+  description:
+    "Atomic claim decomposition, hybrid lexical and dense prior-art retrieval, and verbatim substring evidence claim charts.",
 };
 
 export default function RootLayout({
@@ -30,8 +32,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-[#F8F9FA] text-[#0F172A] selection:bg-[#1E40AF]/15 font-sans">
-        {children}
+      <body className="min-h-full flex flex-col bg-[#F7F3EB] text-[#181613] selection:bg-[#C47D0E]/20 font-sans">
+        <AtelierProvider>{children}</AtelierProvider>
       </body>
     </html>
   );

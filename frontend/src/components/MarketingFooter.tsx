@@ -1,84 +1,85 @@
 import React from "react";
 import Link from "next/link";
-import { Shield, Scale, FileText, CheckCircle2 } from "lucide-react";
+import { Scale, CheckCircle2 } from "lucide-react";
 
 export function MarketingFooter() {
   return (
-    <footer className="border-t border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] text-xs">
+    <footer className="border-t border-[#E3DAC9] bg-[#EFE9DC] text-[#544E45] text-xs">
       <div className="mx-auto max-w-7xl px-6 py-12 lg:py-16">
-        <div className="grid grid-cols-2 gap-8 md:grid-cols-5">
-          <div className="col-span-2 space-y-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-[5px] bg-[#0F172A] text-white">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
+          <div className="md:col-span-5 space-y-4">
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <div className="flex h-7 w-7 items-center justify-center rounded-[5px] bg-[#181613] text-[#FAF7F0]">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                   <circle cx="11" cy="11" r="7" />
                   <line x1="21" y1="21" x2="16.65" y2="16.65" />
                 </svg>
               </div>
-              <span className="font-mono text-xs font-bold text-[#0F172A] tracking-tight uppercase">
+              <span className="font-mono text-xs font-bold text-[#181613] tracking-tight uppercase">
                 Patent Prior-Art Search Engine
               </span>
             </Link>
-            <p className="max-w-sm text-xs leading-relaxed text-[#64748B]">
-              High-precision patent information retrieval, atomic claim decomposition, and certified evidence verification for patent attorneys, patent agents, and corporate research departments.
+            <p className="max-w-sm text-xs leading-relaxed text-[#544E45]">
+              Precision prior-art discovery, atomic limitation decomposition, and verbatim quotation provenance for patent attorneys, examiners, and R&amp;D counsel.
             </p>
-            <div className="flex items-center gap-2 text-xs text-[#059669] font-medium">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              <span>Zero-Retention Confidential Mode Supported</span>
+            <div className="inline-flex items-center gap-2 rounded-[4px] bg-[#E7F6EF] border border-[#A6DEC3] px-2.5 py-1 text-[11px] font-mono font-semibold text-[#12583C]">
+              <CheckCircle2 className="h-3.5 w-3.5 text-[#1B7A54]" />
+              <span>Zero-Retention Confidential Mode Available</span>
             </div>
           </div>
 
-          <div>
-            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0F172A]">Platform</h3>
+          <div className="md:col-span-2">
+            <h3 className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#181613]">Platform</h3>
             <ul className="mt-3.5 space-y-2 text-xs">
-              <li><Link href="/product" className="hover:text-[#0F172A] transition">Architecture & Engine</Link></li>
-              <li><Link href="/features/claim-analysis" className="hover:text-[#0F172A] transition">Claim Decomposition</Link></li>
-              <li><Link href="/features/prior-art-search" className="hover:text-[#0F172A] transition">Hybrid IR Retrieval</Link></li>
-              <li><Link href="/features/evidence-mapping" className="hover:text-[#0F172A] transition">Evidence Claim Charts</Link></li>
-              <li><Link href="/pricing" className="hover:text-[#0F172A] transition">Subscription Tiers</Link></li>
+              <li><Link href="/#vocabulary" className="hover:text-[#CC4B24] transition-colors">Discovery Problem</Link></li>
+              <li><Link href="/#pipeline" className="hover:text-[#CC4B24] transition-colors">6-Stage Pipeline</Link></li>
+              <li><Link href="/#workbench" className="hover:text-[#CC4B24] transition-colors">Interactive Benchmark</Link></li>
+              <li><Link href="/#topology" className="hover:text-[#CC4B24] transition-colors">Citation Topology</Link></li>
+              <li><Link href="/pricing" className="hover:text-[#CC4B24] transition-colors">Pilot Plans</Link></li>
             </ul>
           </div>
 
-          <div>
-            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0F172A]">Solutions</h3>
+          <div className="md:col-span-2">
+            <h3 className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#181613]">Workspace</h3>
             <ul className="mt-3.5 space-y-2 text-xs">
-              <li><Link href="/solutions/patent-professionals" className="hover:text-[#0F172A] transition">Patent Counsel</Link></li>
-              <li><Link href="/solutions/in-house-ip" className="hover:text-[#0F172A] transition">In-House IP Counsel</Link></li>
-              <li><Link href="/solutions/researchers" className="hover:text-[#0F172A] transition">R&D Teams</Link></li>
-              <li><Link href="/how-it-works" className="hover:text-[#0F172A] transition">Research Pipeline</Link></li>
-              <li><Link href="/security" className="hover:text-[#0F172A] transition">Security & Trust</Link></li>
+              <li><Link href="/app/search" className="hover:text-[#1F4EB8] transition-colors">Investigation Workbench</Link></li>
+              <li><Link href="/app/claim-charts" className="hover:text-[#1F4EB8] transition-colors">Claim Charts Matrix</Link></li>
+              <li><Link href="/app/explorer" className="hover:text-[#1F4EB8] transition-colors">Patent Explorer</Link></li>
+              <li><Link href="/app/dossier" className="hover:text-[#1F4EB8] transition-colors">Research Reports</Link></li>
+              <li><Link href="/login" className="hover:text-[#1F4EB8] transition-colors">Practitioner Sign In</Link></li>
             </ul>
           </div>
 
-          <div>
-            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0F172A]">Legal & Reference</h3>
+          <div className="md:col-span-3">
+            <h3 className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#181613]">Trust &amp; Legal</h3>
             <ul className="mt-3.5 space-y-2 text-xs">
-              <li><Link href="/privacy" className="hover:text-[#0F172A] transition">Privacy Policy</Link></li>
-              <li><Link href="/terms" className="hover:text-[#0F172A] transition">Terms of Service</Link></li>
-              <li><Link href="/documentation" className="hover:text-[#0F172A] transition">API Documentation</Link></li>
-              <li><Link href="/faq" className="hover:text-[#0F172A] transition">FAQ Knowledgebase</Link></li>
-              <li><Link href="/contact" className="hover:text-[#0F172A] transition">Contact Counsel</Link></li>
+              <li><Link href="/security" className="hover:text-[#1B7A54] transition-colors">Confidentiality Architecture</Link></li>
+              <li><Link href="/documentation" className="hover:text-[#1F4EB8] transition-colors">API Docs &amp; Methodology FAQ</Link></li>
+              <li><Link href="/privacy" className="hover:text-[#181613] transition-colors">Privacy &amp; Data Governance</Link></li>
+              <li><Link href="/terms" className="hover:text-[#181613] transition-colors">Terms of Service</Link></li>
+              <li><Link href="/register" className="hover:text-[#CC4B24] transition-colors font-semibold">Provision Evaluation Account</Link></li>
             </ul>
           </div>
         </div>
 
-        {/* Statutory Legal Notice */}
-        <div className="mt-12 rounded-[6px] border border-[#E2E8F0] bg-white p-4.5 text-xs leading-relaxed text-[#64748B] shadow-xs">
-          <p className="font-mono font-semibold text-[#0F172A] text-[11px] uppercase tracking-wider mb-1 flex items-center gap-1.5">
-            <Scale className="h-3.5 w-3.5 text-[#1E40AF]" /> Statutory Research Notice & Regulatory Disclaimer
+        {/* Statutory Notice */}
+        <div className="mt-12 rounded-[6px] border border-[#CFC3AD] bg-[#FFFDF8] p-5 text-xs leading-relaxed text-[#544E45]">
+          <p className="font-mono font-bold text-[#181613] text-[11px] uppercase tracking-wider mb-1.5 flex items-center gap-2">
+            <Scale className="h-3.5 w-3.5 text-[#CC4B24]" />
+            Statutory Research Notice &amp; Regulatory Boundary
           </p>
           <p>
-            The Patent Prior-Art Search Engine is an automated technical information-retrieval and evidence-verification research engine. It is strictly an assistive decision-support tool. It does NOT constitute legal advice, formal patentability opinions, invalidity determinations, or Freedom-to-Operate (FTO) clearances under 35 U.S.C. §§ 102/103. All claims, limitation breakdowns, citations, and claim charts produced by this system must be independently reviewed and verified by a qualified, registered patent attorney or patent agent before any filing, licensing, or litigation action.
+            The Patent Prior-Art Search Engine is an assistive information-retrieval and evidence-verification workstation. It does NOT issue legal advice, patentability opinions, invalidity determinations, or Freedom-to-Operate (FTO) clearances under 35 U.S.C. §§ 102/103. All candidate references, claim breakdowns, and verified excerpts require independent review by a licensed patent attorney or agent.
           </p>
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-[#E2E8F0] pt-8 sm:flex-row text-xs text-[#94A3B8]">
-          <p>&copy; {new Date().getFullYear()} Patent Prior-Art Search Engine. All rights reserved.</p>
-          <div className="flex gap-6 font-medium">
-            <Link href="/privacy" className="hover:text-[#0F172A]">Privacy</Link>
-            <Link href="/terms" className="hover:text-[#0F172A]">Terms</Link>
-            <Link href="/security" className="hover:text-[#0F172A]">Security</Link>
-            <Link href="/documentation" className="hover:text-[#0F172A]">API Docs</Link>
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-[#CFC3AD] pt-6 sm:flex-row text-xs text-[#8A8275]">
+          <p>&copy; {new Date().getFullYear()} Patent Prior-Art Search Engine. Engineered for verifiable IP research.</p>
+          <div className="flex gap-6 font-mono text-[11px]">
+            <Link href="/privacy" className="hover:text-[#181613]">Privacy</Link>
+            <Link href="/terms" className="hover:text-[#181613]">Terms</Link>
+            <Link href="/security" className="hover:text-[#181613]">Security</Link>
+            <Link href="/documentation" className="hover:text-[#181613]">API Spec</Link>
           </div>
         </div>
       </div>

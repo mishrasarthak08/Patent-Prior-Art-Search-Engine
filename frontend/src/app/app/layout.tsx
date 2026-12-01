@@ -3,11 +3,11 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
   Briefcase,
   Layers,
-  CheckCircle2,
   GitCompare,
   Bookmark,
   Users,
@@ -20,17 +20,16 @@ import {
   Home,
   FileCheck,
   ChevronDown,
-  ChevronRight,
-  Share2,
-  Activity,
   FileText,
   Building,
   User as UserIcon,
   Check,
   Sparkles,
   X,
+  Menu,
 } from "lucide-react";
 import CommandPalette from "@/components/CommandPalette";
+import { ATELIER_EASE } from "@/components/motion/AtelierMotion";
 import {
   getStoredUser,
   clearAuthSession,
@@ -39,6 +38,7 @@ import {
   fetchApi,
   setAuthSession,
   getStoredToken,
+  isConfidentialMode,
 } from "@/lib/api";
 
 interface WorkspaceItem {
@@ -52,11 +52,7 @@ interface WorkspaceItem {
   searches_count: number;
 }
 
-export default function AppLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -64,14 +60,15 @@ export default function AppLayout({
   const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceItem | null>(null);
   const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [newWsName, setNewWsName] = useState("");
   const [newWsType, setNewWsType] = useState<"ORGANIZATION" | "PERSONAL">("ORGANIZATION");
 
   const [userName, setUserName] = useState("Research Professional");
   const [userRole, setUserRole] = useState("ATTORNEY");
-  const [userOrg, setUserOrg] = useState<string | null>(null);
+  const [confMode, setConfMode] = useState(false);
 
-  // Onboarding modal state
+  // Onboarding modal
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [onboardDomain, setOnboardDomain] = useState("Energy & Solid-State Chemistry");
   const [onboardJurisdictions, setOnboardJurisdictions] = useState<string[]>(["US", "EP"]);
@@ -80,7 +77,6 @@ export default function AppLayout({
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Load user profile & accessible workspaces
   const loadWorkspaces = async () => {
     try {
       const data = await fetchApi<WorkspaceItem[]>("/api/v1/workspaces");
@@ -103,21 +99,27 @@ export default function AppLayout({
     if (u) {
       if (u.full_name) setUserName(u.full_name);
       if (u.role) setUserRole(u.role);
-      if (u.organization_name) setUserOrg(u.organization_name);
       if (u.onboarding_completed === false) {
         setShowOnboarding(true);
       }
     }
+    setConfMode(isConfidentialMode());
     loadWorkspaces();
 
-    const handleWsChange = () => {
-      loadWorkspaces();
-    };
+    const handleWsChange = () => loadWorkspaces();
+    const handleStorage = () => setConfMode(isConfidentialMode());
     window.addEventListener("patent_workspace_changed", handleWsChange);
-    return () => window.removeEventListener("patent_workspace_changed", handleWsChange);
+    window.addEventListener("patent_confidential_changed", handleStorage);
+    return () => {
+      window.removeEventListener("patent_workspace_changed", handleWsChange);
+      window.removeEventListener("patent_confidential_changed", handleStorage);
+    };
   }, []);
 
-  // Close dropdown on outside click
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [pathname]);
+
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -128,7 +130,6 @@ export default function AppLayout({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Global shortcut (⌘K)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -144,7 +145,6 @@ export default function AppLayout({
     setActiveWorkspace(ws);
     setActiveWorkspaceId(ws.id);
     setIsWorkspaceMenuOpen(false);
-    // Reload page to reflect new workspace scope in all queries
     window.location.reload();
   };
 
@@ -185,8 +185,7 @@ export default function AppLayout({
         setAuthSession(token, updatedUser);
       }
       setShowOnboarding(false);
-    } catch (err: any) {
-      console.warn("Failed onboarding:", err);
+    } catch {
       setShowOnboarding(false);
     } finally {
       setOnboardSubmitting(false);
@@ -202,32 +201,28 @@ export default function AppLayout({
 
   const navSections = [
     {
-      title: "RESEARCH WORKSPACE",
+      title: "INVESTIGATION DESK",
       items: [
         { label: "Overview", href: "/app", icon: Home },
-        { label: "Investigations", href: "/app/search", icon: Search },
+        { label: "Prior-Art Search", href: "/app/search", icon: Search },
         { label: "Matters & Dockets", href: "/app/matters", icon: Briefcase },
-        { label: "Claim Charts", href: "/app/claim-charts", icon: FileCheck },
+        { label: "Claim Charts & Matrix", href: "/app/claim-charts", icon: FileCheck },
         { label: "Saved References", href: "/app/saved", icon: Bookmark },
         { label: "Research Reports", href: "/app/dossier", icon: FileText },
       ],
     },
     {
-      title: "RESEARCH TOOLS",
+      title: "PATENT LIBRARY",
       items: [
-        { label: "Patent Explorer", href: "/app/explorer", icon: Layers },
-        { label: "Document Comparison", href: "/app/compare", icon: GitCompare },
+        { label: "Explorer & Citations", href: "/app/explorer", icon: Layers },
+        { label: "Side-by-Side Compare", href: "/app/compare", icon: GitCompare },
       ],
     },
     {
-      title: "WORKSPACE MANAGEMENT",
+      title: "GOVERNANCE",
       items: [
-        ...(isOwnerOrAdmin
-          ? [{ label: "Team & Permissions", href: "/app/team", icon: Users }]
-          : []),
-        ...(isOwnerOrAdmin
-          ? [{ label: "Compliance & Audit", href: "/app/audit", icon: Shield }]
-          : []),
+        ...(isOwnerOrAdmin ? [{ label: "Team & Seats", href: "/app/team", icon: Users }] : []),
+        ...(isOwnerOrAdmin ? [{ label: "Compliance Audit", href: "/app/audit", icon: Shield }] : []),
         { label: "Workspace Settings", href: "/app/settings", icon: Settings },
       ],
     },
@@ -236,374 +231,465 @@ export default function AppLayout({
   const personalWorkspaces = workspaces.filter((w) => w.workspace_type === "PERSONAL");
   const orgWorkspaces = workspaces.filter((w) => w.workspace_type === "ORGANIZATION");
 
-  return (
-    <div className="flex h-screen w-full bg-[#F8F9FA] text-[#0F172A] font-sans overflow-hidden">
-      {/* SIDEBAR NAVIGATION */}
-      <aside className="w-64 border-r border-[#E2E8F0] bg-white flex flex-col justify-between shrink-0 shadow-xs z-20">
-        <div className="overflow-y-auto">
-          {/* Brand Header */}
-          <div className="p-4 border-b border-[#E2E8F0] flex items-center justify-between">
-            <Link href="/app" className="flex items-center gap-2.5 group">
-              <div className="flex h-7 w-7 items-center justify-center rounded-[5px] bg-[#0F172A] text-white shadow-xs group-hover:bg-[#1E40AF] transition-colors">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <circle cx="11" cy="11" r="7" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-              </div>
-              <div>
-                <span className="font-mono text-xs font-bold tracking-tight text-[#0F172A] uppercase block">
-                  Patent Prior-Art
-                </span>
-                <span className="text-[10px] text-[#64748B] block font-mono">Intelligence Engine</span>
-              </div>
-            </Link>
-            <Link href="/" target="_blank" title="View Public Website" className="text-[#94A3B8] hover:text-[#0F172A] transition">
-              <ExternalLink className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          {/* Quick Action: New Investigation */}
-          <div className="p-3 border-b border-[#E2E8F0]">
-            <Link
-              href="/app/search"
-              className="flex items-center justify-center gap-1.5 w-full py-2 bg-[#0F172A] hover:bg-[#1E40AF] text-white text-xs font-semibold rounded-[5px] transition shadow-xs"
-            >
-              <Plus className="h-3.5 w-3.5" /> New Investigation
-            </Link>
-          </div>
-
-          {/* Navigation Sections */}
-          <div className="py-3 space-y-4">
-            {navSections.map((sec) => (
-              <div key={sec.title} className="px-3">
-                <div className="px-2 py-1 font-mono text-[9px] font-bold tracking-wider text-[#94A3B8] uppercase">
-                  {sec.title}
-                </div>
-                <div className="mt-1 space-y-0.5">
-                  {sec.items.map((item) => {
-                    const Icon = item.icon;
-                    const isActive = pathname === item.href;
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-xs transition ${
-                          isActive
-                            ? "bg-[#EFF6FF] text-[#1E40AF] font-semibold"
-                            : "text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]"
-                        }`}
-                      >
-                        <Icon className={`h-3.5 w-3.5 ${isActive ? "text-[#1E40AF]" : "text-[#94A3B8]"}`} />
-                        <span>{item.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* User Card & Sign Out */}
-        <div className="p-3 border-t border-[#E2E8F0] bg-[#F8FAFC]">
-          <div className="flex items-center justify-between text-xs">
-            <div className="truncate pr-2">
-              <div className="font-semibold text-[#0F172A] truncate text-[12px]">{userName}</div>
-              <div className="font-mono text-[10px] text-[#64748B] uppercase">{userRole}</div>
+  const renderSidebarBody = () => (
+    <>
+      <div className="overflow-y-auto flex-1">
+        {/* Brand Header */}
+        <div className="p-4 border-b border-[#DFD5C3] flex items-center justify-between">
+          <Link href="/app" className="flex items-center gap-2.5 group">
+            <div className="flex h-7 w-7 items-center justify-center rounded-[5px] bg-[#181613] text-[#FAF7F0] group-hover:bg-[#CC4B24] transition-colors">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
             </div>
-            <button
-              onClick={handleLogout}
-              title="Sign Out"
-              className="text-[#94A3B8] hover:text-red-600 p-1 rounded transition cursor-pointer"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-            </button>
-          </div>
+            <div>
+              <span className="font-mono text-xs font-bold tracking-tight text-[#181613] uppercase block">
+                Patent Prior-Art
+              </span>
+              <span className="text-[10px] text-[#544E45] block font-mono">Research Workbench</span>
+            </div>
+          </Link>
+          <Link href="/" title="View Public Site" className="text-[#8A8275] hover:text-[#181613] transition-colors">
+            <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
         </div>
+
+        {/* New Investigation CTA */}
+        <div className="p-3 border-b border-[#DFD5C3]">
+          <Link
+            href="/app/search"
+            className="flex items-center justify-center gap-1.5 w-full py-2 bg-[#181613] hover:bg-[#CC4B24] text-[#FAF7F0] text-xs font-semibold rounded-[5px] transition-colors"
+          >
+            <Plus className="h-3.5 w-3.5" /> New Investigation
+          </Link>
+        </div>
+
+        {/* Navigation Links */}
+        <div className="py-3.5 space-y-5">
+          {navSections.map((sec) => (
+            <div key={sec.title} className="px-3">
+              <div className="px-2.5 py-1 font-mono text-[9.5px] font-bold tracking-wider text-[#8A8275] uppercase">
+                {sec.title}
+              </div>
+              <div className="mt-1 space-y-0.5">
+                {sec.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`relative flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-xs transition-colors ${
+                        isActive
+                          ? "text-[#181613] font-semibold"
+                          : "text-[#544E45] hover:text-[#181613] hover:bg-[#FAF7F0]/60"
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="sidebarActivePill"
+                          transition={{ type: "spring", stiffness: 360, damping: 32 }}
+                          className="absolute inset-0 rounded-[5px] bg-[#FFFDF8] border border-[#CFC3AD] shadow-2xs"
+                        />
+                      )}
+                      <Icon className={`relative z-10 h-3.5 w-3.5 ${isActive ? "text-[#CC4B24]" : "text-[#8A8275]"}`} />
+                      <span className="relative z-10">{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Practitioner Profile Footer */}
+      <div className="p-3 border-t border-[#DFD5C3] bg-[#F3EDE0]">
+        <div className="flex items-center justify-between text-xs">
+          <div className="truncate pr-2">
+            <div className="font-semibold text-[#181613] truncate text-[12px]">{userName}</div>
+            <div className="font-mono text-[10px] text-[#544E45] uppercase">{userRole}</div>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            title="Sign Out"
+            className="text-[#8A8275] hover:text-[#B91C1C] p-1.5 rounded-[4px] hover:bg-[#FCEAEA] transition-colors cursor-pointer"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+    </>
+  );
+
+  return (
+    <div className="flex h-screen w-full bg-[#F7F3EB] text-[#181613] font-sans overflow-hidden">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex w-64 border-r border-[#CFC3AD] bg-[#EFE9DC] flex-col justify-between shrink-0 z-20">
+        {renderSidebarBody()}
       </aside>
 
-      {/* MAIN CONTENT AREA */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* TOP STATUS BAR & WORKSPACE SWITCHER */}
-        <header className="h-12 border-b border-[#E2E8F0] bg-white flex items-center justify-between px-6 shrink-0 shadow-2xs relative z-30">
-          {/* Interactive Workspace Dropdown */}
-          <div className="relative" ref={dropdownRef}>
-            <div className="flex items-center gap-2 text-xs">
-              <span className="font-mono text-[10px] font-semibold text-[#94A3B8] uppercase tracking-wider hidden sm:inline">
-                WORKSPACE:
-              </span>
-              <button
-                onClick={() => setIsWorkspaceMenuOpen(!isWorkspaceMenuOpen)}
-                className="flex items-center gap-2 px-2.5 py-1 bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] rounded-[5px] text-xs font-semibold text-[#0F172A] transition cursor-pointer"
-                title="Switch Research Workspace"
-              >
-                {activeWorkspace?.workspace_type === "PERSONAL" ? (
-                  <UserIcon className="h-3 w-3 text-[#64748B]" />
-                ) : (
-                  <Building className="h-3 w-3 text-[#1E40AF]" />
-                )}
-                <span className="font-mono text-[11px] max-w-[200px] truncate">
-                  {activeWorkspace?.name || "Personal Workspace"}
-                </span>
-                <span className={`text-[9px] font-mono px-1.5 py-0.2 rounded-[3px] font-bold ${
-                  activeWorkspace?.workspace_type === "PERSONAL"
-                    ? "bg-[#F1F5F9] text-[#475569]"
-                    : "bg-[#EFF6FF] text-[#1E40AF]"
-                }`}>
-                  {activeWorkspace?.workspace_type === "PERSONAL" ? "PERSONAL" : "ORG"}
-                </span>
-                <ChevronDown className="h-3 w-3 text-[#94A3B8]" />
-              </button>
-            </div>
-
-            {/* Dropdown Menu */}
-            {isWorkspaceMenuOpen && (
-              <div className="absolute left-0 mt-2 w-72 rounded-[6px] bg-white border border-[#CBD5E1] shadow-lg py-2 text-xs z-50 animate-in fade-in zoom-in-95 duration-100">
-                <div className="px-3 py-1 font-mono text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">
-                  Personal Research (Private)
-                </div>
-                {personalWorkspaces.map((w) => (
-                  <button
-                    key={w.id}
-                    onClick={() => handleSelectWorkspace(w)}
-                    className="w-full text-left px-3 py-2 hover:bg-[#F8FAFC] flex items-center justify-between transition cursor-pointer"
-                  >
-                    <div className="truncate">
-                      <div className="font-semibold text-[#0F172A] truncate flex items-center gap-1.5">
-                        <UserIcon className="h-3 w-3 text-[#64748B]" />
-                        <span>{w.name}</span>
-                      </div>
-                      <div className="text-[10px] text-[#64748B] font-mono pl-4.5">
-                        {w.matters_count} matters • {w.searches_count} searches
-                      </div>
-                    </div>
-                    {activeWorkspace?.id === w.id && <Check className="h-3.5 w-3.5 text-[#1E40AF] shrink-0" />}
-                  </button>
-                ))}
-
-                {orgWorkspaces.length > 0 && (
-                  <>
-                    <div className="border-t border-[#E2E8F0] my-1.5" />
-                    <div className="px-3 py-1 font-mono text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">
-                      Organization Workspaces
-                    </div>
-                    {orgWorkspaces.map((w) => (
-                      <button
-                        key={w.id}
-                        onClick={() => handleSelectWorkspace(w)}
-                        className="w-full text-left px-3 py-2 hover:bg-[#F8FAFC] flex items-center justify-between transition cursor-pointer"
-                      >
-                        <div className="truncate">
-                          <div className="font-semibold text-[#0F172A] truncate flex items-center gap-1.5">
-                            <Building className="h-3 w-3 text-[#1E40AF]" />
-                            <span>{w.name}</span>
-                          </div>
-                          <div className="text-[10px] text-[#64748B] font-mono pl-4.5">
-                            {w.matters_count} matters • {w.searches_count} searches
-                          </div>
-                        </div>
-                        {activeWorkspace?.id === w.id && <Check className="h-3.5 w-3.5 text-[#1E40AF] shrink-0" />}
-                      </button>
-                    ))}
-                  </>
-                )}
-
-                <div className="border-t border-[#E2E8F0] mt-1.5 pt-1.5 px-2">
-                  <button
-                    onClick={() => {
-                      setIsWorkspaceMenuOpen(false);
-                      setIsCreateModalOpen(true);
-                    }}
-                    className="w-full flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold text-[#1E40AF] hover:bg-[#EFF6FF] rounded-[4px] transition cursor-pointer"
-                  >
-                    <Plus className="h-3 w-3" /> Create New Workspace
-                  </button>
-                </div>
-              </div>
-            )}
+      {/* Mobile Sidebar Drawer */}
+      <AnimatePresence>
+        {mobileNavOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileNavOpen(false)}
+              className="fixed inset-0 bg-[#181613]/45 backdrop-blur-2xs"
+            />
+            <motion.aside
+              initial={{ x: -270 }}
+              animate={{ x: 0 }}
+              exit={{ x: -270 }}
+              transition={{ duration: 0.24, ease: ATELIER_EASE }}
+              className="relative w-64 bg-[#EFE9DC] border-r border-[#CFC3AD] flex flex-col justify-between z-10 shadow-xl"
+            >
+              {renderSidebarBody()}
+            </motion.aside>
           </div>
+        )}
+      </AnimatePresence>
 
-          {/* Right Status Actions */}
+      {/* Main Content Shell */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* Top Workspace Bar */}
+        <header className="h-[54px] border-b border-[#E3DAC9] bg-[#FFFDF8] flex items-center justify-between px-4 sm:px-6 shrink-0 relative z-30">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setIsPaletteOpen(true)}
-              className="flex items-center gap-2 px-2.5 py-1 text-xs text-[#64748B] hover:text-[#0F172A] bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] rounded-[5px] transition cursor-pointer"
-              title="Global Omni-Search (⌘K)"
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="lg:hidden p-1.5 rounded-[5px] border border-[#E3DAC9] bg-[#F7F3EB] text-[#181613] cursor-pointer"
+              aria-label="Open workspace navigation"
             >
-              <Search className="w-3.5 h-3.5 text-[#94A3B8]" />
-              <span className="hidden md:inline text-[11px]">Omni-Search</span>
-              <kbd className="font-mono text-[10px] bg-white border border-[#CBD5E1] px-1.5 py-0.2 rounded-[3px] text-[#475569]">
+              <Menu className="h-4 w-4" />
+            </button>
+
+            {/* Workspace Dropdown */}
+            <div className="relative" ref={dropdownRef}>
+              <div className="flex items-center gap-2 text-xs">
+                <span className="font-mono text-[10px] font-bold text-[#8A8275] uppercase tracking-wider hidden sm:inline">
+                  WORKSPACE
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsWorkspaceMenuOpen(!isWorkspaceMenuOpen)}
+                  className="flex items-center gap-2 px-2.5 py-1.5 bg-[#F7F3EB] hover:bg-[#EFE9DC] border border-[#CFC3AD] rounded-[5px] text-xs font-semibold text-[#181613] transition-colors cursor-pointer"
+                  title="Switch Research Workspace"
+                >
+                  {activeWorkspace?.workspace_type === "PERSONAL" ? (
+                    <UserIcon className="h-3 w-3 text-[#544E45]" />
+                  ) : (
+                    <Building className="h-3 w-3 text-[#1F4EB8]" />
+                  )}
+                  <span className="font-mono text-[11px] max-w-[140px] sm:max-w-[200px] truncate">
+                    {activeWorkspace?.name || "Personal Workspace"}
+                  </span>
+                  <span
+                    className={`text-[9px] font-mono px-1.5 py-0.5 rounded-[3px] font-bold ${
+                      activeWorkspace?.workspace_type === "PERSONAL"
+                        ? "bg-[#EFE9DC] text-[#544E45]"
+                        : "bg-[#EAEFFC] text-[#1F4EB8]"
+                    }`}
+                  >
+                    {activeWorkspace?.workspace_type === "PERSONAL" ? "PERSONAL" : "ORG"}
+                  </span>
+                  <ChevronDown className="h-3 w-3 text-[#8A8275]" />
+                </button>
+              </div>
+
+              <AnimatePresence>
+                {isWorkspaceMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                    transition={{ duration: 0.16, ease: ATELIER_EASE }}
+                    className="absolute left-0 mt-2 w-72 rounded-[6px] bg-[#FFFDF8] border border-[#CFC3AD] shadow-xl py-2 text-xs z-50"
+                  >
+                    <div className="px-3 py-1 font-mono text-[10px] font-bold text-[#8A8275] uppercase tracking-wider">
+                      Personal (Private Drafts)
+                    </div>
+                    {personalWorkspaces.map((w) => (
+                      <button
+                        key={w.id}
+                        type="button"
+                        onClick={() => handleSelectWorkspace(w)}
+                        className="w-full text-left px-3 py-2 hover:bg-[#F7F3EB] flex items-center justify-between transition-colors cursor-pointer"
+                      >
+                        <div className="truncate">
+                          <div className="font-semibold text-[#181613] truncate flex items-center gap-1.5">
+                            <UserIcon className="h-3 w-3 text-[#544E45]" />
+                            <span>{w.name}</span>
+                          </div>
+                          <div className="text-[10px] text-[#8A8275] font-mono pl-4.5">
+                            {w.matters_count} matters &bull; {w.searches_count} searches
+                          </div>
+                        </div>
+                        {activeWorkspace?.id === w.id && <Check className="h-3.5 w-3.5 text-[#1F4EB8] shrink-0" />}
+                      </button>
+                    ))}
+
+                    {orgWorkspaces.length > 0 && (
+                      <>
+                        <div className="border-t border-[#E3DAC9] my-1.5" />
+                        <div className="px-3 py-1 font-mono text-[10px] font-bold text-[#8A8275] uppercase tracking-wider">
+                          Organization Practice Groups
+                        </div>
+                        {orgWorkspaces.map((w) => (
+                          <button
+                            key={w.id}
+                            type="button"
+                            onClick={() => handleSelectWorkspace(w)}
+                            className="w-full text-left px-3 py-2 hover:bg-[#F7F3EB] flex items-center justify-between transition-colors cursor-pointer"
+                          >
+                            <div className="truncate">
+                              <div className="font-semibold text-[#181613] truncate flex items-center gap-1.5">
+                                <Building className="h-3 w-3 text-[#1F4EB8]" />
+                                <span>{w.name}</span>
+                              </div>
+                              <div className="text-[10px] text-[#8A8275] font-mono pl-4.5">
+                                {w.matters_count} matters &bull; {w.searches_count} searches
+                              </div>
+                            </div>
+                            {activeWorkspace?.id === w.id && <Check className="h-3.5 w-3.5 text-[#1F4EB8] shrink-0" />}
+                          </button>
+                        ))}
+                      </>
+                    )}
+
+                    <div className="border-t border-[#E3DAC9] mt-1.5 pt-1.5 px-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsWorkspaceMenuOpen(false);
+                          setIsCreateModalOpen(true);
+                        }}
+                        className="w-full flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold text-[#1F4EB8] hover:bg-[#EAEFFC] rounded-[4px] transition-colors cursor-pointer"
+                      >
+                        <Plus className="h-3 w-3" /> Create New Workspace
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* Right Status Controls */}
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIsPaletteOpen(true)}
+              className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-[#544E45] hover:text-[#181613] bg-[#F7F3EB] hover:bg-[#EFE9DC] border border-[#E3DAC9] rounded-[5px] transition-colors cursor-pointer"
+              title="Command Jump (⌘K)"
+            >
+              <Search className="w-3.5 h-3.5 text-[#8A8275]" />
+              <span className="hidden md:inline text-[11px] font-medium">Quick Jump</span>
+              <kbd className="font-mono text-[10px] bg-[#FFFDF8] border border-[#CFC3AD] px-1.5 py-0.2 rounded-[3px] text-[#544E45]">
                 ⌘K
               </kbd>
             </button>
 
-            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] text-[11px] font-mono font-semibold">
+            <Link
+              href="/app/settings"
+              title="Configure Confidentiality Mode"
+              className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] border text-[10px] font-mono font-bold transition-colors ${
+                confMode
+                  ? "bg-[#E7F6EF] border-[#A6DEC3] text-[#12583C]"
+                  : "bg-[#F7F3EB] border-[#CFC3AD] text-[#544E45] hover:text-[#181613]"
+              }`}
+            >
               <Lock className="h-3 w-3" />
-              <span>TENANT ISOLATED</span>
-            </div>
+              <span>{confMode ? "ZERO-RETENTION ON" : "STANDARD MODE"}</span>
+            </Link>
+
             <Link
               href="/app/search"
-              className="px-3 py-1 text-xs font-semibold rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#0F172A] transition"
+              className="px-3 py-1.5 text-xs font-semibold rounded-[5px] bg-[#181613] hover:bg-[#CC4B24] text-[#FAF7F0] transition-colors"
             >
               Submit Claim
             </Link>
           </div>
         </header>
 
-        {/* WORKSPACE VIEWPORT */}
-        <main className="flex-1 overflow-y-auto p-6 md:p-8 bg-[#F8F9FA]">
-          {children}
+        {/* Main Viewport */}
+        <main className="flex-1 overflow-y-auto p-5 sm:p-7 md:p-8 bg-[#F7F3EB]">
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: ATELIER_EASE }}
+          >
+            {children}
+          </motion.div>
         </main>
       </div>
 
       <CommandPalette isOpen={isPaletteOpen} onClose={() => setIsPaletteOpen(false)} />
 
       {/* CREATE WORKSPACE MODAL */}
-      {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-[8px] border border-[#CBD5E1] shadow-xl max-w-md w-full p-6 space-y-4 animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <h3 className="font-semibold text-sm text-[#0F172A]">Create New Research Workspace</h3>
-              <button onClick={() => setIsCreateModalOpen(false)} className="text-[#94A3B8] hover:text-[#0F172A]">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <form onSubmit={handleCreateWorkspace} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1">Workspace Name</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Solid-State Anodes Taskforce"
-                  value={newWsName}
-                  onChange={(e) => setNewWsName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-[#CBD5E1] rounded-[5px] focus:outline-none focus:border-[#1E40AF]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1">Workspace Type</label>
-                <select
-                  value={newWsType}
-                  onChange={(e) => setNewWsType(e.target.value as any)}
-                  className="w-full px-3 py-2 text-xs border border-[#CBD5E1] rounded-[5px] focus:outline-none focus:border-[#1E40AF]"
-                >
-                  <option value="ORGANIZATION">Organization Workspace (Team Access)</option>
-                  <option value="PERSONAL">Personal Workspace (Strictly Private)</option>
-                </select>
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsCreateModalOpen(false)}
-                  className="px-3 py-1.5 text-xs text-[#64748B] hover:text-[#0F172A] border border-[#CBD5E1] rounded-[5px]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-1.5 text-xs font-semibold text-white bg-[#0F172A] hover:bg-[#1E40AF] rounded-[5px]"
-                >
-                  Create Workspace
+      <AnimatePresence>
+        {isCreateModalOpen && (
+          <div className="fixed inset-0 z-50 bg-[#181613]/45 backdrop-blur-2xs flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.18, ease: ATELIER_EASE }}
+              className="bg-[#FFFDF8] rounded-[7px] border border-[#CFC3AD] shadow-2xl max-w-md w-full p-6 space-y-4"
+            >
+              <div className="flex items-center justify-between border-b border-[#E3DAC9] pb-3">
+                <h3 className="font-semibold text-sm text-[#181613]">Create New Research Workspace</h3>
+                <button onClick={() => setIsCreateModalOpen(false)} className="text-[#8A8275] hover:text-[#181613] cursor-pointer">
+                  <X className="h-4 w-4" />
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* NEW USER ONBOARDING MODAL */}
-      {showOnboarding && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-[10px] border border-[#CBD5E1] shadow-2xl max-w-lg w-full p-6 space-y-5 animate-in fade-in zoom-in-95">
-            <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#1E40AF] uppercase tracking-wider">
-              <Sparkles className="h-4 w-4 text-[#1E40AF]" />
-              <span>Personalized Research Setup</span>
-            </div>
-            <div>
-              <h2 className="text-xl font-bold text-[#0F172A]">Welcome to Patent Prior-Art Search Engine</h2>
-              <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
-                Your private workspace has been initialized. Personalize your practice domain and jurisdictional focus to calibrate limitation retrieval models.
-              </p>
-            </div>
-
-            <form onSubmit={handleCompleteOnboarding} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1.5">
-                  Primary Technological Domain
-                </label>
-                <select
-                  value={onboardDomain}
-                  onChange={(e) => setOnboardDomain(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-[#CBD5E1] rounded-[5px] focus:outline-none focus:border-[#1E40AF]"
-                >
-                  <option value="Energy & Solid-State Chemistry">Energy & Solid-State Battery Chemistry</option>
-                  <option value="Semiconductors & Nanotechnology">Semiconductors, GAA Nanosheets & Lithography</option>
-                  <option value="Neuromorphic AI & Transformers">Neuromorphic Hardware & Sparse Transformer Architectures</option>
-                  <option value="Quantum Hardware & Cryptography">Quantum Computing & Post-Quantum Cryptography</option>
-                  <option value="Nanomedicine & Biotechnology">mRNA Therapeutics & Nanoparticle Delivery</option>
-                  <option value="Autonomous Systems & Sensor Fusion">Autonomous Vehicles, LiDAR & Computer Vision</option>
-                  <option value="General Multi-Disciplinary">General Multi-Disciplinary Engineering</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1.5">
-                  Filing Jurisdictions of Interest
-                </label>
-                <div className="grid grid-cols-3 gap-2 text-xs">
-                  {[
-                    { code: "US", label: "US (USPTO)" },
-                    { code: "EP", label: "EP (EPO)" },
-                    { code: "WO", label: "WO (WIPO/PCT)" },
-                    { code: "JP", label: "JP (JPO)" },
-                    { code: "CN", label: "CN (CNIPA)" },
-                    { code: "KR", label: "KR (KIPO)" },
-                  ].map((j) => {
-                    const isChecked = onboardJurisdictions.includes(j.code);
-                    return (
-                      <label
-                        key={j.code}
-                        className={`flex items-center gap-2 p-2 border rounded-[5px] cursor-pointer transition text-[11px] font-medium ${
-                          isChecked
-                            ? "bg-[#EFF6FF] border-[#93C5FD] text-[#1E40AF]"
-                            : "bg-[#F8FAFC] border-[#E2E8F0] text-[#475569]"
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              setOnboardJurisdictions([...onboardJurisdictions, j.code]);
-                            } else {
-                              setOnboardJurisdictions(onboardJurisdictions.filter((c) => c !== j.code));
-                            }
-                          }}
-                          className="rounded text-[#1E40AF]"
-                        />
-                        <span>{j.label}</span>
-                      </label>
-                    );
-                  })}
+              <form onSubmit={handleCreateWorkspace} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-[#544E45] mb-1">Workspace Name</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Solid-State Anodes Taskforce"
+                    value={newWsName}
+                    onChange={(e) => setNewWsName(e.target.value)}
+                    className="w-full px-3 py-2 text-xs bg-[#F7F3EB] border border-[#CFC3AD] rounded-[5px] focus:outline-none focus:border-[#1F4EB8] focus:bg-[#FFFDF8]"
+                  />
                 </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#544E45] mb-1">Workspace Visibility</label>
+                  <select
+                    value={newWsType}
+                    onChange={(e) => setNewWsType(e.target.value as "ORGANIZATION" | "PERSONAL")}
+                    className="w-full px-3 py-2 text-xs bg-[#F7F3EB] border border-[#CFC3AD] rounded-[5px] focus:outline-none focus:border-[#1F4EB8]"
+                  >
+                    <option value="ORGANIZATION">Organization Workspace (Team Access)</option>
+                    <option value="PERSONAL">Personal Workspace (Strictly Private)</option>
+                  </select>
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsCreateModalOpen(false)}
+                    className="px-3 py-1.5 text-xs text-[#544E45] hover:text-[#181613] border border-[#CFC3AD] rounded-[5px] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-1.5 text-xs font-semibold text-[#FAF7F0] bg-[#181613] hover:bg-[#CC4B24] rounded-[5px] transition-colors cursor-pointer"
+                  >
+                    Create Workspace
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* ONBOARDING MODAL */}
+      <AnimatePresence>
+        {showOnboarding && (
+          <div className="fixed inset-0 z-50 bg-[#181613]/50 backdrop-blur-2xs flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              className="bg-[#FFFDF8] rounded-[8px] border border-[#CFC3AD] shadow-2xl max-w-lg w-full p-6 space-y-5"
+            >
+              <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#CC4B24] uppercase tracking-wider">
+                <Sparkles className="h-4 w-4" />
+                <span>Workspace Calibration</span>
+              </div>
+              <div>
+                <h2 className="text-2xl font-serif text-[#181613]">Welcome to your Investigation Desk</h2>
+                <p className="text-xs text-[#544E45] mt-1 leading-relaxed">
+                  Select your primary practice domain and patent offices to tailor quick presets.
+                </p>
               </div>
 
-              <div className="pt-2 flex items-center justify-between border-t border-[#E2E8F0]">
-                <span className="text-[11px] text-[#64748B] font-mono">
-                  You can modify preferences anytime in Settings
-                </span>
-                <button
-                  type="submit"
-                  disabled={onboardSubmitting}
-                  className="px-5 py-2 text-xs font-semibold text-white bg-[#0F172A] hover:bg-[#1E40AF] rounded-[5px] transition shadow-xs disabled:opacity-50"
-                >
-                  {onboardSubmitting ? "Configuring..." : "Launch Investigation Workspace"}
-                </button>
-              </div>
-            </form>
+              <form onSubmit={handleCompleteOnboarding} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-[#544E45] mb-1.5">
+                    Primary Practice Area
+                  </label>
+                  <select
+                    value={onboardDomain}
+                    onChange={(e) => setOnboardDomain(e.target.value)}
+                    className="w-full px-3 py-2 text-xs bg-[#F7F3EB] border border-[#CFC3AD] rounded-[5px] focus:outline-none focus:border-[#1F4EB8]"
+                  >
+                    <option value="Energy & Solid-State Chemistry">Energy &amp; Solid-State Battery Chemistry</option>
+                    <option value="Semiconductors & Nanotechnology">Semiconductors, GAA Nanosheets &amp; Lithography</option>
+                    <option value="Neuromorphic AI & Transformers">Neuromorphic Hardware &amp; Transformer Architectures</option>
+                    <option value="Quantum Hardware & Cryptography">Quantum Computing &amp; Post-Quantum Cryptography</option>
+                    <option value="Nanomedicine & Biotechnology">mRNA Therapeutics &amp; Nanoparticle Delivery</option>
+                    <option value="General Multi-Disciplinary">General Multi-Disciplinary Engineering</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#544E45] mb-1.5">
+                    Target Patent Offices
+                  </label>
+                  <div className="grid grid-cols-3 gap-2 text-xs">
+                    {[
+                      { code: "US", label: "US (USPTO)" },
+                      { code: "EP", label: "EP (EPO)" },
+                      { code: "WO", label: "WO (WIPO)" },
+                      { code: "JP", label: "JP (JPO)" },
+                      { code: "CN", label: "CN (CNIPA)" },
+                      { code: "KR", label: "KR (KIPO)" },
+                    ].map((j) => {
+                      const isChecked = onboardJurisdictions.includes(j.code);
+                      return (
+                        <label
+                          key={j.code}
+                          className={`flex items-center gap-2 p-2 border rounded-[5px] cursor-pointer transition-colors text-[11px] font-medium ${
+                            isChecked
+                              ? "bg-[#EAEFFC] border-[#B8C8F5] text-[#1F4EB8]"
+                              : "bg-[#F7F3EB] border-[#E3DAC9] text-[#544E45]"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setOnboardJurisdictions([...onboardJurisdictions, j.code]);
+                              } else {
+                                setOnboardJurisdictions(onboardJurisdictions.filter((c) => c !== j.code));
+                              }
+                            }}
+                            className="rounded text-[#1F4EB8]"
+                          />
+                          <span>{j.label}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="pt-2 flex items-center justify-between border-t border-[#E3DAC9]">
+                  <span className="text-[11px] text-[#8A8275] font-mono">Adjustable anytime in Settings</span>
+                  <button
+                    type="submit"
+                    disabled={onboardSubmitting}
+                    className="px-5 py-2 text-xs font-semibold text-[#FAF7F0] bg-[#181613] hover:bg-[#CC4B24] rounded-[5px] transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    {onboardSubmitting ? "Configuring..." : "Enter Workspace"}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </div>
   );
 }

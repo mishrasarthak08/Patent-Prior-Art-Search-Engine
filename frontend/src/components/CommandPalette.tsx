@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
   Layers,
@@ -9,24 +10,25 @@ import {
   GitCompare,
   Briefcase,
   Share2,
-  Activity,
   FileText,
   Shield,
   Settings,
   Users,
   Compass,
   ArrowRight,
+  Bookmark,
   Sparkles,
   Command,
+  Home,
 } from "lucide-react";
+import { ATELIER_EASE } from "@/components/motion/AtelierMotion";
 
 interface PaletteItem {
   id: string;
-  category: "Navigation" | "Patents" | "Actions" | "Analysis";
+  category: "Workspace" | "Library" | "Patents" | "Governance";
   title: string;
   subtitle: string;
-  href?: string;
-  action?: () => void;
+  href: string;
   icon: any;
 }
 
@@ -44,100 +46,106 @@ export default function CommandPalette({
 
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
+      setTimeout(() => inputRef.current?.focus(), 40);
       setQuery("");
       setSelectedIndex(0);
     }
   }, [isOpen]);
 
   const items: PaletteItem[] = [
-    // Navigation
+    {
+      id: "nav-overview",
+      category: "Workspace",
+      title: "Investigation Desk Overview",
+      subtitle: "Quick claim launcher, active matters, and resumable searches",
+      href: "/app",
+      icon: Home,
+    },
     {
       id: "nav-search",
-      category: "Navigation",
+      category: "Workspace",
       title: "Prior-Art Search Workbench",
-      subtitle: "Multi-strategy retrieval, atomic limitation decomposition, and gap detection",
+      subtitle: "Claim decomposition, hybrid BM25 + dense retrieval, gap checks & annotations",
       href: "/app/search",
       icon: Search,
     },
     {
-      id: "nav-claim-map",
-      category: "Analysis",
-      title: "Comparative Claim Matrix",
-      subtitle: "Map 1 independent claim against 3-5 patents across all limitations",
-      href: "/app/claim-map",
-      icon: FileCheck,
-    },
-    {
-      id: "nav-graph",
-      category: "Analysis",
-      title: "Knowledge & Citation Graph",
-      subtitle: "Interactive 2-hop network of citations and cross-border patent families",
-      href: "/app/graph",
-      icon: Share2,
-    },
-    {
-      id: "nav-corpus",
-      category: "Navigation",
-      title: "Corpus Coverage Explorer",
-      subtitle: "Inspect multi-jurisdiction full-text distribution (US, EP, WO across 10 sectors)",
-      href: "/app/corpus",
-      icon: Layers,
-    },
-    {
-      id: "nav-eval-lab",
-      category: "Analysis",
-      title: "Research Evaluation Laboratory",
-      subtitle: "Scientific ablation metrics: BM25 vs Dense vs Hybrid vs Iterative Gap Search",
-      href: "/app/eval-lab",
-      icon: Activity,
-    },
-    {
-      id: "nav-dossier",
-      category: "Actions",
-      title: "Research Dossier Studio",
-      subtitle: "Generate legally compliant prior-art invalidity dossiers with audit trails",
-      href: "/app/dossier",
-      icon: FileText,
-    },
-    {
       id: "nav-matters",
-      category: "Navigation",
-      title: "Legal Matters & Workspaces",
-      subtitle: "Manage client dockets, patent portfolios, and search sessions",
+      category: "Workspace",
+      title: "Matters & Legal Dockets",
+      subtitle: "Manage client matters, ethical wall visibility & status",
       href: "/app/matters",
       icon: Briefcase,
     },
     {
       id: "nav-claim-charts",
-      category: "Analysis",
-      title: "Evidence Claim Charts",
-      subtitle: "Inspect exact paragraph quotations, character offsets, and attorney verifications",
+      category: "Workspace",
+      title: "Claim Charts & Review Ledger",
+      subtitle: "Inspect verbatim quotes, coverage heatmaps, and attorney sign-offs",
       href: "/app/claim-charts",
       icon: FileCheck,
     },
     {
+      id: "nav-claim-matrix",
+      category: "Workspace",
+      title: "Multi-Reference Comparison Matrix",
+      subtitle: "Compare 1 independent claim against multiple corpus references",
+      href: "/app/claim-charts?tab=matrix",
+      icon: FileCheck,
+    },
+    {
+      id: "nav-saved",
+      category: "Library",
+      title: "Saved Prior-Art References",
+      subtitle: "Bookmarked patents, tags, and attorney clearance notes",
+      href: "/app/saved",
+      icon: Bookmark,
+    },
+    {
+      id: "nav-dossier",
+      category: "Workspace",
+      title: "Research Reports & Dossier Studio",
+      subtitle: "Compile saved investigations into print-ready PDF, Markdown & JSON reports",
+      href: "/app/dossier",
+      icon: FileText,
+    },
+    {
+      id: "nav-explorer",
+      category: "Library",
+      title: "Patent Explorer & Document Reader",
+      subtitle: "Read full specifications with live keyword highlighting",
+      href: "/app/explorer",
+      icon: Compass,
+    },
+    {
+      id: "nav-graph",
+      category: "Library",
+      title: "Citation & Patent Family Graph",
+      subtitle: "Interactive citation topology & US/EP/WO family links inside Explorer",
+      href: "/app/explorer?tab=graph",
+      icon: Share2,
+    },
+    {
+      id: "nav-coverage",
+      category: "Library",
+      title: "Corpus Coverage & CPC Breakdown",
+      subtitle: "Explore indexed jurisdictions, technology sectors, and priority years",
+      href: "/app/explorer?tab=coverage",
+      icon: Layers,
+    },
+    {
       id: "nav-compare",
-      category: "Analysis",
+      category: "Library",
       title: "Side-by-Side Document Comparison",
-      subtitle: "Align disclosures, specifications, and claim elements between two patents",
+      subtitle: "Align claims, limitations, and differentiators between patents",
       href: "/app/compare",
       icon: GitCompare,
     },
     {
-      id: "nav-explorer",
-      category: "Navigation",
-      title: "Corpus Document Explorer",
-      subtitle: "Browse full-text patent specifications with paragraph numbering",
-      href: "/app/explorer",
-      icon: Compass,
-    },
-    // Curated Patents
-    {
       id: "pat-us10892482",
       category: "Patents",
       title: "US10892482B2",
-      subtitle: "Lithium-ion battery with silicon-graphite anode & FEC electrolyte additive",
+      subtitle: "Lithium-ion battery with silicon-graphite anode & FEC additive",
       href: "/app/explorer?id=US10892482B2",
       icon: Sparkles,
     },
@@ -145,7 +153,7 @@ export default function CommandPalette({
       id: "pat-ep3890123",
       category: "Patents",
       title: "EP3890123A1",
-      subtitle: "Electrochemical cell with hybrid silicon-nanocarbon negative electrode & TTE",
+      subtitle: "Electrochemical cell with silicon-nanocarbon electrode & argyrodite",
       href: "/app/explorer?id=EP3890123A1",
       icon: Sparkles,
     },
@@ -153,7 +161,7 @@ export default function CommandPalette({
       id: "pat-us11205128",
       category: "Patents",
       title: "US11205128B2",
-      subtitle: "Neuromorphic computing architecture with crossbar resistive memory ReRAM",
+      subtitle: "Neuromorphic crossbar ReRAM attention coprocessor",
       href: "/app/explorer?id=US11205128B2",
       icon: Sparkles,
     },
@@ -161,7 +169,7 @@ export default function CommandPalette({
       id: "pat-us10651289",
       category: "Patents",
       title: "US10651289B2",
-      subtitle: "Gate-all-around (GAA) nanosheet field effect transistor with inner spacer",
+      subtitle: "Gate-all-around (GAA) nanosheet FET with inner spacer",
       href: "/app/explorer?id=US10651289B2",
       icon: Sparkles,
     },
@@ -169,32 +177,31 @@ export default function CommandPalette({
       id: "pat-us10925910",
       category: "Patents",
       title: "US10925910B2",
-      subtitle: "Lipid nanoparticle formulation for mRNA delivery comprising ionizable amino lipids",
+      subtitle: "Ionizable amino-lipid nanoparticle formulation for mRNA delivery",
       href: "/app/explorer?id=US10925910B2",
       icon: Sparkles,
     },
-    // Governance
     {
       id: "nav-audit",
-      category: "Navigation",
+      category: "Governance",
       title: "Compliance Audit Trail",
-      subtitle: "Immutable non-repudiation event ledger with SHA-256 integrity logs",
+      subtitle: "Chronological workspace event ledger with CSV export",
       href: "/app/audit",
       icon: Shield,
     },
     {
       id: "nav-team",
-      category: "Navigation",
-      title: "Team & Seat Management",
-      subtitle: "Enterprise organization access control and seat provisioning",
+      category: "Governance",
+      title: "Team & Seat Governance",
+      subtitle: "Manage organization roles and invite colleagues",
       href: "/app/team",
       icon: Users,
     },
     {
       id: "nav-settings",
-      category: "Navigation",
-      title: "Platform Settings & API Keys",
-      subtitle: "Confidential Zero-Retention mode, models, and personal access tokens",
+      category: "Governance",
+      title: "Workspace Settings & Privacy",
+      subtitle: "Zero-Retention Confidential Mode and GDPR/CCPA data export",
       href: "/app/settings",
       icon: Settings,
     },
@@ -223,117 +230,116 @@ export default function CommandPalette({
       e.preventDefault();
       const selected = filteredItems[selectedIndex];
       if (selected) {
-        if (selected.href) {
-          router.push(selected.href);
-          onClose();
-        } else if (selected.action) {
-          selected.action();
-          onClose();
-        }
+        router.push(selected.href);
+        onClose();
       }
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 bg-[#0F172A]/50 backdrop-blur-xs flex items-start justify-center pt-20 px-4 animate-in fade-in duration-100">
-      <div
-        className="w-full max-w-2xl bg-white rounded-[6px] border border-[#E2E8F0] shadow-2xl overflow-hidden flex flex-col max-h-[75vh]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Search Input Bar */}
-        <div className="flex items-center px-4 border-b border-[#E2E8F0] bg-white">
-          <Search className="w-4 h-4 text-[#64748B] shrink-0" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setSelectedIndex(0);
-            }}
-            onKeyDown={handleKeyDown}
-            placeholder="Type a patent number (e.g. US10892482), claim term, or jump to route..."
-            className="w-full py-3.5 px-3 text-[14px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-hidden bg-transparent"
-          />
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-mono text-[#64748B] bg-[#F1F5F9] border border-[#E2E8F0] rounded-[3px]">
-            ESC
-          </kbd>
-        </div>
-
-        {/* Results List */}
-        <div className="overflow-y-auto p-2 divide-y divide-[#F1F5F9]">
-          {filteredItems.length === 0 ? (
-            <div className="py-8 text-center text-[13px] text-[#64748B]">
-              No routes, patents, or actions matching "{query}".
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          onClick={onClose}
+          className="fixed inset-0 z-50 bg-[#181613]/45 backdrop-blur-2xs flex items-start justify-center pt-20 px-4"
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97, y: -8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: -6 }}
+            transition={{ duration: 0.18, ease: ATELIER_EASE }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl bg-[#FFFDF8] rounded-[7px] border border-[#CFC3AD] shadow-2xl overflow-hidden flex flex-col max-h-[75vh]"
+          >
+            {/* Input */}
+            <div className="flex items-center px-4 border-b border-[#E3DAC9] bg-[#FFFDF8]">
+              <Search className="w-4 h-4 text-[#CC4B24] shrink-0" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setSelectedIndex(0);
+                }}
+                onKeyDown={handleKeyDown}
+                placeholder="Jump to workspace screen or patent ID (e.g. US10892482B2)..."
+                className="w-full py-3.5 px-3 text-[13px] text-[#181613] placeholder-[#8A8275] focus:outline-hidden bg-transparent"
+              />
+              <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 text-[10px] font-mono text-[#544E45] bg-[#EFE9DC] border border-[#CFC3AD] rounded-[3px]">
+                ESC
+              </kbd>
             </div>
-          ) : (
-            filteredItems.map((item, idx) => {
-              const isSelected = idx === selectedIndex;
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.id}
-                  onClick={() => {
-                    if (item.href) {
-                      router.push(item.href);
-                      onClose();
-                    } else if (item.action) {
-                      item.action();
-                      onClose();
-                    }
-                  }}
-                  onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-[4px] cursor-pointer transition-colors ${
-                    isSelected ? "bg-[#F1F5F9] text-[#0F172A]" : "text-[#334155] hover:bg-[#F8F9FA]"
-                  }`}
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      className={`p-1.5 rounded-[4px] shrink-0 ${
-                        isSelected ? "bg-[#1E40AF] text-white" : "bg-[#F8F9FA] text-[#64748B]"
+
+            {/* Results */}
+            <div className="overflow-y-auto p-2 divide-y divide-[#F3EDE0]">
+              {filteredItems.length === 0 ? (
+                <div className="py-8 text-center text-xs text-[#8A8275]">
+                  No workspace pages or patents matching &ldquo;{query}&rdquo;.
+                </div>
+              ) : (
+                filteredItems.map((item, idx) => {
+                  const isSelected = idx === selectedIndex;
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        router.push(item.href);
+                        onClose();
+                      }}
+                      onMouseEnter={() => setSelectedIndex(idx)}
+                      className={`w-full text-left flex items-center justify-between px-3 py-2.5 rounded-[5px] cursor-pointer transition-colors ${
+                        isSelected ? "bg-[#F7F3EB]" : "hover:bg-[#F7F3EB]/60"
                       }`}
                     >
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-[13px] font-medium text-[#0F172A] flex items-center gap-2 truncate">
-                        <span>{item.title}</span>
-                        <span className="text-[10px] uppercase font-mono px-1.5 py-0.2 rounded-[2px] bg-[#E2E8F0] text-[#475569]">
-                          {item.category}
-                        </span>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`p-1.5 rounded-[4px] shrink-0 transition-colors ${
+                            isSelected ? "bg-[#CC4B24] text-[#FAF7F0]" : "bg-[#EFE9DC] text-[#544E45]"
+                          }`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-[13px] font-semibold text-[#181613] flex items-center gap-2 truncate">
+                            <span>{item.title}</span>
+                            <span className="text-[9.5px] uppercase font-mono px-1.5 py-0.5 rounded-[3px] bg-[#EFE9DC] text-[#544E45]">
+                              {item.category}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-[#544E45] truncate mt-0.5">{item.subtitle}</div>
+                        </div>
                       </div>
-                      <div className="text-[11px] text-[#64748B] truncate mt-0.5">
-                        {item.subtitle}
-                      </div>
-                    </div>
-                  </div>
-                  {isSelected && (
-                    <ArrowRight className="w-3.5 h-3.5 text-[#1E40AF] shrink-0 ml-2" />
-                  )}
-                </div>
-              );
-            })
-          )}
-        </div>
+                      {isSelected && <ArrowRight className="w-3.5 h-3.5 text-[#CC4B24] shrink-0 ml-2" />}
+                    </button>
+                  );
+                })
+              )}
+            </div>
 
-        {/* Footer shortcuts */}
-        <div className="p-2.5 px-4 bg-[#F8F9FA] border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
-          <div className="flex items-center gap-3">
-            <span>
-              <kbd className="font-mono bg-white border border-[#E2E8F0] px-1 py-0.5 rounded-[2px]">↑</kbd>
-              <kbd className="font-mono bg-white border border-[#E2E8F0] px-1 py-0.5 rounded-[2px] ml-1">↓</kbd> navigate
-            </span>
-            <span>
-              <kbd className="font-mono bg-white border border-[#E2E8F0] px-1.5 py-0.5 rounded-[2px]">↵</kbd> select
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5 font-mono text-[10px] text-[#64748B]">
-            <Command className="w-3 h-3" /> Patent Intelligence 2.0
-          </div>
-        </div>
-      </div>
-    </div>
+            {/* Footer */}
+            <div className="p-2.5 px-4 bg-[#EFE9DC] border-t border-[#E3DAC9] flex items-center justify-between text-[11px] text-[#544E45]">
+              <div className="flex items-center gap-3 font-mono">
+                <span>
+                  <kbd className="bg-[#FFFDF8] border border-[#CFC3AD] px-1 py-0.2 rounded-[2px]">↑↓</kbd> navigate
+                </span>
+                <span>
+                  <kbd className="bg-[#FFFDF8] border border-[#CFC3AD] px-1.5 py-0.2 rounded-[2px]">↵</kbd> open
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 font-mono text-[10px]">
+                <Command className="w-3 h-3 text-[#181613]" /> Quick Jump
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

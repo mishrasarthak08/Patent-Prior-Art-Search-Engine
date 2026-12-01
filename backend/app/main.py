@@ -1408,7 +1408,7 @@ def compare_patents(
     differentiating = [
         f"Assignee divergence: {', '.join([str(d.assignee or 'Unknown') for d in docs])}",
         f"Publication timeline spans from {min([str(d.publication_date or '') for d in docs])} to {max([str(d.publication_date or '') for d in docs])}",
-        f"Technological focus varies between {[str(d.cpc_codes[0]) if d.cpc_codes else 'General' for d in docs]}",
+        f"Primary classifications: {' vs '.join([str(d.cpc_codes[0]) if d.cpc_codes else 'General' for d in docs])}",
     ]
 
     log_audit_event(db, user, "COMPARE_PATENTS", "PatentDocument", None, {"doc_ids": req.doc_ids})

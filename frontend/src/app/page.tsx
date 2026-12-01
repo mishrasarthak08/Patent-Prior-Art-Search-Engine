@@ -2,27 +2,16 @@
 
 import React from "react";
 import Link from "next/link";
-import { 
-  ArrowRight, 
-  CheckCircle2, 
-  ShieldCheck, 
-  Search, 
-  FileText, 
-  Layers, 
-  Scale, 
-  Sliders,
-  Check, 
-  ChevronRight,
-  Sparkles,
-  ExternalLink,
-  Cpu,
-  Lock,
-  Database,
+import {
+  ArrowRight,
+  CheckCircle2,
+  Scale,
   Building,
   UserCheck,
-  Compass,
+  Search,
   FileCheck,
-  Briefcase
+  Share2,
+  FileText,
 } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -32,298 +21,318 @@ import { UnfoldingIntelligenceSequence } from "@/components/landing/UnfoldingInt
 import { InteractiveWorkbenchDemo } from "@/components/landing/InteractiveWorkbenchDemo";
 import { DiscoveryLandscapeGraph } from "@/components/landing/DiscoveryLandscapeGraph";
 import { ForensicTrustSchematic } from "@/components/landing/ForensicTrustSchematic";
+import { DraftingReveal, StaggerDeck, StaggerCard } from "@/components/motion/AtelierMotion";
 
 export default function PatentLandingPage() {
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#0F172A] flex flex-col font-sans selection:bg-[#1E40AF]/15">
+    <div className="min-h-screen bg-[#F7F3EB] text-[#181613] flex flex-col font-sans">
       <MarketingHeader />
 
       <main className="flex-1">
-        {/* HERO: THE ANATOMY OF AN INVENTION */}
+        {/* HERO */}
         <AnatomyOfInventionHero />
 
-        {/* SECTION A: THE PROBLEM OF DISCOVERY */}
-        <section className="py-20 md:py-28 border-b border-[#E2E8F0] bg-[#F8F9FA]">
+        {/* SECTION A: VOCABULARY DRIFT */}
+        <section id="vocabulary" className="py-20 md:py-28 border-b border-[#E3DAC9] bg-[#F7F3EB]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-            <div className="max-w-3xl space-y-3">
-              <span className="font-mono text-xs font-bold text-[#1E40AF] uppercase tracking-wider">
-                SECTION A &bull; THE PROBLEM OF DISCOVERY
+            <DraftingReveal className="max-w-3xl space-y-3">
+              <span className="font-mono text-[11px] font-bold text-[#CC4B24] uppercase tracking-wider">
+                FOLIO 01 &bull; THE DISCOVERY PROBLEM
               </span>
-              <h2 className="text-3xl sm:text-5xl text-[#0F172A] font-serif font-normal leading-tight">
-                Why standard keyword search misses critical prior art.
+              <h2 className="text-3xl sm:text-5xl text-[#181613] font-serif font-normal leading-tight">
+                Why ordinary keyword queries miss critical prior art.
               </h2>
-              <p className="text-base text-[#475569] leading-relaxed">
-                Patent disclosures employ idiosyncratic legalistic phrasing, complex dependent limitation scopes, chemical formulas, and hundred-page specifications. A single technical disclosure can be written under four completely different vocabularies.
+              <p className="text-base text-[#544E45] leading-relaxed">
+                Patent specifications deploy bespoke claim lexicography, chemical stoichiometry, functional ranges, and foreign priority translations. A single technical concept often appears across four incompatible vocabularies.
               </p>
-            </div>
+            </DraftingReveal>
 
-            {/* Interactive Multi-Vocabulary Component */}
-            <VocabularyDriftVisual />
+            <DraftingReveal delay={0.08}>
+              <VocabularyDriftVisual />
+            </DraftingReveal>
           </div>
         </section>
 
-        {/* SECTION B: THE INTELLIGENCE PROCESS */}
-        <section className="py-20 md:py-28 border-b border-[#E2E8F0] bg-white">
+        {/* SECTION B: 6-STAGE PIPELINE */}
+        <section id="pipeline" className="py-20 md:py-28 border-b border-[#E3DAC9] bg-[#FFFDF8]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-            <div className="max-w-3xl space-y-3">
-              <span className="font-mono text-xs font-bold text-[#1E40AF] uppercase tracking-wider">
-                SECTION B &bull; THE INTELLIGENCE PROCESS
+            <DraftingReveal className="max-w-3xl space-y-3">
+              <span className="font-mono text-[11px] font-bold text-[#1F4EB8] uppercase tracking-wider">
+                FOLIO 02 &bull; RETRIEVAL ARCHITECTURE
               </span>
-              <h2 className="text-3xl sm:text-5xl text-[#0F172A] font-serif font-normal leading-tight">
-                An inspectable, multi-stage research flow.
+              <h2 className="text-3xl sm:text-5xl text-[#181613] font-serif font-normal leading-tight">
+                An inspectable, six-stage verification flow.
               </h2>
-              <p className="text-base text-[#475569] leading-relaxed">
-                Rather than treating independent claims as monolithic strings or relying on unpredictable generative AI prompts, every query executes through a disciplined, six-stage pipeline engineered to withstand examination and litigation scrutiny.
+              <p className="text-base text-[#544E45] leading-relaxed">
+                Instead of treating claims as blunt bags of words or opaque prompts, each investigation proceeds step by step from limitation parsing through hybrid fusion to substring concordance checks.
               </p>
-            </div>
+            </DraftingReveal>
 
-            {/* Unfolding Intelligence Pipeline */}
-            <UnfoldingIntelligenceSequence />
+            <DraftingReveal delay={0.08}>
+              <UnfoldingIntelligenceSequence />
+            </DraftingReveal>
           </div>
         </section>
 
-        {/* SECTION C: INTERACTIVE CLAIM-TO-EVIDENCE DEMONSTRATION */}
-        <section className="py-20 md:py-28 border-b border-[#E2E8F0] bg-[#F8F9FA]">
+        {/* SECTION C: INTERACTIVE WORKBENCH BENCHMARK */}
+        <section id="workbench" className="py-20 md:py-28 border-b border-[#E3DAC9] bg-[#F7F3EB]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-            <div className="max-w-3xl space-y-3">
-              <span className="font-mono text-xs font-bold text-[#1E40AF] uppercase tracking-wider">
-                SECTION C &bull; INTERACTIVE CLAIM-TO-EVIDENCE BENCHMARK
+            <DraftingReveal className="max-w-3xl space-y-3">
+              <span className="font-mono text-[11px] font-bold text-[#C47D0E] uppercase tracking-wider">
+                FOLIO 03 &bull; LIVE CLAIM BENCHMARK
               </span>
-              <h2 className="text-3xl sm:text-5xl text-[#0F172A] font-serif font-normal leading-tight">
-                Test the workbench on real patent claims.
+              <h2 className="text-3xl sm:text-5xl text-[#181613] font-serif font-normal leading-tight">
+                Inspect limitation matching on authentic disclosures.
               </h2>
-              <p className="text-base text-[#475569] leading-relaxed">
-                Select a high-tech sector below to observe atomic limitation extraction, dual-channel retrieval across real publications, verbatim quotation verification, and attorney review decisions.
+              <p className="text-base text-[#544E45] leading-relaxed">
+                Switch between Battery Chemistry, Neuromorphic Hardware, and Nanomedicine claims to trace individual limitations to verified specification paragraphs and record practitioner sign-off.
               </p>
-            </div>
+            </DraftingReveal>
 
-            {/* Genuine Interactive Demonstration Workbench */}
-            <InteractiveWorkbenchDemo />
+            <DraftingReveal delay={0.08}>
+              <InteractiveWorkbenchDemo />
+            </DraftingReveal>
           </div>
         </section>
 
-        {/* SECTION D: THE DISCOVERY LANDSCAPE */}
-        <section className="py-20 md:py-28 border-b border-[#E2E8F0] bg-white">
+        {/* SECTION D: DISCOVERY TOPOLOGY */}
+        <section id="topology" className="py-20 md:py-28 border-b border-[#E3DAC9] bg-[#FFFDF8]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-            <div className="max-w-3xl space-y-3">
-              <span className="font-mono text-xs font-bold text-[#1E40AF] uppercase tracking-wider">
-                SECTION D &bull; THE DISCOVERY LANDSCAPE
+            <DraftingReveal className="max-w-3xl space-y-3">
+              <span className="font-mono text-[11px] font-bold text-[#5C3B9E] uppercase tracking-wider">
+                FOLIO 04 &bull; CITATION &amp; FAMILY TOPOLOGY
               </span>
-              <h2 className="text-3xl sm:text-5xl text-[#0F172A] font-serif font-normal leading-tight">
-                Uncover multi-dimensional patent relationships.
+              <h2 className="text-3xl sm:text-5xl text-[#181613] font-serif font-normal leading-tight">
+                Traverse citations, equivalents, and CPC families.
               </h2>
-              <p className="text-base text-[#475569] leading-relaxed">
-                Prior art does not exist in isolation. Our relational engine maps target claims directly to citations, cross-border patent families across US, EP, and WIPO, and official CPC classifications.
+              <p className="text-base text-[#544E45] leading-relaxed">
+                Prior art rarely stands alone. Follow examiner backward citations, forward filings, and US–EP–WIPO family counterparts inside one connected knowledge canvas.
               </p>
-            </div>
+            </DraftingReveal>
 
-            {/* Knowledge Topology Network Graph */}
-            <DiscoveryLandscapeGraph />
+            <DraftingReveal delay={0.08}>
+              <DiscoveryLandscapeGraph />
+            </DraftingReveal>
           </div>
         </section>
 
-        {/* SECTION E: PRODUCT CAPABILITIES */}
-        <section className="py-20 md:py-28 border-b border-[#E2E8F0] bg-[#F8F9FA]">
+        {/* SECTION E: CONSOLIDATED PRODUCT WORKSPACE */}
+        <section className="py-20 md:py-28 border-b border-[#E3DAC9] bg-[#EFE9DC]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-14">
-            <div className="max-w-3xl space-y-3">
-              <span className="font-mono text-xs font-bold text-[#1E40AF] uppercase tracking-wider">
-                SECTION E &bull; PROFESSIONAL PRODUCT CAPABILITIES
+            <DraftingReveal className="max-w-3xl space-y-3">
+              <span className="font-mono text-[11px] font-bold text-[#181613] uppercase tracking-wider">
+                FOLIO 05 &bull; UNIFIED RESEARCH INSTRUMENTS
               </span>
-              <h2 className="text-3xl sm:text-5xl text-[#0F172A] font-serif font-normal leading-tight">
-                Engineered for serious intellectual property work.
+              <h2 className="text-3xl sm:text-5xl text-[#181613] font-serif font-normal leading-tight">
+                Focused instruments with zero clutter.
               </h2>
-              <p className="text-base text-[#475569] leading-relaxed">
-                Every screen in the authenticated platform is built as a precision research instrument for registered patent attorneys, examiners, and corporate IP counsel.
+              <p className="text-base text-[#544E45] leading-relaxed">
+                Every route inside the workspace maps cleanly to one phase of real patent examination—searching claims, reviewing evidence matrices, reading specifications, and compiling reports.
               </p>
-            </div>
+            </DraftingReveal>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <StaggerDeck className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
               {[
                 {
-                  title: "Comparative Claim Matrix",
-                  category: "CLAIM ANALYSIS",
-                  desc: "Map every independent and dependent claim element side-by-side across multiple cited references with support-level scoring.",
-                  href: "/app/claim-map",
-                  badge: "/app/claim-map"
+                  title: "Investigation Workbench",
+                  category: "CLAIM SEARCH",
+                  color: "#1F4EB8",
+                  tint: "#EAEFFC",
+                  desc: "Decompose any independent claim into limitations, run hybrid + iterative gap searches, annotate references, and assign to dockets.",
+                  href: "/app/search",
+                  Icon: Search,
                 },
                 {
-                  title: "Patent Citation Graph",
-                  category: "GRAPH EXPLORER",
-                  desc: "Traverse forward and backward citation networks and global patent family equivalents across US, EP, and WO jurisdictions.",
-                  href: "/app/graph",
-                  badge: "/app/graph"
-                },
-                {
-                  title: "Forensic Evidence Ledger",
-                  category: "VERIFIABLE AUDIT",
-                  desc: "Inspect certified quotations with exact character offsets, bracketed paragraphs, and cryptographic SHA-256 document hashing.",
+                  title: "Claim Charts & Matrix",
+                  category: "EVIDENCE REVIEW",
+                  color: "#CC4B24",
+                  tint: "#FDECE6",
+                  desc: "Inspect literal substring quotes side-by-side across multiple prior-art publications, switch to coverage heatmaps, and record sign-off.",
                   href: "/app/claim-charts",
-                  badge: "/app/claim-charts"
+                  Icon: FileCheck,
+                },
+                {
+                  title: "Explorer & Citation Studio",
+                  category: "READER & GRAPH",
+                  color: "#5C3B9E",
+                  tint: "#F1ECFB",
+                  desc: "Read full specifications with live in-text keyword highlighting, inspect 2-hop citation graphs, and browse sector coverage.",
+                  href: "/app/explorer?tab=graph",
+                  Icon: Share2,
                 },
                 {
                   title: "Research Dossier Studio",
-                  category: "LEGAL EXPORTS",
-                  desc: "Generate comprehensive prior-art dossiers with statutory disclaimer notices, print-to-PDF formatting, and Markdown exports.",
+                  category: "LEGAL REPORTS",
+                  color: "#1B7A54",
+                  tint: "#E7F6EF",
+                  desc: "Compile any saved search investigation directly into print-ready PDF memoranda, structured Markdown, CSV, or archival JSON.",
                   href: "/app/dossier",
-                  badge: "/app/dossier"
-                }
-              ].map((cap, idx) => (
-                <div key={idx} className="p-6 rounded-[6px] border border-[#CBD5E1] bg-white space-y-4 hover:border-[#1E40AF] transition shadow-xs flex flex-col justify-between">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[10px] font-bold text-[#1E40AF] uppercase">
-                        {cap.category}
-                      </span>
-                      <span className="font-mono text-[10px] text-[#94A3B8]">{cap.badge}</span>
-                    </div>
-                    <h3 className="text-base font-semibold text-[#0F172A] leading-snug">
-                      {cap.title}
-                    </h3>
-                    <p className="text-xs text-[#475569] leading-relaxed">
-                      {cap.desc}
-                    </p>
-                  </div>
-                  <div className="pt-2 border-t border-[#E2E8F0]">
-                    <Link
-                      href={cap.href}
-                      className="text-xs font-semibold text-[#1E40AF] hover:underline inline-flex items-center gap-1 font-mono"
-                    >
-                      Open Capability &rarr;
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION F: WHO BENEFITS */}
-        <section className="py-20 md:py-28 border-b border-[#E2E8F0] bg-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-            <div className="max-w-3xl space-y-3">
-              <span className="font-mono text-xs font-bold text-[#1E40AF] uppercase tracking-wider">
-                SECTION F &bull; WHO BENEFITS
-              </span>
-              <h2 className="text-3xl sm:text-5xl text-[#0F172A] font-serif font-normal leading-tight">
-                Designed for the highest standards of patent practice.
-              </h2>
-              <p className="text-base text-[#475569] leading-relaxed">
-                Whether formulating Section 102 novelty rejections, preparing freedom-to-operate clearances, or vetting inventions prior to filing:
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                {
-                  role: "Patent Prosecution Attorneys",
-                  focus: "Pre-Filing & Office Action Defense",
-                  desc: "Deconstruct provisional drafts and client disclosures to anticipate 35 U.S.C. § 102/103 rejections before filing, preserving patent term and drafting bulletproof claim scopes.",
-                  icon: Scale
+                  Icon: FileText,
                 },
-                {
-                  role: "Corporate IP & R&D Counsel",
-                  focus: "Freedom to Operate & M&A Diligence",
-                  desc: "Conduct systematic multi-jurisdiction invalidity studies, identify whitespace across competitor patent portfolios, and organize matters into confidential workspace repositories.",
-                  icon: Building
-                },
-                {
-                  role: "Patent Examiners & Searchers",
-                  focus: "Prior-Art Clearance & Citation",
-                  desc: "Eliminate hallucinated patent numbers and false positive matches with field-weighted BM25, dense vector search, and automated paragraph-level quotation verification.",
-                  icon: UserCheck
-                }
-              ].map((persona, idx) => {
-                const Icon = persona.icon;
+              ].map((cap) => {
+                const Icon = cap.Icon;
                 return (
-                  <div key={idx} className="p-6 rounded-[6px] border border-[#CBD5E1] bg-[#FAFCFF] space-y-4">
-                    <div className="flex items-center gap-3">
-                      <div className="h-8 w-8 rounded-[5px] bg-[#1E40AF] text-white flex items-center justify-center">
-                        <Icon className="h-4 w-4" />
+                  <StaggerCard key={cap.href}>
+                    <div className="p-6 rounded-[7px] border border-[#CFC3AD] bg-[#FFFDF8] space-y-4 hover:border-[#181613] transition-colors h-full flex flex-col justify-between">
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span
+                            style={{ color: cap.color, backgroundColor: cap.tint }}
+                            className="font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded-[3px]"
+                          >
+                            {cap.category}
+                          </span>
+                          <Icon style={{ color: cap.color }} className="h-4 w-4" />
+                        </div>
+                        <h3 className="text-base font-semibold text-[#181613] leading-snug">
+                          {cap.title}
+                        </h3>
+                        <p className="text-xs text-[#544E45] leading-relaxed">{cap.desc}</p>
                       </div>
-                      <div>
-                        <h3 className="font-semibold text-sm text-[#0F172A]">{persona.role}</h3>
-                        <p className="font-mono text-[10px] text-[#64748B]">{persona.focus}</p>
+                      <div className="pt-3 border-t border-[#E3DAC9]">
+                        <Link
+                          href={cap.href}
+                          style={{ color: cap.color }}
+                          className="text-xs font-semibold hover:underline inline-flex items-center gap-1 font-mono"
+                        >
+                          Open Tool <ArrowRight className="h-3 w-3" />
+                        </Link>
                       </div>
                     </div>
-                    <p className="text-xs text-[#475569] leading-relaxed">
-                      {persona.desc}
-                    </p>
-                  </div>
+                  </StaggerCard>
                 );
               })}
-            </div>
+            </StaggerDeck>
           </div>
         </section>
 
-        {/* SECTION G: TRUST & EVIDENCE INTEGRITY */}
-        <section className="py-20 md:py-28 border-b border-[#E2E8F0] bg-[#F8F9FA]">
+        {/* SECTION F: PRACTICE AUDIENCES */}
+        <section className="py-20 md:py-28 border-b border-[#E3DAC9] bg-[#FFFDF8]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-            <div className="max-w-3xl space-y-3">
-              <span className="font-mono text-xs font-bold text-[#1E40AF] uppercase tracking-wider">
-                SECTION G &bull; EVIDENCE INTEGRITY & TRUST
+            <DraftingReveal className="max-w-3xl space-y-3">
+              <span className="font-mono text-[11px] font-bold text-[#1B7A54] uppercase tracking-wider">
+                FOLIO 06 &bull; BUILT FOR PRACTICE TEAMS
               </span>
-              <h2 className="text-3xl sm:text-5xl text-[#0F172A] font-serif font-normal leading-tight">
-                Forensic evidence integrity, zero retention.
+              <h2 className="text-3xl sm:text-5xl text-[#181613] font-serif font-normal leading-tight">
+                Designed around real intellectual property workflows.
               </h2>
-              <p className="text-base text-[#475569] leading-relaxed">
-                In patent law, hallucinated citations or approximate quotes are fatal. Our platform guarantees verbatim substring proof, exact character coordinates, cryptographic document hashes, and true in-memory Zero Data Retention.
-              </p>
-            </div>
+            </DraftingReveal>
 
-            {/* Forensic Trust Architecture Schematic */}
-            <ForensicTrustSchematic />
+            <StaggerDeck className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {[
+                {
+                  role: "Patent Prosecution Counsel",
+                  focus: "Pre-Filing & Office Action Defense",
+                  color: "#1F4EB8",
+                  desc: "Deconstruct draft claims early to uncover relevant prior-art terminology, sharpen claim limitations, and organize supporting citations per docket.",
+                  icon: Scale,
+                },
+                {
+                  role: "Corporate In-House IP Teams",
+                  focus: "Ethical Walls & Matter Governance",
+                  color: "#CC4B24",
+                  desc: "Enforce tenant isolation, confidential matter access control lists, and non-repudiation audit trails alongside Zero-Retention inquiries.",
+                  icon: Building,
+                },
+                {
+                  role: "Technical Searchers & Engineers",
+                  focus: "Precision Literature Discovery",
+                  color: "#1B7A54",
+                  desc: "Search across domain-indexed collections without hallucinated numbers—every returned excerpt links to an exact paragraph and character span.",
+                  icon: UserCheck,
+                },
+              ].map((persona) => {
+                const Icon = persona.icon;
+                return (
+                  <StaggerCard key={persona.role}>
+                    <div className="p-6 rounded-[7px] border border-[#E3DAC9] bg-[#F7F3EB] space-y-4 h-full">
+                      <div className="flex items-center gap-3">
+                        <div
+                          style={{ backgroundColor: persona.color }}
+                          className="h-9 w-9 rounded-[5px] text-[#FFFDF8] flex items-center justify-center shrink-0"
+                        >
+                          <Icon className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-sm text-[#181613]">{persona.role}</h3>
+                          <p className="font-mono text-[10px] text-[#544E45]">{persona.focus}</p>
+                        </div>
+                      </div>
+                      <p className="text-xs text-[#544E45] leading-relaxed">{persona.desc}</p>
+                    </div>
+                  </StaggerCard>
+                );
+              })}
+            </StaggerDeck>
           </div>
         </section>
 
-        {/* SECTION H: CLOSING EXPERIENCE */}
-        <section className="py-24 md:py-32 bg-white relative overflow-hidden">
-          <div className="absolute inset-0 drafting-grid opacity-40 pointer-events-none" />
-          
-          <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-[4px] border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1 font-mono text-[11px] font-semibold text-[#1E40AF]">
-              <span>SYSTEM RELEASE 3.2</span>
-              <span className="text-[#CBD5E1]">&bull;</span>
-              <span>PATENT RESEARCH INTELLIGENCE</span>
+        {/* SECTION G: TRUST & INTEGRITY */}
+        <section id="security" className="py-20 md:py-28 border-b border-[#E3DAC9] bg-[#F7F3EB]">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+            <DraftingReveal className="max-w-3xl space-y-3">
+              <span className="font-mono text-[11px] font-bold text-[#1B7A54] uppercase tracking-wider">
+                FOLIO 07 &bull; TRUST &amp; VERIFIABILITY
+              </span>
+              <h2 className="text-3xl sm:text-5xl text-[#181613] font-serif font-normal leading-tight">
+                Every claim chart grounded in source truth.
+              </h2>
+            </DraftingReveal>
+
+            <DraftingReveal delay={0.08}>
+              <ForensicTrustSchematic />
+            </DraftingReveal>
+          </div>
+        </section>
+
+        {/* CLOSING CTA BAND */}
+        <section className="py-24 md:py-28 bg-[#FFFDF8] relative overflow-hidden">
+          <div className="absolute inset-0 drafting-grid opacity-60 pointer-events-none" />
+          <DraftingReveal className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center space-y-6">
+            <div className="inline-flex items-center gap-2 rounded-[4px] border border-[#CFC3AD] bg-[#EFE9DC] px-3 py-1 font-mono text-[11px] font-bold text-[#181613]">
+              <span className="h-2 w-2 rounded-full bg-[#1B7A54]" />
+              <span>PATENT PRIOR-ART SEARCH ENGINE</span>
             </div>
 
-            <h2 className="text-4xl sm:text-6xl text-[#0F172A] font-serif font-normal leading-tight">
-              Execute your next prior-art investigation with complete certainty.
+            <h2 className="text-4xl sm:text-6xl text-[#181613] font-serif font-normal leading-tight">
+              Investigate prior art with source-verified precision.
             </h2>
 
-            <p className="text-base sm:text-lg text-[#475569] max-w-2xl mx-auto leading-relaxed">
-              Experience atomic claim limitation parsing, iterative multi-strategy retrieval, and certified evidence claim charts across real patent publications.
+            <p className="text-base text-[#544E45] max-w-2xl mx-auto leading-relaxed">
+              Submit an independent patent claim, inspect its limitation breakdown, verify exact specification passages, and compile your research report in one uninterrupted workspace.
             </p>
 
-            <div className="pt-4 flex flex-wrap justify-center gap-3.5">
+            <div className="pt-3 flex flex-wrap justify-center gap-3.5">
               <Link
-                href="/app"
-                className="inline-flex items-center gap-2 rounded-[5px] bg-[#0F172A] px-7 py-3 text-xs font-semibold text-white hover:bg-[#1E40AF] transition shadow-xs"
+                href="/app/search"
+                className="inline-flex items-center gap-2 rounded-[5px] bg-[#181613] px-7 py-3 text-xs font-semibold text-[#FAF7F0] hover:bg-[#CC4B24] transition-colors"
               >
-                Launch Search Engine <ArrowRight className="h-3.5 w-3.5" />
+                <span>Open Investigation Workbench</span>
+                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link
                 href="/pricing"
-                className="inline-flex items-center gap-2 rounded-[5px] border border-[#CBD5E1] bg-white px-6 py-3 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC] transition shadow-xs"
+                className="inline-flex items-center gap-2 rounded-[5px] border border-[#CFC3AD] bg-[#FFFDF8] px-6 py-3 text-xs font-semibold text-[#181613] hover:bg-[#EFE9DC] transition-colors"
               >
-                View Plans & Seats
+                Review Pilot Plans
               </Link>
             </div>
 
-            <div className="pt-8 flex flex-wrap items-center justify-center gap-8 font-mono text-xs text-[#64748B]">
+            <div className="pt-6 flex flex-wrap items-center justify-center gap-8 font-mono text-xs text-[#544E45]">
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#059669]" />
-                <span>Zero Data Retention Mode</span>
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#1B7A54]" />
+                <span>Zero-Retention Confidential Mode</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#059669]" />
-                <span>Verbatim Substring Proof</span>
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#1B7A54]" />
+                <span>Literal Substring Verification</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#059669]" />
-                <span>US, EP & WIPO Multi-Corpus</span>
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#1B7A54]" />
+                <span>US · EP · WIPO Indexed Corpus</span>
               </div>
             </div>
-          </div>
+          </DraftingReveal>
         </section>
       </main>
 

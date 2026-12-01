@@ -212,14 +212,15 @@ export default function SettingsGovernancePage() {
                   Disables external vector transmission for unfiled claim drafts
                 </div>
               </div>
-              <label className="relative inline-flex items-center cursor-pointer">
+              <label className="relative inline-flex items-center cursor-pointer min-h-[28px] p-1">
                 <input
                   type="checkbox"
+                  aria-label="Toggle Zero-Retention Confidential Mode"
                   checked={confidentialMode}
                   onChange={(e) => setConfidentialMode(e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-10 h-5 bg-[#CBBFA7] rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#FFFDF9] after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#147D55]"></div>
+                <div className="w-11 h-6 bg-[#CBBFA7] rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[6px] after:left-[6px] after:bg-[#FFFDF9] after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#147D55]"></div>
               </label>
             </div>
           </div>
@@ -258,7 +259,7 @@ export default function SettingsGovernancePage() {
                     return (
                       <label
                         key={code}
-                        className={`flex items-center gap-1.5 p-2 rounded-[4px] border font-mono text-[11px] cursor-pointer ${
+                        className={`flex items-center gap-2 p-2 min-h-[34px] rounded-[4px] border font-mono text-[11px] cursor-pointer ${
                           checked
                             ? "bg-[#E8EFFC] border-[#B3C6F5] text-[#1D4ED8] font-bold"
                             : "bg-[#F6F1E7] border-[#E1D7C4] text-[#524B42]"
@@ -271,6 +272,7 @@ export default function SettingsGovernancePage() {
                             if (e.target.checked) setJurisdictions([...jurisdictions, code]);
                             else setJurisdictions(jurisdictions.filter((j) => j !== code));
                           }}
+                          className="h-4 w-4 rounded accent-[#1D4ED8]"
                         />
                         <span>{code}</span>
                       </label>

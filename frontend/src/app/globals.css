@@ -9,11 +9,11 @@
   --surface-elevated: #FFFDF9;
   --surface-hover: #F5EEE0;
 
-  /* Architectural Inks */
+  /* Architectural Inks (WCAG AA >= 4.5:1 Contrast on Parchment & Surface) */
   --text-primary: #161412;
   --text-secondary: #524B42;
-  --text-muted: #847B6D;
-  --text-disabled: #BEB4A3;
+  --text-muted: #625B50;
+  --text-disabled: #A89F8F;
 
   /* Tactile Hairlines */
   --border-subtle: #E1D7C4;
@@ -95,6 +95,12 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -108,12 +114,18 @@ body {
   overflow-x: hidden;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-tap-highlight-color: rgba(214, 73, 40, 0.14);
+  touch-action: manipulation;
 }
 
-/* Accessible Keyboard Focus Ring */
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 2px;
+/* Accessible Keyboard Focus Ring across all interactive elements */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent-primary) !important;
+  outline-offset: 2px !important;
 }
 
 /* Typography Helpers */
@@ -175,13 +187,6 @@ body {
   background-size: 28px 28px;
 }
 
-.drafting-grid-cobalt {
-  background-image:
-    linear-gradient(to right, rgba(29, 78, 216, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(29, 78, 216, 0.06) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
 /* Tactile Ink Badges */
 .badge-tech {
   font-family: var(--font-mono);
@@ -230,7 +235,7 @@ body {
 .source-passage-highlight {
   background-color: #FDF2DA;
   border-left: 3px solid #D98B14;
-  padding: 11px 14px;
+  padding: 10px 13px;
   border-radius: 0 5px 5px 0;
   color: #161412;
   font-size: 13px;
@@ -250,7 +255,7 @@ body {
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #847B6D;
+  background: #625B50;
 }
 
 @media print {

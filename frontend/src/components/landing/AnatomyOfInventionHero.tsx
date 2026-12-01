@@ -225,14 +225,16 @@ export function AnatomyOfInventionHero() {
         {/* Editorial Hero Copy */}
         <DraftingReveal immediate className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-10">
           <div className="lg:col-span-8 space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-[4px] border border-[#161412] bg-[#FFFDF9] px-3 py-1 font-mono text-[11px] font-bold text-[#161412] shadow-[2px_2px_0_0_#D64928]">
-              <span className="h-2 w-2 rounded-full bg-[#D64928]" aria-hidden="true" />
-              <span>PATENT PRIOR-ART SEARCH ENGINE</span>
-              <span className="text-[#847B6D]">/</span>
-              <span className="text-[#1D4ED8]">EVIDENCE-FIRST WORKBENCH</span>
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-[4px] border border-[#161412] bg-[#FFFDF9] px-3 py-1 font-mono text-[10.5px] sm:text-[11px] font-bold text-[#161412] shadow-[2px_2px_0_0_#D64928]">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span className="h-2 w-2 rounded-full bg-[#D64928] shrink-0" aria-hidden="true" />
+                <span>PATENT PRIOR-ART SEARCH ENGINE</span>
+              </span>
+              <span className="text-[#625B50] hidden sm:inline">/</span>
+              <span className="text-[#1D4ED8] whitespace-nowrap">EVIDENCE-FIRST WORKBENCH</span>
             </div>
 
-            <h1 className="text-4xl sm:text-6xl lg:text-[64px] font-normal tracking-tight text-[#161412] leading-[1.03] font-serif">
+            <h1 className="text-4xl sm:text-6xl lg:text-[64px] font-normal tracking-tight text-[#161412] leading-[1.04] font-serif font-display">
               Every invention leaves a{" "}
               <em className="italic text-[#D64928] underline decoration-[#D98B14] decoration-[2.5px] underline-offset-[8px]">
                 legible trail
@@ -285,7 +287,7 @@ export function AnatomyOfInventionHero() {
                   type="button"
                   onClick={() => setAutoCycle((prev) => !prev)}
                   aria-label={autoCycle ? "Pause automatic tour" : "Resume automatic tour"}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] border border-[#161412] bg-[#FFFDF9] hover:bg-[#F6F1E7] font-mono text-[10px] font-bold text-[#161412] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[28px] rounded-[4px] border border-[#161412] bg-[#FFFDF9] hover:bg-[#F6F1E7] font-mono text-[10px] font-bold text-[#161412] transition-colors cursor-pointer"
                 >
                   {autoCycle ? (
                     <Pause className="h-3 w-3 text-[#D64928]" aria-hidden="true" />
@@ -504,7 +506,7 @@ export function AnatomyOfInventionHero() {
 
                 {/* Color-Keyed Specimen Selector Buttons */}
                 <div className="pt-4 border-t border-[#D8CCB6] flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] font-bold text-[#6E6659]">LAYER KEY:</span>
+                  <span className="font-mono text-[10px] font-bold text-[#625B50]">LAYER KEY:</span>
                   <div className="flex flex-wrap gap-1.5">
                     {CALLOUTS.map((c) => {
                       const active = selectedCallout.id === c.id;
@@ -518,7 +520,7 @@ export function AnatomyOfInventionHero() {
                               ? { backgroundColor: c.accentHex, borderColor: "#161412", color: "#FFFDF9" }
                               : undefined
                           }
-                          className={`px-2.5 py-1 rounded-[4px] font-mono text-[11px] font-semibold transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border ${
+                          className={`px-2.5 py-1.5 min-h-[28px] rounded-[4px] font-mono text-[11px] font-semibold transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border ${
                             active
                               ? "shadow-[2px_2px_0_0_#161412]"
                               : "bg-[#FFFDF9] text-[#524B42] border-[#CBBFA7] hover:text-[#161412] hover:bg-[#EDE5D5]"
@@ -624,13 +626,13 @@ export function AnatomyOfInventionHero() {
                   </motion.div>
                 </AnimatePresence>
 
-                <div className="pt-4 border-t border-[#E1D7C4] flex items-center justify-between">
-                  <span className="font-mono text-[11px] text-[#6E6659]">
+                <div className="pt-3 border-t border-[#E1D7C4] flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] text-[#625B50]">
                     Word-for-word substring check
                   </span>
                   <Link
                     href={`/app/explorer?id=${encodeURIComponent(selectedCallout.priorArtDoc)}`}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:text-[#D64928] transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[28px] px-1 text-xs font-semibold text-[#1D4ED8] hover:text-[#D64928] transition-colors"
                   >
                     <span>Open Specification Reader</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

@@ -178,7 +178,7 @@ export default function DossierStudioPage() {
             type="button"
             disabled={!selectedSearchId}
             onClick={handleCopyMarkdown}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[5px] border border-[#CBBFA7] bg-[#FFFDF9] hover:bg-[#EDE5D5] text-[#161412] transition-colors cursor-pointer disabled:opacity-50"
+            className="flex items-center min-h-[32px] gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[5px] border border-[#CBBFA7] bg-[#FFFDF9] hover:bg-[#EDE5D5] text-[#161412] transition-colors cursor-pointer disabled:opacity-50"
           >
             {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-[#147D55]" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
             <span>{copied ? "Copied Markdown" : "Copy Markdown"}</span>
@@ -187,7 +187,7 @@ export default function DossierStudioPage() {
             type="button"
             disabled={!selectedSearchId}
             onClick={() => handleDownloadExport("json")}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[5px] border border-[#CBBFA7] bg-[#FFFDF9] hover:bg-[#EDE5D5] text-[#161412] transition-colors cursor-pointer disabled:opacity-50"
+            className="flex items-center min-h-[32px] gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[5px] border border-[#CBBFA7] bg-[#FFFDF9] hover:bg-[#EDE5D5] text-[#161412] transition-colors cursor-pointer disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
             <span>JSON</span>
@@ -196,7 +196,7 @@ export default function DossierStudioPage() {
             type="button"
             disabled={!selectedSearchId}
             onClick={() => window.print()}
-            className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-[5px] bg-[#172030] hover:bg-[#D64928] text-[#FAF7F0] transition-colors cursor-pointer disabled:opacity-50"
+            className="flex items-center min-h-[32px] gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-[5px] bg-[#172030] hover:bg-[#D64928] text-[#FAF7F0] transition-colors cursor-pointer disabled:opacity-50"
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Print / Save PDF</span>
@@ -309,10 +309,10 @@ export default function DossierStudioPage() {
                         key={doc.doc_id}
                         type="button"
                         onClick={() => toggleIncludeDoc(doc.doc_id)}
-                        className={`px-2 py-0.5 rounded-[3px] font-mono text-[10px] font-semibold border cursor-pointer transition-colors ${
+                        className={`inline-flex items-center min-h-[28px] px-2.5 py-1 rounded-[4px] font-mono text-[10.5px] font-semibold border cursor-pointer transition-colors ${
                           isIncluded
                             ? "bg-[#E5F5EE] border-[#A0DAC1] text-[#0E583B]"
-                            : "bg-[#F6F1E7] border-[#E1D7C4] text-[#847B6D] line-through"
+                            : "bg-[#F6F1E7] border-[#E1D7C4] text-[#625B50] line-through"
                         }`}
                       >
                         {isIncluded ? "✓ " : "+ "}
@@ -327,7 +327,7 @@ export default function DossierStudioPage() {
 
           {/* Printable Dossier Paper */}
           {searchDetail && (
-            <div className="atelier-frame p-8 md:p-12 space-y-8 text-[#161412] print:border-none print:shadow-none print:p-0">
+            <div className="atelier-frame p-5 sm:p-8 md:p-12 space-y-8 text-[#161412] print:border-none print:shadow-none print:p-0">
               {/* Document Header */}
               <div className="border-b-2 border-[#161412] pb-6 flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1.5">
@@ -392,8 +392,8 @@ export default function DossierStudioPage() {
                 <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#161412] border-b border-[#E1D7C4] pb-1.5">
                   2. Curated Prior-Art Publications ({includedResults.length})
                 </h3>
-                <div className="border border-[#E1D7C4] rounded-[5px] overflow-hidden">
-                  <table className="w-full text-left text-xs border-collapse">
+                <div className="border border-[#E1D7C4] rounded-[5px] overflow-x-auto">
+                  <table className="w-full min-w-[540px] text-left text-xs border-collapse">
                     <thead>
                       <tr className="bg-[#EDE5D5] border-b border-[#E1D7C4] font-mono text-[10px] text-[#524B42] uppercase">
                         <th className="py-2.5 px-3 w-44">Publication</th>

@@ -29,6 +29,7 @@ import {
   Menu,
 } from "lucide-react";
 import CommandPalette from "@/components/CommandPalette";
+import { BrandEmblem } from "@/components/BrandMark";
 import { ATELIER_EASE } from "@/components/motion/AtelierMotion";
 import {
   getStoredUser,
@@ -63,6 +64,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [newWsName, setNewWsName] = useState("");
   const [newWsType, setNewWsType] = useState<"ORGANIZATION" | "PERSONAL">("ORGANIZATION");
+  const [createWsError, setCreateWsError] = useState<string | null>(null);
 
   const [userName, setUserName] = useState("Research Professional");
   const [userRole, setUserRole] = useState("ATTORNEY");
@@ -151,6 +153,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const handleCreateWorkspace = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newWsName.trim()) return;
+    setCreateWsError(null);
     try {
       const created = await fetchApi<WorkspaceItem>("/api/v1/workspaces", {
         method: "POST",
@@ -164,7 +167,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       await loadWorkspaces();
       handleSelectWorkspace(created);
     } catch (err: any) {
-      alert(err.message || "Failed to create workspace");
+      setCreateWsError(err.message || "Failed to create workspace");
     }
   };
 
@@ -236,33 +239,35 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <>
       <div className="overflow-y-auto flex-1">
         {/* Brand Header */}
-        <div className="p-4 border-b border-[#DFD5C3] flex items-center justify-between">
-          <Link href="/app" className="flex items-center gap-2.5 group">
-            <div className="flex h-7 w-7 items-center justify-center rounded-[5px] bg-[#181613] text-[#FAF7F0] group-hover:bg-[#CC4B24] transition-colors">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                <circle cx="11" cy="11" r="7" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-            </div>
-            <div>
-              <span className="font-mono text-xs font-bold tracking-tight text-[#181613] uppercase block">
+        <div className="p-3.5 border-b border-[#D8CCB6] flex items-center justify-between gap-2">
+          <Link href="/app" className="flex items-center gap-2.5 group min-w-0 py-0.5">
+            <BrandEmblem size={30} />
+            <div className="min-w-0">
+              <span className="font-serif text-[14px] font-medium tracking-tight text-[#161412] block truncate">
                 Patent Prior-Art
               </span>
-              <span className="text-[10px] text-[#544E45] block font-mono">Research Workbench</span>
+              <span className="text-[10px] text-[#625B50] block font-mono uppercase tracking-tight">
+                Research Workbench
+              </span>
             </div>
           </Link>
-          <Link href="/" title="View Public Site" className="text-[#8A8275] hover:text-[#181613] transition-colors">
-            <ExternalLink className="h-3.5 w-3.5" />
+          <Link
+            href="/"
+            aria-label="Open Public Site"
+            title="View Public Site"
+            className="min-h-[30px] min-w-[30px] inline-flex items-center justify-center rounded-[4px] text-[#625B50] hover:text-[#161412] hover:bg-[#FFFDF9]/70 transition-colors shrink-0"
+          >
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
 
         {/* New Investigation CTA */}
-        <div className="p-3 border-b border-[#DFD5C3]">
+        <div className="p-3 border-b border-[#D8CCB6]">
           <Link
             href="/app/search"
-            className="flex items-center justify-center gap-1.5 w-full py-2 bg-[#181613] hover:bg-[#CC4B24] text-[#FAF7F0] text-xs font-semibold rounded-[5px] transition-colors"
+            className="flex items-center justify-center gap-1.5 w-full min-h-[34px] py-2 bg-[#172030] hover:bg-[#D64928] text-[#FAF7F0] text-xs font-semibold rounded-[5px] transition-colors border border-[#161412]"
           >
-            <Plus className="h-3.5 w-3.5" /> New Investigation
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" /> New Investigation
           </Link>
         </div>
 
@@ -270,7 +275,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="py-3.5 space-y-5">
           {navSections.map((sec) => (
             <div key={sec.title} className="px-3">
-              <div className="px-2.5 py-1 font-mono text-[9.5px] font-bold tracking-wider text-[#8A8275] uppercase">
+              <div className="px-2.5 py-1 font-mono text-[9.5px] font-bold tracking-wider text-[#625B50] uppercase">
                 {sec.title}
               </div>
               <div className="mt-1 space-y-0.5">
@@ -281,21 +286,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`relative flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-xs transition-colors ${
+                      className={`relative flex items-center gap-2.5 px-2.5 py-2 min-h-[34px] rounded-[5px] text-xs transition-colors ${
                         isActive
-                          ? "text-[#181613] font-semibold"
-                          : "text-[#544E45] hover:text-[#181613] hover:bg-[#FAF7F0]/60"
+                          ? "text-[#161412] font-semibold"
+                          : "text-[#524B42] hover:text-[#161412] hover:bg-[#FFFDF9]/70"
                       }`}
                     >
                       {isActive && (
                         <motion.span
                           layoutId="sidebarActivePill"
                           transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                          className="absolute inset-0 rounded-[5px] bg-[#FFFDF8] border border-[#CFC3AD] shadow-2xs"
+                          className="absolute inset-0 rounded-[5px] bg-[#FFFDF9] border border-[#CBBFA7] shadow-2xs"
                         />
                       )}
-                      <Icon className={`relative z-10 h-3.5 w-3.5 ${isActive ? "text-[#CC4B24]" : "text-[#8A8275]"}`} />
-                      <span className="relative z-10">{item.label}</span>
+                      <Icon className={`relative z-10 h-3.5 w-3.5 shrink-0 ${isActive ? "text-[#D64928]" : "text-[#625B50]"}`} aria-hidden="true" />
+                      <span className="relative z-10 truncate">{item.label}</span>
                     </Link>
                   );
                 })}
@@ -306,19 +311,20 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Practitioner Profile Footer */}
-      <div className="p-3 border-t border-[#DFD5C3] bg-[#F3EDE0]">
+      <div className="p-3 border-t border-[#D8CCB6] bg-[#EDE5D5]">
         <div className="flex items-center justify-between text-xs">
           <div className="truncate pr-2">
-            <div className="font-semibold text-[#181613] truncate text-[12px]">{userName}</div>
-            <div className="font-mono text-[10px] text-[#544E45] uppercase">{userRole}</div>
+            <div className="font-semibold text-[#161412] truncate text-[12px]">{userName}</div>
+            <div className="font-mono text-[10px] text-[#524B42] uppercase">{userRole}</div>
           </div>
           <button
             type="button"
             onClick={handleLogout}
+            aria-label="Sign out"
             title="Sign Out"
-            className="text-[#8A8275] hover:text-[#B91C1C] p-1.5 rounded-[4px] hover:bg-[#FCEAEA] transition-colors cursor-pointer"
+            className="text-[#625B50] hover:text-[#B91C1C] min-h-[30px] min-w-[30px] inline-flex items-center justify-center rounded-[4px] hover:bg-[#FCEAEA] transition-colors cursor-pointer"
           >
-            <LogOut className="h-3.5 w-3.5" />
+            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -373,19 +379,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             {/* Workspace Dropdown */}
             <div className="relative" ref={dropdownRef}>
               <div className="flex items-center gap-2 text-xs">
-                <span className="font-mono text-[10px] font-bold text-[#8A8275] uppercase tracking-wider hidden sm:inline">
+                <span className="font-mono text-[10px] font-bold text-[#625B50] uppercase tracking-wider hidden sm:inline">
                   WORKSPACE
                 </span>
                 <button
                   type="button"
+                  aria-label={`Switch research workspace (${activeWorkspace?.name || "Personal Workspace"})`}
+                  aria-expanded={isWorkspaceMenuOpen}
                   onClick={() => setIsWorkspaceMenuOpen(!isWorkspaceMenuOpen)}
-                  className="flex items-center gap-2 px-2.5 py-1.5 bg-[#F7F3EB] hover:bg-[#EFE9DC] border border-[#CFC3AD] rounded-[5px] text-xs font-semibold text-[#181613] transition-colors cursor-pointer"
+                  className="flex items-center min-h-[32px] gap-2 px-2.5 py-1.5 bg-[#F6F1E7] hover:bg-[#EDE5D5] border border-[#CBBFA7] rounded-[5px] text-xs font-semibold text-[#161412] transition-colors cursor-pointer"
                   title="Switch Research Workspace"
                 >
                   {activeWorkspace?.workspace_type === "PERSONAL" ? (
-                    <UserIcon className="h-3 w-3 text-[#544E45]" />
+                    <UserIcon className="h-3 w-3 text-[#524B42]" aria-hidden="true" />
                   ) : (
-                    <Building className="h-3 w-3 text-[#1F4EB8]" />
+                    <Building className="h-3 w-3 text-[#1D4ED8]" aria-hidden="true" />
                   )}
                   <span className="font-mono text-[11px] max-w-[140px] sm:max-w-[200px] truncate">
                     {activeWorkspace?.name || "Personal Workspace"}
@@ -393,13 +401,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   <span
                     className={`text-[9px] font-mono px-1.5 py-0.5 rounded-[3px] font-bold ${
                       activeWorkspace?.workspace_type === "PERSONAL"
-                        ? "bg-[#EFE9DC] text-[#544E45]"
-                        : "bg-[#EAEFFC] text-[#1F4EB8]"
+                        ? "bg-[#EDE5D5] text-[#524B42]"
+                        : "bg-[#EAEFFC] text-[#1D4ED8]"
                     }`}
                   >
                     {activeWorkspace?.workspace_type === "PERSONAL" ? "PERSONAL" : "ORG"}
                   </span>
-                  <ChevronDown className="h-3 w-3 text-[#8A8275]" />
+                  <ChevronDown className="h-3 w-3 text-[#625B50]" aria-hidden="true" />
                 </button>
               </div>
 
@@ -410,9 +418,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.98 }}
                     transition={{ duration: 0.16, ease: ATELIER_EASE }}
-                    className="absolute left-0 mt-2 w-72 rounded-[6px] bg-[#FFFDF8] border border-[#CFC3AD] shadow-xl py-2 text-xs z-50"
+                    className="absolute left-0 mt-2 w-72 rounded-[6px] bg-[#FFFDF9] border border-[#CBBFA7] shadow-xl py-2 text-xs z-50"
                   >
-                    <div className="px-3 py-1 font-mono text-[10px] font-bold text-[#8A8275] uppercase tracking-wider">
+                    <div className="px-3 py-1 font-mono text-[10px] font-bold text-[#625B50] uppercase tracking-wider">
                       Personal (Private Drafts)
                     </div>
                     {personalWorkspaces.map((w) => (
@@ -420,25 +428,25 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                         key={w.id}
                         type="button"
                         onClick={() => handleSelectWorkspace(w)}
-                        className="w-full text-left px-3 py-2 hover:bg-[#F7F3EB] flex items-center justify-between transition-colors cursor-pointer"
+                        className="w-full text-left px-3 py-2 hover:bg-[#F6F1E7] flex items-center justify-between transition-colors cursor-pointer"
                       >
                         <div className="truncate">
-                          <div className="font-semibold text-[#181613] truncate flex items-center gap-1.5">
-                            <UserIcon className="h-3 w-3 text-[#544E45]" />
+                          <div className="font-semibold text-[#161412] truncate flex items-center gap-1.5">
+                            <UserIcon className="h-3 w-3 text-[#524B42]" aria-hidden="true" />
                             <span>{w.name}</span>
                           </div>
-                          <div className="text-[10px] text-[#8A8275] font-mono pl-4.5">
+                          <div className="text-[10px] text-[#625B50] font-mono pl-4.5">
                             {w.matters_count} matters &bull; {w.searches_count} searches
                           </div>
                         </div>
-                        {activeWorkspace?.id === w.id && <Check className="h-3.5 w-3.5 text-[#1F4EB8] shrink-0" />}
+                        {activeWorkspace?.id === w.id && <Check className="h-3.5 w-3.5 text-[#1D4ED8] shrink-0" aria-hidden="true" />}
                       </button>
                     ))}
 
                     {orgWorkspaces.length > 0 && (
                       <>
-                        <div className="border-t border-[#E3DAC9] my-1.5" />
-                        <div className="px-3 py-1 font-mono text-[10px] font-bold text-[#8A8275] uppercase tracking-wider">
+                        <div className="border-t border-[#E1D7C4] my-1.5" />
+                        <div className="px-3 py-1 font-mono text-[10px] font-bold text-[#625B50] uppercase tracking-wider">
                           Organization Practice Groups
                         </div>
                         {orgWorkspaces.map((w) => (
@@ -446,33 +454,33 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                             key={w.id}
                             type="button"
                             onClick={() => handleSelectWorkspace(w)}
-                            className="w-full text-left px-3 py-2 hover:bg-[#F7F3EB] flex items-center justify-between transition-colors cursor-pointer"
+                            className="w-full text-left px-3 py-2 hover:bg-[#F6F1E7] flex items-center justify-between transition-colors cursor-pointer"
                           >
                             <div className="truncate">
-                              <div className="font-semibold text-[#181613] truncate flex items-center gap-1.5">
-                                <Building className="h-3 w-3 text-[#1F4EB8]" />
+                              <div className="font-semibold text-[#161412] truncate flex items-center gap-1.5">
+                                <Building className="h-3 w-3 text-[#1D4ED8]" aria-hidden="true" />
                                 <span>{w.name}</span>
                               </div>
-                              <div className="text-[10px] text-[#8A8275] font-mono pl-4.5">
+                              <div className="text-[10px] text-[#625B50] font-mono pl-4.5">
                                 {w.matters_count} matters &bull; {w.searches_count} searches
                               </div>
                             </div>
-                            {activeWorkspace?.id === w.id && <Check className="h-3.5 w-3.5 text-[#1F4EB8] shrink-0" />}
+                            {activeWorkspace?.id === w.id && <Check className="h-3.5 w-3.5 text-[#1D4ED8] shrink-0" aria-hidden="true" />}
                           </button>
                         ))}
                       </>
                     )}
 
-                    <div className="border-t border-[#E3DAC9] mt-1.5 pt-1.5 px-2">
+                    <div className="border-t border-[#E1D7C4] mt-1.5 pt-1.5 px-2">
                       <button
                         type="button"
                         onClick={() => {
                           setIsWorkspaceMenuOpen(false);
                           setIsCreateModalOpen(true);
                         }}
-                        className="w-full flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold text-[#1F4EB8] hover:bg-[#EAEFFC] rounded-[4px] transition-colors cursor-pointer"
+                        className="w-full flex items-center justify-center min-h-[32px] gap-1.5 py-1.5 text-[11px] font-semibold text-[#1D4ED8] hover:bg-[#EAEFFC] rounded-[4px] transition-colors cursor-pointer"
                       >
-                        <Plus className="h-3 w-3" /> Create New Workspace
+                        <Plus className="h-3 w-3" aria-hidden="true" /> Create New Workspace
                       </button>
                     </div>
                   </motion.div>
@@ -486,12 +494,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setIsPaletteOpen(true)}
-              className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-[#544E45] hover:text-[#181613] bg-[#F7F3EB] hover:bg-[#EFE9DC] border border-[#E3DAC9] rounded-[5px] transition-colors cursor-pointer"
+              className="flex items-center min-h-[32px] gap-2 px-2.5 py-1.5 text-xs text-[#524B42] hover:text-[#161412] bg-[#F6F1E7] hover:bg-[#EDE5D5] border border-[#E1D7C4] rounded-[5px] transition-colors cursor-pointer"
               title="Command Jump (⌘K)"
             >
-              <Search className="w-3.5 h-3.5 text-[#8A8275]" />
+              <Search className="w-3.5 h-3.5 text-[#625B50]" aria-hidden="true" />
               <span className="hidden md:inline text-[11px] font-medium">Quick Jump</span>
-              <kbd className="font-mono text-[10px] bg-[#FFFDF8] border border-[#CFC3AD] px-1.5 py-0.2 rounded-[3px] text-[#544E45]">
+              <kbd className="font-mono text-[10px] bg-[#FFFDF9] border border-[#CBBFA7] px-1.5 py-0.2 rounded-[3px] text-[#524B42]">
                 ⌘K
               </kbd>
             </button>
@@ -537,30 +545,46 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               transition={{ duration: 0.18, ease: ATELIER_EASE }}
               className="bg-[#FFFDF8] rounded-[7px] border border-[#CFC3AD] shadow-2xl max-w-md w-full p-6 space-y-4"
             >
-              <div className="flex items-center justify-between border-b border-[#E3DAC9] pb-3">
-                <h3 className="font-semibold text-sm text-[#181613]">Create New Research Workspace</h3>
-                <button onClick={() => setIsCreateModalOpen(false)} className="text-[#8A8275] hover:text-[#181613] cursor-pointer">
-                  <X className="h-4 w-4" />
+              <div className="flex items-center justify-between border-b border-[#E1D7C4] pb-3">
+                <h3 className="font-semibold text-sm text-[#161412]">Create New Research Workspace</h3>
+                <button
+                  type="button"
+                  onClick={() => setIsCreateModalOpen(false)}
+                  aria-label="Close workspace creation modal"
+                  className="min-h-[28px] min-w-[28px] inline-flex items-center justify-center text-[#625B50] hover:text-[#161412] cursor-pointer"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
+              {createWsError && (
+                <div role="alert" className="p-2.5 rounded-[4px] bg-[#FCECE6] border border-[#F2BAA8] text-xs text-[#9C2E14]">
+                  {createWsError}
+                </div>
+              )}
               <form onSubmit={handleCreateWorkspace} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#544E45] mb-1">Workspace Name</label>
+                  <label htmlFor="new-ws-name" className="block text-xs font-semibold text-[#524B42] mb-1">
+                    Workspace Name
+                  </label>
                   <input
+                    id="new-ws-name"
                     type="text"
                     required
-                    placeholder="e.g. Solid-State Anodes Taskforce"
+                    placeholder="e.g. Solid-State Anodes Taskforce…"
                     value={newWsName}
                     onChange={(e) => setNewWsName(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-[#F7F3EB] border border-[#CFC3AD] rounded-[5px] focus:outline-none focus:border-[#1F4EB8] focus:bg-[#FFFDF8]"
+                    className="w-full px-3 py-2 text-xs bg-[#F6F1E7] border border-[#CBBFA7] rounded-[5px] focus:border-[#1D4ED8] focus:bg-[#FFFDF9]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#544E45] mb-1">Workspace Visibility</label>
+                  <label htmlFor="new-ws-type" className="block text-xs font-semibold text-[#524B42] mb-1">
+                    Workspace Visibility
+                  </label>
                   <select
+                    id="new-ws-type"
                     value={newWsType}
                     onChange={(e) => setNewWsType(e.target.value as "ORGANIZATION" | "PERSONAL")}
-                    className="w-full px-3 py-2 text-xs bg-[#F7F3EB] border border-[#CFC3AD] rounded-[5px] focus:outline-none focus:border-[#1F4EB8]"
+                    className="w-full px-3 py-2 text-xs bg-[#F6F1E7] border border-[#CBBFA7] rounded-[5px] focus:border-[#1D4ED8]"
                   >
                     <option value="ORGANIZATION">Organization Workspace (Team Access)</option>
                     <option value="PERSONAL">Personal Workspace (Strictly Private)</option>
@@ -570,13 +594,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     onClick={() => setIsCreateModalOpen(false)}
-                    className="px-3 py-1.5 text-xs text-[#544E45] hover:text-[#181613] border border-[#CFC3AD] rounded-[5px] cursor-pointer"
+                    className="px-3.5 py-2 min-h-[32px] text-xs text-[#524B42] hover:text-[#161412] border border-[#CBBFA7] rounded-[5px] cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-1.5 text-xs font-semibold text-[#FAF7F0] bg-[#181613] hover:bg-[#CC4B24] rounded-[5px] transition-colors cursor-pointer"
+                    className="px-4 py-2 min-h-[32px] text-xs font-semibold text-[#FAF7F0] bg-[#172030] hover:bg-[#D64928] rounded-[5px] transition-colors cursor-pointer"
                   >
                     Create Workspace
                   </button>
@@ -595,28 +619,29 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               initial={{ opacity: 0, scale: 0.96, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="bg-[#FFFDF8] rounded-[8px] border border-[#CFC3AD] shadow-2xl max-w-lg w-full p-6 space-y-5"
+              className="bg-[#FFFDF9] rounded-[8px] border border-[#CBBFA7] shadow-2xl max-w-lg w-full p-6 space-y-5"
             >
-              <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#CC4B24] uppercase tracking-wider">
-                <Sparkles className="h-4 w-4" />
+              <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#D64928] uppercase tracking-wider">
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
                 <span>Workspace Calibration</span>
               </div>
               <div>
-                <h2 className="text-2xl font-serif text-[#181613]">Welcome to your Investigation Desk</h2>
-                <p className="text-xs text-[#544E45] mt-1 leading-relaxed">
+                <h2 className="text-2xl font-serif text-[#161412]">Welcome to your Investigation Desk</h2>
+                <p className="text-xs text-[#524B42] mt-1 leading-relaxed">
                   Select your primary practice domain and patent offices to tailor quick presets.
                 </p>
               </div>
 
               <form onSubmit={handleCompleteOnboarding} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#544E45] mb-1.5">
+                  <label htmlFor="onboard-practice-select" className="block text-xs font-semibold text-[#524B42] mb-1.5">
                     Primary Practice Area
                   </label>
                   <select
+                    id="onboard-practice-select"
                     value={onboardDomain}
                     onChange={(e) => setOnboardDomain(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-[#F7F3EB] border border-[#CFC3AD] rounded-[5px] focus:outline-none focus:border-[#1F4EB8]"
+                    className="w-full px-3 py-2 min-h-[34px] text-xs bg-[#F6F1E7] border border-[#CBBFA7] rounded-[5px] focus:border-[#1D4ED8] text-[#161412]"
                   >
                     <option value="Energy & Solid-State Chemistry">Energy &amp; Solid-State Battery Chemistry</option>
                     <option value="Semiconductors & Nanotechnology">Semiconductors, GAA Nanosheets &amp; Lithography</option>
@@ -628,10 +653,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#544E45] mb-1.5">
+                  <span className="block text-xs font-semibold text-[#524B42] mb-1.5">
                     Target Patent Offices
-                  </label>
-                  <div className="grid grid-cols-3 gap-2 text-xs">
+                  </span>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
                     {[
                       { code: "US", label: "US (USPTO)" },
                       { code: "EP", label: "EP (EPO)" },
@@ -644,10 +669,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       return (
                         <label
                           key={j.code}
-                          className={`flex items-center gap-2 p-2 border rounded-[5px] cursor-pointer transition-colors text-[11px] font-medium ${
+                          className={`flex items-center min-h-[34px] gap-2 p-2 border rounded-[5px] cursor-pointer transition-colors text-[11px] font-medium ${
                             isChecked
-                              ? "bg-[#EAEFFC] border-[#B8C8F5] text-[#1F4EB8]"
-                              : "bg-[#F7F3EB] border-[#E3DAC9] text-[#544E45]"
+                              ? "bg-[#EAEFFC] border-[#B8C8F5] text-[#1D4ED8]"
+                              : "bg-[#F6F1E7] border-[#E1D7C4] text-[#524B42]"
                           }`}
                         >
                           <input
@@ -660,7 +685,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                                 setOnboardJurisdictions(onboardJurisdictions.filter((c) => c !== j.code));
                               }
                             }}
-                            className="rounded text-[#1F4EB8]"
+                            className="h-4 w-4 rounded text-[#1D4ED8]"
                           />
                           <span>{j.label}</span>
                         </label>
@@ -669,14 +694,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   </div>
                 </div>
 
-                <div className="pt-2 flex items-center justify-between border-t border-[#E3DAC9]">
-                  <span className="text-[11px] text-[#8A8275] font-mono">Adjustable anytime in Settings</span>
+                <div className="pt-2 flex items-center justify-between border-t border-[#E1D7C4]">
+                  <span className="text-[11px] text-[#625B50] font-mono">Adjustable anytime in Settings</span>
                   <button
                     type="submit"
                     disabled={onboardSubmitting}
-                    className="px-5 py-2 text-xs font-semibold text-[#FAF7F0] bg-[#181613] hover:bg-[#CC4B24] rounded-[5px] transition-colors cursor-pointer disabled:opacity-50"
+                    className="min-h-[36px] px-5 py-2 text-xs font-semibold text-[#FAF7F0] bg-[#172030] hover:bg-[#D64928] rounded-[5px] transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    {onboardSubmitting ? "Configuring..." : "Enter Workspace"}
+                    {onboardSubmitting ? "Configuring…" : "Enter Workspace"}
                   </button>
                 </div>
               </form>

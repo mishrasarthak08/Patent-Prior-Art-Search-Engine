@@ -454,8 +454,8 @@ export function InteractiveWorkbenchDemo() {
           </div>
 
           <div className="pt-3 border-t border-[#D8CCB6] flex items-center justify-between text-xs">
-            <span className="font-mono text-[10px] text-[#6E6659]">Full Corpus in Workbench</span>
-            <Link href="/app/claim-charts?tab=matrix" className="font-semibold text-[#1D4ED8] hover:text-[#D64928] transition-colors">
+            <span className="font-mono text-[10px] text-[#625B50]">Full Corpus in Workbench</span>
+            <Link href="/app/claim-charts?tab=matrix" className="inline-flex items-center min-h-[28px] px-1 font-semibold text-[#1D4ED8] hover:text-[#D64928] transition-colors">
               Open Multi-Ref Matrix &rarr;
             </Link>
           </div>

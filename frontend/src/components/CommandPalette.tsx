@@ -253,32 +253,33 @@ export default function CommandPalette({
             exit={{ opacity: 0, scale: 0.97, y: -6 }}
             transition={{ duration: 0.18, ease: ATELIER_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl bg-[#FFFDF8] rounded-[7px] border border-[#CFC3AD] shadow-2xl overflow-hidden flex flex-col max-h-[75vh]"
+            className="w-full max-w-2xl bg-[#FFFDF9] rounded-[7px] border border-[#CBBFA7] shadow-2xl overflow-hidden flex flex-col max-h-[75vh]"
           >
             {/* Input */}
-            <div className="flex items-center px-4 border-b border-[#E3DAC9] bg-[#FFFDF8]">
-              <Search className="w-4 h-4 text-[#CC4B24] shrink-0" />
+            <div className="flex items-center px-4 border-b border-[#E1D7C4] bg-[#FFFDF9]">
+              <Search className="w-4 h-4 text-[#D64928] shrink-0" aria-hidden="true" />
               <input
                 ref={inputRef}
                 type="text"
+                aria-label="Search workspace pages or patent publication IDs"
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
                   setSelectedIndex(0);
                 }}
                 onKeyDown={handleKeyDown}
-                placeholder="Jump to workspace screen or patent ID (e.g. US10892482B2)..."
-                className="w-full py-3.5 px-3 text-[13px] text-[#181613] placeholder-[#8A8275] focus:outline-hidden bg-transparent"
+                placeholder="Jump to workspace screen or patent ID (e.g. US10892482B2)…"
+                className="w-full py-3.5 px-3 text-[13px] text-[#161412] placeholder-[#625B50] bg-transparent"
               />
-              <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 text-[10px] font-mono text-[#544E45] bg-[#EFE9DC] border border-[#CFC3AD] rounded-[3px]">
+              <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 text-[10px] font-mono text-[#524B42] bg-[#EDE5D5] border border-[#CBBFA7] rounded-[3px]">
                 ESC
               </kbd>
             </div>
 
             {/* Results */}
-            <div className="overflow-y-auto p-2 divide-y divide-[#F3EDE0]">
+            <div className="overflow-y-auto p-2 divide-y divide-[#F0E9DA]">
               {filteredItems.length === 0 ? (
-                <div className="py-8 text-center text-xs text-[#8A8275]">
+                <div className="py-8 text-center text-xs text-[#625B50]">
                   No workspace pages or patents matching &ldquo;{query}&rdquo;.
                 </div>
               ) : (
@@ -295,21 +296,21 @@ export default function CommandPalette({
                       }}
                       onMouseEnter={() => setSelectedIndex(idx)}
                       className={`w-full text-left flex items-center justify-between px-3 py-2.5 rounded-[5px] cursor-pointer transition-colors ${
-                        isSelected ? "bg-[#F7F3EB]" : "hover:bg-[#F7F3EB]/60"
+                        isSelected ? "bg-[#F6F1E7]" : "hover:bg-[#F6F1E7]/60"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div
                           className={`p-1.5 rounded-[4px] shrink-0 transition-colors ${
-                            isSelected ? "bg-[#CC4B24] text-[#FAF7F0]" : "bg-[#EFE9DC] text-[#544E45]"
+                            isSelected ? "bg-[#D64928] text-[#FAF7F0]" : "bg-[#EDE5D5] text-[#524B42]"
                           }`}
                         >
-                          <Icon className="w-4 h-4" />
+                          <Icon className="w-4 h-4" aria-hidden="true" />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-[13px] font-semibold text-[#181613] flex items-center gap-2 truncate">
+                          <div className="text-[13px] font-semibold text-[#161412] flex items-center gap-2 truncate">
                             <span>{item.title}</span>
-                            <span className="text-[9.5px] uppercase font-mono px-1.5 py-0.5 rounded-[3px] bg-[#EFE9DC] text-[#544E45]">
+                            <span className="text-[9.5px] uppercase font-mono px-1.5 py-0.5 rounded-[3px] bg-[#EDE5D5] text-[#524B42]">
                               {item.category}
                             </span>
                           </div>

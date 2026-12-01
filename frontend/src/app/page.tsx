@@ -192,11 +192,11 @@ export default function PatentLandingPage() {
                         </h3>
                         <p className="text-xs text-[#524B42] leading-relaxed">{cap.desc}</p>
                       </div>
-                      <div className="pt-3 border-t border-[#E1D7C4]">
+                      <div className="pt-2 border-t border-[#E1D7C4]">
                         <Link
                           href={cap.href}
                           style={{ color: cap.color }}
-                          className="text-xs font-semibold hover:underline inline-flex items-center gap-1 font-mono"
+                          className="text-xs font-semibold hover:underline inline-flex items-center gap-1 font-mono min-h-[28px] py-1"
                         >
                           Open Tool <ArrowRight className="h-3 w-3" aria-hidden="true" />
                         </Link>

@@ -32,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-[#F7F3EB] text-[#181613] selection:bg-[#C47D0E]/20 font-sans">
+      <body className="min-h-full flex flex-col bg-[#F6F1E7] text-[#161412] selection:bg-[#D98B14]/25 font-sans">
         <AtelierProvider>{children}</AtelierProvider>
       </body>
     </html>

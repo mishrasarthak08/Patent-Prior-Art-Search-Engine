@@ -315,10 +315,10 @@ export function DiscoveryLandscapeGraph() {
           </div>
 
           <div className="pt-3 border-t border-[#E1D7C4] flex items-center justify-between">
-            <span className="font-mono text-[10px] text-[#6E6659]">Integrated in Explorer</span>
+            <span className="font-mono text-[10px] text-[#625B50]">Integrated in Explorer</span>
             <Link
               href="/app/explorer?id=US10892482B2&tab=graph"
-              className="text-xs font-semibold text-[#1D4ED8] hover:text-[#D64928] transition-colors"
+              className="inline-flex items-center min-h-[28px] px-1 text-xs font-semibold text-[#1D4ED8] hover:text-[#D64928] transition-colors"
             >
               Open Citation Studio &rarr;
             </Link>

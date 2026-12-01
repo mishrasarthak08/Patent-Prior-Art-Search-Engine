@@ -209,7 +209,7 @@ export default function DashboardPage() {
               <Clock className="h-4 w-4 text-[#D98B14]" aria-hidden="true" />
               <h2 className="text-sm font-semibold text-[#161412]">Pending Evidence Reviews</h2>
             </div>
-            <Link href="/app/claim-charts" className="text-xs font-mono text-[#1D4ED8] hover:text-[#D64928] font-semibold">
+            <Link href="/app/claim-charts" className="inline-flex items-center min-h-[28px] px-1 text-xs font-mono text-[#1D4ED8] hover:text-[#D64928] font-semibold">
               Review Queue &rarr;
             </Link>
           </div>
@@ -256,7 +256,7 @@ export default function DashboardPage() {
               <Search className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
               <h2 className="text-sm font-semibold text-[#161412]">Recent Prior-Art Investigations</h2>
             </div>
-            <Link href="/app/dossier" className="text-xs font-mono text-[#1D4ED8] hover:text-[#D64928] font-semibold">
+            <Link href="/app/dossier" className="inline-flex items-center min-h-[28px] px-1 text-xs font-mono text-[#1D4ED8] hover:text-[#D64928] font-semibold">
               Compile Dossiers &rarr;
             </Link>
           </div>
@@ -291,13 +291,13 @@ export default function DashboardPage() {
                   <div className="flex items-center gap-2 shrink-0">
                     <Link
                       href={`/app/search?search_id=${encodeURIComponent(s.id)}`}
-                      className="px-2.5 py-1 text-[11px] font-semibold rounded-[4px] bg-[#172030] text-[#FAF7F0] hover:bg-[#1D4ED8] transition-colors"
+                      className="inline-flex items-center justify-center min-h-[28px] px-3 py-1 text-[11px] font-semibold rounded-[4px] bg-[#172030] text-[#FAF7F0] hover:bg-[#1D4ED8] transition-colors"
                     >
                       Open
                     </Link>
                     <Link
                       href={`/app/dossier?search_id=${encodeURIComponent(s.id)}`}
-                      className="px-2.5 py-1 text-[11px] font-semibold rounded-[4px] border border-[#CBBFA7] bg-[#FFFDF9] text-[#161412] hover:bg-[#EDE5D5] transition-colors"
+                      className="inline-flex items-center justify-center min-h-[28px] px-3 py-1 text-[11px] font-semibold rounded-[4px] border border-[#CBBFA7] bg-[#FFFDF9] text-[#161412] hover:bg-[#EDE5D5] transition-colors"
                     >
                       Dossier
                     </Link>
@@ -317,7 +317,7 @@ export default function DashboardPage() {
               <Briefcase className="h-4 w-4 text-[#D64928]" aria-hidden="true" />
               <h2 className="text-sm font-semibold text-[#161412]">Active Legal Matters</h2>
             </div>
-            <Link href="/app/matters" className="text-xs font-mono text-[#1D4ED8] hover:text-[#D64928] font-semibold">
+            <Link href="/app/matters" className="inline-flex items-center min-h-[28px] px-1 text-xs font-mono text-[#1D4ED8] hover:text-[#D64928] font-semibold">
               All Matters ({matters.length}) &rarr;
             </Link>
           </div>
@@ -369,7 +369,7 @@ export default function DashboardPage() {
                   </div>
                   <Link
                     href={`/app/search?matter_id=${encodeURIComponent(m.id)}`}
-                    className="shrink-0 px-2.5 py-1 text-[11px] font-semibold border border-[#CBBFA7] rounded-[4px] bg-[#FFFDF9] hover:bg-[#172030] hover:text-[#FAF7F0] text-[#161412] transition-colors"
+                    className="shrink-0 inline-flex items-center min-h-[28px] px-2.5 py-1 text-[11px] font-semibold border border-[#CBBFA7] rounded-[4px] bg-[#FFFDF9] hover:bg-[#172030] hover:text-[#FAF7F0] text-[#161412] transition-colors"
                   >
                     Investigate
                   </Link>
@@ -386,7 +386,7 @@ export default function DashboardPage() {
                 <Bookmark className="h-4 w-4 text-[#147D55]" aria-hidden="true" />
                 <h2 className="text-sm font-semibold text-[#161412]">Saved Prior-Art References</h2>
               </div>
-              <Link href="/app/saved" className="text-xs font-mono text-[#1D4ED8] hover:text-[#D64928] font-semibold">
+              <Link href="/app/saved" className="inline-flex items-center min-h-[28px] px-1 text-xs font-mono text-[#1D4ED8] hover:text-[#D64928] font-semibold">
                 Library ({savedDocs.length}) &rarr;
               </Link>
             </div>
@@ -398,7 +398,7 @@ export default function DashboardPage() {
                 <div className="p-7 text-center text-xs text-[#6E6659] space-y-2">
                   <Bookmark className="h-7 w-7 text-[#847B6D] mx-auto opacity-45" aria-hidden="true" />
                   <p>No patents bookmarked in this workspace yet.</p>
-                  <Link href="/app/explorer" className="inline-block text-[#1D4ED8] hover:underline font-semibold">
+                  <Link href="/app/explorer" className="inline-flex items-center min-h-[28px] px-1 text-[#1D4ED8] hover:underline font-semibold">
                     Browse Patent Explorer &rarr;
                   </Link>
                 </div>

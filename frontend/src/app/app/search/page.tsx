@@ -76,6 +76,7 @@ export default function PriorArtSearchPage() {
   const [annotating, setAnnotating] = useState(false);
   const [annotationSuccess, setAnnotationSuccess] = useState(false);
   const [annotationError, setAnnotationError] = useState<string | null>(null);
+  const [bookmarkError, setBookmarkError] = useState<string | null>(null);
 
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [exportFormat, setExportFormat] = useState<"markdown" | "html" | "csv" | "json">("markdown");
@@ -220,6 +221,7 @@ export default function PriorArtSearchPage() {
   };
 
   const handleBookmarkCandidate = async (docId: string) => {
+    setBookmarkError(null);
     try {
       const baseUrl = getApiBaseUrl();
       const headers = getAuthHeaders();
@@ -233,11 +235,14 @@ export default function PriorArtSearchPage() {
           notes: `Saved during search ${searchResponse?.search_id || ""}`.trim(),
         }),
       });
-      if (res.ok) {
-        setSavedDocMap((prev) => ({ ...prev, [docId]: true }));
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        setBookmarkError(err.detail || `Could not bookmark ${docId}.`);
+        return;
       }
+      setSavedDocMap((prev) => ({ ...prev, [docId]: true }));
     } catch {
-      // Ignore silent network failure
+      setBookmarkError("Network error while saving citation.");
     }
   };
 
@@ -315,22 +320,22 @@ export default function PriorArtSearchPage() {
   return (
     <div className="max-w-7xl mx-auto space-y-6">
       {/* 1. CLAIM SUBMISSION & FILTERS */}
-      <div className="surface-panel p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E3DAC9] pb-4">
+      <div className="surface-panel p-4 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E1D7C4] pb-4">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[10px] font-bold text-[#1F4EB8] bg-[#EAEFFC] px-2 py-0.5 rounded-[4px] border border-[#B8C8F5]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[10px] font-bold text-[#1D4ED8] bg-[#EAEFFC] px-2 py-0.5 rounded-[4px] border border-[#B8C8F5] whitespace-nowrap shrink-0">
                 INVESTIGATION WORKBENCH
               </span>
-              <span className="text-[11px] font-mono text-[#8A8275]">HYBRID RETRIEVAL &amp; VERIFICATION</span>
+              <span className="text-[11px] font-mono text-[#625B50]">HYBRID RETRIEVAL &amp; VERIFICATION</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl text-[#181613] font-serif font-normal mt-1">
+            <h1 className="text-2xl sm:text-3xl text-[#161412] font-serif font-normal mt-1">
               Prior-Art Claim Investigation
             </h1>
           </div>
 
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] font-mono text-[#8A8275] mr-1">Presets:</span>
+            <span className="text-[11px] font-mono text-[#625B50] mr-1">Presets:</span>
             {Object.entries(SAMPLE_CLAIMS).map(([key, sample]) => (
               <button
                 key={key}
@@ -339,7 +344,7 @@ export default function PriorArtSearchPage() {
                   setClaimText(sample.text);
                   setCpcFilter(sample.cpc);
                 }}
-                className="px-2.5 py-1 text-[11px] font-mono rounded-[4px] border border-[#CFC3AD] bg-[#F7F3EB] hover:bg-[#EFE9DC] text-[#181613] transition-colors cursor-pointer"
+                className="inline-flex items-center min-h-[28px] px-2.5 py-1 text-[11px] font-mono rounded-[4px] border border-[#CBBFA7] bg-[#F6F1E7] hover:bg-[#EDE5D5] text-[#161412] transition-colors cursor-pointer"
               >
                 {sample.title}
               </button>
@@ -348,27 +353,31 @@ export default function PriorArtSearchPage() {
         </div>
 
         {/* Status & Matter Assignment Row */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 bg-[#F7F3EB] border border-[#E3DAC9] rounded-[5px] text-[11px] text-[#544E45]">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 bg-[#F6F1E7] border border-[#E1D7C4] rounded-[5px] text-[11px] text-[#524B42]">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
             <span
-              className={`inline-flex items-center gap-1 font-mono text-[10px] font-bold px-2 py-0.5 rounded-[3px] border ${
+              className={`inline-flex items-center gap-1 font-mono text-[10px] font-bold px-2 py-0.5 rounded-[3px] border whitespace-nowrap shrink-0 ${
                 confMode
-                  ? "text-[#12583C] bg-[#E7F6EF] border-[#A6DEC3]"
-                  : "text-[#1F4EB8] bg-[#EAEFFC] border-[#B8C8F5]"
+                  ? "text-[#0E583B] bg-[#E5F5EE] border-[#A0DAC1]"
+                  : "text-[#1D4ED8] bg-[#EAEFFC] border-[#B8C8F5]"
               }`}
             >
-              <CheckCircle2 className="w-3 h-3" />
+              <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
               {confMode ? "ZERO-RETENTION VOLATILE MODE" : "WORKSPACE ISOLATED"}
             </span>
             <span>Research aid only &bull; Verify quotations independently before filing.</span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[10px] font-bold text-[#8A8275] uppercase">Attach to Matter:</span>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 w-full sm:w-auto min-w-0">
+            <label htmlFor="search-matter-select" className="font-mono text-[10px] font-bold text-[#625B50] uppercase shrink-0">
+              Attach to Matter:
+            </label>
             <select
+              id="search-matter-select"
+              aria-label="Attach investigation to matter"
               value={selectedMatter}
               onChange={(e) => setSelectedMatter(e.target.value)}
-              className="rounded-[4px] border border-[#CFC3AD] bg-[#FFFDF8] px-2.5 py-1 text-[11px] font-mono text-[#181613] focus:outline-none focus:border-[#1F4EB8]"
+              className="w-full sm:w-auto sm:max-w-[260px] min-w-0 min-h-[32px] rounded-[4px] border border-[#CBBFA7] bg-[#FFFDF9] px-2.5 py-1 text-[11px] font-mono text-[#161412] focus:border-[#1D4ED8]"
             >
               <option value="">Workspace Default (Unassigned)</option>
               {matters.map((m) => (
@@ -382,16 +391,17 @@ export default function PriorArtSearchPage() {
 
         <form onSubmit={handleSearch} className="space-y-3.5">
           <div>
-            <label className="block text-xs font-semibold text-[#181613] mb-1.5">
+            <label htmlFor="search-claim-textarea" className="block text-xs font-semibold text-[#161412] mb-1.5">
               Independent Claim Text or Invention Disclosure
             </label>
             <textarea
+              id="search-claim-textarea"
               required
               rows={4}
               value={claimText}
               onChange={(e) => setClaimText(e.target.value)}
-              className="w-full rounded-[5px] border border-[#CFC3AD] bg-[#F7F3EB] p-3 text-xs text-[#181613] placeholder-[#8A8275] focus:border-[#1F4EB8] focus:bg-[#FFFDF8] focus:outline-none transition-colors leading-relaxed"
-              placeholder="Paste independent patent claim comprising preamble, transitional phrase, and technical limitations..."
+              className="w-full rounded-[5px] border border-[#CBBFA7] bg-[#F6F1E7] p-3 text-xs text-[#161412] placeholder-[#6E6659] focus:border-[#1D4ED8] focus:bg-[#FFFDF9] transition-colors leading-relaxed"
+              placeholder="Paste independent patent claim comprising preamble, transitional phrase, and technical limitations…"
             />
           </div>
 
@@ -401,23 +411,24 @@ export default function PriorArtSearchPage() {
               <button
                 type="button"
                 onClick={() => setShowFilters(!showFilters)}
-                className="flex items-center gap-1.5 text-xs font-semibold text-[#544E45] hover:text-[#181613] transition-colors cursor-pointer"
+                className="inline-flex items-center min-h-[30px] gap-1.5 text-xs font-semibold text-[#524B42] hover:text-[#161412] transition-colors cursor-pointer"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-[#CC4B24]" />
+                <SlidersHorizontal className="h-3.5 w-3.5 text-[#D64928]" aria-hidden="true" />
                 <span>CPC &amp; Jurisdiction Filters</span>
-                {showFilters ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                {showFilters ? <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" /> : <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />}
               </button>
 
-              <label className="flex items-center gap-2 text-xs font-medium text-[#181613] cursor-pointer">
+              <label htmlFor="search-iterative-toggle" className="inline-flex items-center min-h-[32px] gap-2 text-xs font-medium text-[#161412] cursor-pointer">
                 <input
+                  id="search-iterative-toggle"
                   type="checkbox"
                   checked={iterativeMode}
                   onChange={(e) => setIterativeMode(e.target.checked)}
-                  className="rounded-[3px] border-[#CFC3AD] text-[#1F4EB8]"
+                  className="h-4 w-4 rounded-[3px] border-[#CBBFA7] text-[#1D4ED8]"
                 />
                 <span className="flex items-center gap-1.5">
                   <span>Iterative Gap-Analysis Search</span>
-                  <span className="font-mono text-[10px] px-1.5 py-0.2 bg-[#EAEFFC] border border-[#B8C8F5] text-[#1F4EB8] rounded-[3px] font-bold">
+                  <span className="font-mono text-[10px] px-1.5 py-0.5 bg-[#EAEFFC] border border-[#B8C8F5] text-[#1D4ED8] rounded-[3px] font-bold">
                     Multi-Pass
                   </span>
                 </span>
@@ -427,16 +438,16 @@ export default function PriorArtSearchPage() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 rounded-[5px] bg-[#181613] px-5 py-2.5 text-xs font-semibold text-[#FAF7F0] hover:bg-[#CC4B24] transition-colors disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center justify-center min-h-[36px] gap-2 rounded-[5px] bg-[#172030] px-5 py-2 text-xs font-semibold text-[#FAF7F0] hover:bg-[#D64928] transition-colors disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
                 <>
                   <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FAF7F0] border-t-transparent" />
-                  <span>Executing Search Pipeline...</span>
+                  <span>Executing Search Pipeline…</span>
                 </>
               ) : (
                 <>
-                  <Search className="h-3.5 w-3.5" />
+                  <Search className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Execute Prior-Art Search</span>
                 </>
               )}
@@ -452,40 +463,42 @@ export default function PriorArtSearchPage() {
                 transition={{ duration: 0.2, ease: ATELIER_EASE }}
                 className="overflow-hidden"
               >
-                <div className="rounded-[5px] border border-[#E3DAC9] bg-[#F7F3EB] p-4 grid grid-cols-1 sm:grid-cols-3 gap-4 mt-1">
+                <div className="rounded-[5px] border border-[#E1D7C4] bg-[#F6F1E7] p-4 grid grid-cols-1 sm:grid-cols-3 gap-4 mt-1">
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#181613] mb-1">
+                    <label htmlFor="search-cpc-filter" className="block text-[11px] font-semibold text-[#161412] mb-1">
                       CPC Classification Prefix
                     </label>
                     <input
+                      id="search-cpc-filter"
                       type="text"
                       value={cpcFilter}
                       onChange={(e) => setCpcFilter(e.target.value)}
                       placeholder="e.g. H01M, G06N, A61K"
-                      className="w-full rounded-[4px] border border-[#CFC3AD] bg-[#FFFDF8] px-3 py-1.5 text-xs text-[#181613] font-mono focus:border-[#1F4EB8] focus:outline-none"
+                      className="w-full rounded-[4px] border border-[#CBBFA7] bg-[#FFFDF9] px-3 py-1.5 text-xs text-[#161412] font-mono focus:border-[#1D4ED8]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#181613] mb-1">
+                    <label htmlFor="search-office-filter" className="block text-[11px] font-semibold text-[#161412] mb-1">
                       Issuing Office
                     </label>
                     <input
+                      id="search-office-filter"
                       type="text"
                       value={jurisdiction}
                       onChange={(e) => setJurisdiction(e.target.value)}
                       placeholder="e.g. US, EP, WO"
-                      className="w-full rounded-[4px] border border-[#CFC3AD] bg-[#FFFDF8] px-3 py-1.5 text-xs text-[#181613] font-mono focus:border-[#1F4EB8] focus:outline-none"
+                      className="w-full rounded-[4px] border border-[#CBBFA7] bg-[#FFFDF9] px-3 py-1.5 text-xs text-[#161412] font-mono focus:border-[#1D4ED8]"
                     />
                   </div>
-                  <div className="flex items-center gap-2 pt-4">
+                  <div className="flex items-center min-h-[36px] gap-2 sm:pt-4">
                     <input
                       type="checkbox"
                       id="dedup"
                       checked={dedupFamily}
                       onChange={(e) => setDedupFamily(e.target.checked)}
-                      className="h-4 w-4 rounded border-[#CFC3AD] text-[#1F4EB8]"
+                      className="h-4 w-4 rounded border-[#CBBFA7] text-[#1D4ED8]"
                     />
-                    <label htmlFor="dedup" className="text-xs text-[#181613] font-medium cursor-pointer">
+                    <label htmlFor="dedup" className="text-xs text-[#161412] font-medium cursor-pointer">
                       Collapse Patent Family Equivalents
                     </label>
                   </div>
@@ -541,38 +554,38 @@ export default function PriorArtSearchPage() {
           {/* Provenance & Gap Bar */}
           {searchResponse.strategy_provenance && (
             <div className="surface-panel p-5 space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E3DAC9] pb-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E1D7C4] pb-3">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#CC4B24]" />
-                  <span className="font-mono text-xs font-bold text-[#181613] uppercase tracking-wider">
+                  <Sparkles className="w-4 h-4 text-[#D64928]" aria-hidden="true" />
+                  <span className="font-mono text-xs font-bold text-[#161412] uppercase tracking-wider">
                     Retrieval Provenance &amp; Gap Check
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-xs font-mono">
-                  <span className="text-[#544E45]">
+                  <span className="text-[#524B42]">
                     {searchResponse.total_candidates_evaluated || 0} candidates scanned
                   </span>
-                  <span className="px-2 py-0.5 rounded-[3px] bg-[#EAEFFC] text-[#1F4EB8] font-bold">
+                  <span className="px-2 py-0.5 rounded-[3px] bg-[#EAEFFC] text-[#1D4ED8] font-bold">
                     {searchResponse.execution_time_ms || 0} ms
                   </span>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-mono font-semibold text-[#8A8275]">CHANNELS:</span>
+                <span className="text-[11px] font-mono font-semibold text-[#625B50]">CHANNELS:</span>
                 {searchResponse.strategy_provenance.map((sp: any, idx: number) => (
                   <span key={idx} className="badge-tech">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#1F4EB8]" />
-                    <span className="font-bold text-[#181613]">{sp.strategy}</span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#1D4ED8]" />
+                    <span className="font-bold text-[#161412]">{sp.strategy}</span>
                     <span>({sp.candidate_count ?? sp.subqueries_count ?? sp.gaps_addressed ?? 0})</span>
                   </span>
                 ))}
               </div>
 
               {searchResponse.gap_summary && (
-                <div className="pt-2 border-t border-[#E3DAC9] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="pt-2 border-t border-[#E1D7C4] flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-[#181613]">Limitation Coverage:</span>
+                    <span className="font-semibold text-[#161412]">Limitation Coverage:</span>
                     <span className="badge-verified">
                       {searchResponse.gap_summary.total_limitations} Limitations
                     </span>
@@ -586,10 +599,10 @@ export default function PriorArtSearchPage() {
                   </div>
                   <Link
                     href="/app/claim-charts"
-                    className="font-mono text-[11px] text-[#1F4EB8] hover:text-[#CC4B24] flex items-center gap-1 font-semibold"
+                    className="inline-flex items-center min-h-[28px] px-1 font-mono text-[11px] text-[#1D4ED8] hover:text-[#D64928] gap-1 font-semibold"
                   >
                     <span>Open Claim Charts Studio</span>
-                    <FileCheck className="w-3.5 h-3.5" />
+                    <FileCheck className="w-3.5 h-3.5" aria-hidden="true" />
                   </Link>
                 </div>
               )}
@@ -597,11 +610,11 @@ export default function PriorArtSearchPage() {
           )}
 
           {/* Extracted Limitation Tree */}
-          <div className="surface-panel p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3DAC9] pb-3">
+          <div className="surface-panel p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E1D7C4] pb-3">
               <div className="flex items-center gap-2">
-                <Layers className="h-4 w-4 text-[#CC4B24]" />
-                <h2 className="text-xs font-mono font-bold text-[#181613] uppercase tracking-wider">
+                <Layers className="h-4 w-4 text-[#D64928]" aria-hidden="true" />
+                <h2 className="text-xs font-mono font-bold text-[#161412] uppercase tracking-wider">
                   Decomposed Claim Limitations (Click to filter evidence)
                 </h2>
               </div>
@@ -613,16 +626,16 @@ export default function PriorArtSearchPage() {
                   <>
                     <Link
                       href={`/app/dossier?search_id=${encodeURIComponent(searchResponse.search_id)}`}
-                      className="px-2.5 py-1 text-xs font-semibold rounded-[4px] border border-[#CFC3AD] bg-[#F7F3EB] hover:bg-[#EFE9DC] text-[#181613] flex items-center gap-1 transition-colors"
+                      className="inline-flex items-center min-h-[30px] px-2.5 py-1 text-xs font-semibold rounded-[4px] border border-[#CBBFA7] bg-[#F6F1E7] hover:bg-[#EDE5D5] text-[#161412] gap-1 transition-colors"
                     >
-                      <FileText className="h-3 w-3 text-[#1B7A54]" /> Dossier Builder
+                      <FileText className="h-3 w-3 text-[#147D55]" aria-hidden="true" /> Dossier Builder
                     </Link>
                     <button
                       type="button"
                       onClick={() => handleExport("html")}
-                      className="px-3 py-1 text-xs font-semibold rounded-[4px] bg-[#181613] text-[#FAF7F0] hover:bg-[#CC4B24] flex items-center gap-1 transition-colors cursor-pointer"
+                      className="inline-flex items-center min-h-[30px] px-3 py-1 text-xs font-semibold rounded-[4px] bg-[#172030] text-[#FAF7F0] hover:bg-[#D64928] gap-1 transition-colors cursor-pointer"
                     >
-                      <Download className="h-3 w-3" /> Quick Export
+                      <Download className="h-3 w-3" aria-hidden="true" /> Quick Export
                     </button>
                   </>
                 )}
@@ -630,19 +643,19 @@ export default function PriorArtSearchPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div className="p-3 rounded-[5px] border border-[#E3DAC9] bg-[#F7F3EB] text-xs">
-                <span className="text-[10px] uppercase font-mono text-[#8A8275] block mb-0.5">Preamble</span>
-                <span className="font-semibold text-[#181613]">{searchResponse.query_claim?.preamble || "General Claim"}</span>
+              <div className="p-3 rounded-[5px] border border-[#E1D7C4] bg-[#F6F1E7] text-xs">
+                <span className="text-[10px] uppercase font-mono text-[#625B50] block mb-0.5">Preamble</span>
+                <span className="font-semibold text-[#161412]">{searchResponse.query_claim?.preamble || "General Claim"}</span>
               </div>
-              <div className="p-3 rounded-[5px] border border-[#E3DAC9] bg-[#F7F3EB] text-xs">
-                <span className="text-[10px] uppercase font-mono text-[#8A8275] block mb-0.5">Transition</span>
-                <span className="font-semibold text-[#1B7A54] font-mono">
+              <div className="p-3 rounded-[5px] border border-[#E1D7C4] bg-[#F6F1E7] text-xs">
+                <span className="text-[10px] uppercase font-mono text-[#625B50] block mb-0.5">Transition</span>
+                <span className="font-semibold text-[#147D55] font-mono">
                   {searchResponse.query_claim?.transition || "comprising"}
                 </span>
               </div>
-              <div className="p-3 rounded-[5px] border border-[#E3DAC9] bg-[#F7F3EB] text-xs">
-                <span className="text-[10px] uppercase font-mono text-[#8A8275] block mb-0.5">Search Execution ID</span>
-                <span className="font-mono text-[11px] text-[#544E45] truncate block">{searchResponse.search_id}</span>
+              <div className="p-3 rounded-[5px] border border-[#E1D7C4] bg-[#F6F1E7] text-xs">
+                <span className="text-[10px] uppercase font-mono text-[#625B50] block mb-0.5">Search Execution ID</span>
+                <span className="font-mono text-[11px] text-[#524B42] truncate block">{searchResponse.search_id}</span>
               </div>
             </div>
 
@@ -656,25 +669,25 @@ export default function PriorArtSearchPage() {
                     onClick={() => setHighlightedElementId(isFiltered ? null : el.element_id)}
                     className={`w-full text-left rounded-[5px] border p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs transition-colors cursor-pointer ${
                       isFiltered
-                        ? "border-[#CC4B24] bg-[#FDECE6]/60 ring-1 ring-[#CC4B24]"
-                        : "border-[#E3DAC9] bg-[#FFFDF8] hover:border-[#CFC3AD]"
+                        ? "border-[#D64928] bg-[#FCEAE5]/60 ring-1 ring-[#D64928]"
+                        : "border-[#E1D7C4] bg-[#FFFDF9] hover:border-[#CBBFA7]"
                     }`}
                   >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono font-bold text-[#1F4EB8] bg-[#EAEFFC] px-1.5 py-0.5 rounded-[3px] text-[11px]">
+                        <span className="font-mono font-bold text-[#1D4ED8] bg-[#EAEFFC] px-1.5 py-0.5 rounded-[3px] text-[11px]">
                           [{el.element_id}]
                         </span>
-                        <span className="font-mono text-[10px] text-[#8A8275] uppercase">
+                        <span className="font-mono text-[10px] text-[#625B50] uppercase">
                           {el.element_type || "structural"}
                         </span>
                         {el.start_char !== undefined && el.end_char !== undefined && (
-                          <span className="font-mono text-[10px] text-[#8A8275]">
+                          <span className="font-mono text-[10px] text-[#625B50]">
                             [{el.start_char}:{el.end_char}]
                           </span>
                         )}
                       </div>
-                      <p className="text-[#181613] font-medium leading-relaxed">{el.text}</p>
+                      <p className="text-[#161412] font-medium leading-relaxed">{el.text}</p>
                     </div>
 
                     <div className="flex flex-wrap gap-1 shrink-0">
@@ -695,19 +708,19 @@ export default function PriorArtSearchPage() {
             {/* Left 7 Cols */}
             <div className="lg:col-span-7 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-xs font-bold text-[#181613] uppercase tracking-wider">
+                <span className="font-mono text-xs font-bold text-[#161412] uppercase tracking-wider">
                   Ranked Prior-Art Publications ({searchResponse.candidates?.length || 0})
                 </span>
                 {compareSelection.length === 2 ? (
                   <Link
                     href={`/app/explorer?tab=compare&a=${encodeURIComponent(compareSelection[0])}&b=${encodeURIComponent(compareSelection[1])}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[4px] bg-[#1D4ED8] text-[#FAF7F0] font-mono text-[11px] font-semibold hover:bg-[#163EAB] transition-colors"
+                    className="inline-flex items-center min-h-[28px] gap-1.5 px-3 py-1 rounded-[4px] bg-[#1D4ED8] text-[#FAF7F0] font-mono text-[11px] font-semibold hover:bg-[#163EAB] transition-colors"
                   >
                     <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />
                     Compare {compareSelection[0]} vs {compareSelection[1]} &rarr;
                   </Link>
                 ) : (
-                  <span className="text-[11px] font-mono text-[#8A8275]">
+                  <span className="text-[11px] font-mono text-[#625B50]">
                     {compareSelection.length === 1
                       ? "Pick 1 more reference to compare side-by-side"
                       : "Click a patent to inspect • Pick any 2 to compare"}
@@ -723,69 +736,72 @@ export default function PriorArtSearchPage() {
                     doc.claim_chart?.filter((c: any) => c.support_level === "DIRECTLY_SUPPORTED").length || 0;
 
                   return (
-                    <div
+                    <article
                       key={doc.doc_id}
-                      onClick={() => setSelectedDocId(doc.doc_id)}
-                      className={`p-4 rounded-[7px] border cursor-pointer transition-all ${
+                      className={`p-4 rounded-[7px] border transition-all ${
                         isSelected
-                          ? "border-[#1F4EB8] bg-[#FFFDF8] ring-1 ring-[#1F4EB8] shadow-xs"
-                          : "border-[#E3DAC9] bg-[#FFFDF8] hover:border-[#CFC3AD]"
+                          ? "border-[#1D4ED8] bg-[#FFFDF9] ring-1 ring-[#1D4ED8] shadow-xs"
+                          : "border-[#E1D7C4] bg-[#FFFDF9] hover:border-[#CBBFA7]"
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-3 mb-1.5">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-[#181613] bg-[#EFE9DC] px-2 py-0.5 rounded-[4px]">
-                            #{idx + 1} &bull; {doc.doc_id}
-                          </span>
-                          <span className="font-mono text-[10px] text-[#8A8275]">
-                            {doc.publication_date || "Prior Art"}
-                          </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDocId(doc.doc_id)}
+                        aria-pressed={isSelected}
+                        className="w-full text-left cursor-pointer space-y-1.5 block rounded-[4px]"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-xs font-bold text-[#161412] bg-[#EDE5D5] px-2 py-0.5 rounded-[4px]">
+                              #{idx + 1} &bull; {doc.doc_id}
+                            </span>
+                            <span className="font-mono text-[10px] text-[#625B50]">
+                              {doc.publication_date || "Prior Art"}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 font-mono text-[11px]">
+                            <span className="text-[#1D4ED8] font-bold">RRF {doc.fused_score}</span>
+                            {doc.rerank_score != null && (
+                              <span className="text-[#147D55] font-bold">| Rerank {doc.rerank_score}</span>
+                            )}
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2 font-mono text-[11px]">
-                          <span className="text-[#1F4EB8] font-bold">RRF {doc.fused_score}</span>
-                          {doc.rerank_score != null && (
-                            <span className="text-[#1B7A54] font-bold">| Rerank {doc.rerank_score}</span>
-                          )}
-                        </div>
-                      </div>
 
-                      <h3 className="text-xs font-semibold text-[#181613] leading-snug line-clamp-2">
-                        {doc.title}
-                      </h3>
+                        <h3 className="text-xs font-semibold text-[#161412] leading-snug line-clamp-2">
+                          {doc.title}
+                        </h3>
 
-                      {doc.abstract && (
-                        <p className="text-[11px] text-[#524B42] mt-1.5 line-clamp-2 leading-relaxed">
-                          {cleanPatentExcerpt(doc.abstract)}
-                        </p>
-                      )}
+                        {doc.abstract && (
+                          <p className="text-[11px] text-[#524B42] line-clamp-2 leading-relaxed">
+                            {cleanPatentExcerpt(doc.abstract)}
+                          </p>
+                        )}
+                      </button>
 
-                      <div className="mt-3 pt-2.5 border-t border-[#F3EDE0] flex flex-wrap items-center justify-between text-[11px] gap-2">
-                        <span className="text-[#544E45] truncate max-w-xs">
-                          Assignee: <strong className="text-[#181613]">{doc.assignee || "Recorded Assignee"}</strong>
+                      <div className="mt-3 pt-2.5 border-t border-[#F0E9DA] flex flex-wrap items-center justify-between text-[11px] gap-2">
+                        <span className="text-[#524B42] truncate max-w-xs">
+                          Assignee: <strong className="text-[#161412]">{doc.assignee || "Recorded Assignee"}</strong>
                         </span>
 
                         <div className="flex items-center gap-3">
                           <button
                             type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleCompareDoc(doc.doc_id);
-                            }}
-                            className={`px-2 py-0.5 rounded-[3px] font-mono text-[10px] font-semibold border transition-colors cursor-pointer ${
+                            onClick={() => toggleCompareDoc(doc.doc_id)}
+                            className={`inline-flex items-center min-h-[28px] px-2.5 py-1 rounded-[4px] font-mono text-[10px] font-semibold border transition-colors cursor-pointer ${
                               isChecked
-                                ? "bg-[#1F4EB8] text-[#FAF7F0] border-[#1F4EB8]"
-                                : "bg-[#F7F3EB] text-[#544E45] border-[#CFC3AD] hover:text-[#181613]"
+                                ? "bg-[#1D4ED8] text-[#FAF7F0] border-[#1D4ED8]"
+                                : "bg-[#F6F1E7] text-[#524B42] border-[#CBBFA7] hover:text-[#161412]"
                             }`}
                           >
                             {isChecked ? "Selected ✓" : "+ Compare"}
                           </button>
 
-                          <span className="font-mono text-[10px] text-[#1B7A54] font-bold">
+                          <span className="font-mono text-[10px] text-[#147D55] font-bold">
                             {directMatches} Direct Matches
                           </span>
                         </div>
                       </div>
-                    </div>
+                    </article>
                   );
                 })}
               </div>
@@ -793,48 +809,54 @@ export default function PriorArtSearchPage() {
 
             {/* Right 5 Cols: Context Inspector */}
             <div className="lg:col-span-5 space-y-3 lg:sticky lg:top-16">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-[#181613] uppercase tracking-wider flex items-center gap-1.5">
-                  <Eye className="h-3.5 w-3.5 text-[#CC4B24]" /> Evidence Inspector
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-bold text-[#161412] uppercase tracking-wider flex items-center gap-1.5">
+                  <Eye className="h-3.5 w-3.5 text-[#D64928]" aria-hidden="true" /> Evidence Inspector
                 </span>
                 {selectedCandidate && (
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => handleBookmarkCandidate(selectedCandidate.doc_id)}
-                      className="text-[11px] font-mono font-semibold text-[#1B7A54] hover:underline flex items-center gap-1 cursor-pointer"
+                      className="inline-flex items-center min-h-[28px] px-1.5 text-[11px] font-mono font-semibold text-[#147D55] hover:underline gap-1 cursor-pointer"
                     >
-                      <Bookmark className="h-3 w-3" />
+                      <Bookmark className="h-3 w-3" aria-hidden="true" />
                       {savedDocMap[selectedCandidate.doc_id] ? "Saved ✓" : "Save Citation"}
                     </button>
                     <Link
                       href={`/app/explorer?id=${encodeURIComponent(selectedCandidate.doc_id)}`}
-                      className="text-[11px] font-mono text-[#1F4EB8] hover:text-[#CC4B24] flex items-center gap-1 font-semibold"
+                      className="inline-flex items-center min-h-[28px] px-1.5 text-[11px] font-mono text-[#1D4ED8] hover:text-[#D64928] gap-1 font-semibold"
                     >
-                      Full Text <ExternalLink className="h-3 w-3" />
+                      Full Text <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </Link>
                   </div>
                 )}
               </div>
 
+              {bookmarkError && (
+                <div role="alert" className="p-2.5 rounded-[5px] border border-[#DF8B77] bg-[#FCEAE5] text-[11px] text-[#9C2F16]">
+                  {bookmarkError}
+                </div>
+              )}
+
               {selectedCandidate ? (
                 <div className="surface-panel p-5 space-y-4">
-                  <div className="border-b border-[#E3DAC9] pb-3 space-y-1">
+                  <div className="border-b border-[#E1D7C4] pb-3 space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-bold text-[#1F4EB8]">{selectedCandidate.doc_id}</span>
+                      <span className="font-mono text-xs font-bold text-[#1D4ED8]">{selectedCandidate.doc_id}</span>
                       {highlightedElementId && (
                         <button
                           type="button"
                           onClick={() => setHighlightedElementId(null)}
-                          className="text-[10px] font-mono text-[#CC4B24] hover:underline cursor-pointer"
+                          className="inline-flex items-center min-h-[28px] px-1.5 text-[10px] font-mono text-[#D64928] hover:underline cursor-pointer"
                         >
                           Showing [{highlightedElementId}] &times;
                         </button>
                       )}
                     </div>
-                    <h3 className="text-xs font-semibold text-[#181613] leading-snug">{selectedCandidate.title}</h3>
-                    <div className="text-[11px] text-[#544E45]">
-                      Assignee: <span className="text-[#181613] font-medium">{selectedCandidate.assignee || "Standard Record"}</span>
+                    <h3 className="text-xs font-semibold text-[#161412] leading-snug">{selectedCandidate.title}</h3>
+                    <div className="text-[11px] text-[#524B42]">
+                      Assignee: <span className="text-[#161412] font-medium">{selectedCandidate.assignee || "Standard Record"}</span>
                     </div>
                   </div>
 
@@ -843,7 +865,7 @@ export default function PriorArtSearchPage() {
                     {(selectedCandidate.claim_chart || [])
                       .filter((c: any) => !highlightedElementId || c.element_id === highlightedElementId)
                       .map((chart: any, i: number) => (
-                        <div key={i} className="p-3 border border-[#E3DAC9] bg-[#F7F3EB] rounded-[5px] space-y-2 text-xs">
+                        <div key={i} className="p-3 border border-[#E1D7C4] bg-[#F6F1E7] rounded-[5px] space-y-2 text-xs">
                           <div className="flex items-center justify-between">
                             <span className="font-mono text-[10px] font-bold text-[#1D4ED8]">
                               [{formatElementCode(chart.element_id)}]
@@ -861,11 +883,11 @@ export default function PriorArtSearchPage() {
 
                           {chart.exact_quote && <HighlightQuote quote={cleanPatentExcerpt(chart.exact_quote)} />}
 
-                          <div className="flex items-center justify-between text-[10px] font-mono text-[#8A8275] pt-0.5">
+                          <div className="flex items-center justify-between text-[10px] font-mono text-[#625B50] pt-0.5">
                             <span>{chart.passage_location || "Specification"}</span>
                             {chart.verified && (
-                              <span className="text-[#1B7A54] font-semibold flex items-center gap-1">
-                                <Check className="h-3 w-3" /> Literal Substring Verified
+                              <span className="text-[#147D55] font-semibold flex items-center gap-1">
+                                <Check className="h-3 w-3" aria-hidden="true" /> Literal Substring Verified
                               </span>
                             )}
                           </div>
@@ -874,20 +896,20 @@ export default function PriorArtSearchPage() {
                   </div>
 
                   {/* Practitioner Annotations */}
-                  <div className="pt-3 border-t border-[#E3DAC9] space-y-2.5">
-                    <span className="font-mono text-[10px] font-bold text-[#181613] uppercase block">
+                  <div className="pt-3 border-t border-[#E1D7C4] space-y-2.5">
+                    <label htmlFor="search-annotation-notes" className="font-mono text-[10px] font-bold text-[#161412] uppercase block">
                       Practitioner Annotation
-                    </span>
+                    </label>
                     <div className="flex flex-wrap gap-1.5">
                       {["RELEVANT", "POTENTIAL_102", "SECONDARY_103", "DISMISSED"].map((status) => (
                         <button
                           key={status}
                           type="button"
                           onClick={() => setAnnotationStatus(status)}
-                          className={`px-2 py-0.5 text-[10px] font-mono rounded-[4px] transition-colors cursor-pointer ${
+                          className={`inline-flex items-center min-h-[28px] px-2.5 py-1 text-[10px] font-mono rounded-[4px] transition-colors cursor-pointer ${
                             annotationStatus === status
-                              ? "bg-[#181613] text-[#FAF7F0] font-semibold"
-                              : "bg-[#F7F3EB] text-[#544E45] border border-[#E3DAC9] hover:text-[#181613]"
+                              ? "bg-[#172030] text-[#FAF7F0] font-semibold"
+                              : "bg-[#F6F1E7] text-[#524B42] border border-[#E1D7C4] hover:text-[#161412]"
                           }`}
                         >
                           {status}
@@ -895,19 +917,20 @@ export default function PriorArtSearchPage() {
                       ))}
                     </div>
                     <textarea
+                      id="search-annotation-notes"
                       rows={2}
                       value={annotationNotes}
                       onChange={(e) => setAnnotationNotes(e.target.value)}
-                      placeholder="Record office action notes, distinguishing differences, or combination rationale..."
-                      className="w-full p-2.5 border border-[#CFC3AD] bg-[#F7F3EB] rounded-[5px] text-xs text-[#181613] placeholder-[#8A8275] focus:border-[#1F4EB8] focus:bg-[#FFFDF8] focus:outline-none"
+                      placeholder="Record office action notes, distinguishing differences, or combination rationale…"
+                      className="w-full p-2.5 border border-[#CBBFA7] bg-[#F6F1E7] rounded-[5px] text-xs text-[#161412] placeholder-[#6E6659] focus:border-[#1D4ED8] focus:bg-[#FFFDF9]"
                     />
                     {annotationError && (
-                      <p className="text-[11px] text-[#B91C1C]">{annotationError}</p>
+                      <p role="alert" className="text-[11px] text-[#B91C1C]">{annotationError}</p>
                     )}
                     <div className="flex items-center justify-between">
                       {annotationSuccess ? (
-                        <span className="text-[11px] text-[#1B7A54] font-semibold flex items-center gap-1">
-                          <Check className="h-3 w-3" /> Saved to Investigation Record
+                        <span className="text-[11px] text-[#147D55] font-semibold flex items-center gap-1">
+                          <Check className="h-3 w-3" aria-hidden="true" /> Saved to Investigation Record
                         </span>
                       ) : (
                         <span />
@@ -916,15 +939,15 @@ export default function PriorArtSearchPage() {
                         type="button"
                         onClick={handleAnnotate}
                         disabled={annotating}
-                        className="px-3.5 py-1.5 text-xs font-semibold rounded-[5px] bg-[#181613] text-[#FAF7F0] hover:bg-[#1F4EB8] transition-colors disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center min-h-[32px] px-3.5 py-1.5 text-xs font-semibold rounded-[5px] bg-[#172030] text-[#FAF7F0] hover:bg-[#1D4ED8] transition-colors disabled:opacity-50 cursor-pointer"
                       >
-                        {annotating ? "Saving..." : "Save Note"}
+                        {annotating ? "Saving…" : "Save Note"}
                       </button>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="surface-panel p-8 text-center text-xs text-[#8A8275]">
+                <div className="surface-panel p-8 text-center text-xs text-[#6E6659]">
                   Select a prior-art candidate from the left panel to inspect verified excerpts and attach review notes.
                 </div>
               )}
@@ -936,36 +959,37 @@ export default function PriorArtSearchPage() {
       {/* EXPORT MODAL */}
       <AnimatePresence>
         {exportModalOpen && (
-          <div className="fixed inset-0 bg-[#181613]/45 backdrop-blur-2xs z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-[#161412]/45 backdrop-blur-2xs z-50 flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="rounded-[7px] border border-[#CFC3AD] bg-[#FFFDF8] max-w-2xl w-full p-6 shadow-2xl space-y-4"
+              className="rounded-[7px] border border-[#CBBFA7] bg-[#FFFDF9] max-w-2xl w-full p-6 shadow-2xl space-y-4"
             >
-              <div className="flex items-center justify-between border-b border-[#E3DAC9] pb-3">
-                <h3 className="text-sm font-bold text-[#181613] font-mono uppercase tracking-wider flex items-center gap-2">
-                  <FileCheck className="h-4 w-4 text-[#CC4B24]" /> Export Research Dossier
+              <div className="flex items-center justify-between border-b border-[#E1D7C4] pb-3">
+                <h3 className="text-sm font-bold text-[#161412] font-mono uppercase tracking-wider flex items-center gap-2">
+                  <FileCheck className="h-4 w-4 text-[#D64928]" aria-hidden="true" /> Export Research Dossier
                 </h3>
                 <button
                   type="button"
+                  aria-label="Close export modal"
                   onClick={() => setExportModalOpen(false)}
-                  className="text-[#8A8275] hover:text-[#181613] p-1 cursor-pointer"
+                  className="inline-flex items-center justify-center min-h-[28px] min-w-[28px] text-[#625B50] hover:text-[#161412] p-1 cursor-pointer rounded-[4px]"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="flex gap-2 border-b border-[#E3DAC9] pb-3">
+              <div className="flex flex-wrap gap-2 border-b border-[#E1D7C4] pb-3">
                 {(["markdown", "html", "csv", "json"] as const).map((fmt) => (
                   <button
                     key={fmt}
                     type="button"
                     onClick={() => handleExport(fmt)}
-                    className={`px-3 py-1 text-xs font-mono uppercase rounded-[4px] transition-colors cursor-pointer ${
+                    className={`inline-flex items-center min-h-[30px] px-3 py-1 text-xs font-mono uppercase rounded-[4px] transition-colors cursor-pointer ${
                       exportFormat === fmt
-                        ? "bg-[#181613] text-[#FAF7F0] font-semibold"
-                        : "bg-[#F7F3EB] border border-[#E3DAC9] text-[#544E45] hover:text-[#181613]"
+                        ? "bg-[#172030] text-[#FAF7F0] font-semibold"
+                        : "bg-[#F6F1E7] border border-[#E1D7C4] text-[#524B42] hover:text-[#161412]"
                     }`}
                   >
                     {fmt}
@@ -973,12 +997,12 @@ export default function PriorArtSearchPage() {
                 ))}
               </div>
 
-              <div className="h-64 overflow-y-auto border border-[#E3DAC9] bg-[#F7F3EB] p-3 rounded-[5px] font-mono text-[11px] text-[#181613] whitespace-pre-wrap">
-                {exportContent || "Compiling research export..."}
+              <div className="h-64 overflow-y-auto border border-[#E1D7C4] bg-[#F6F1E7] p-3 rounded-[5px] font-mono text-[11px] text-[#161412] whitespace-pre-wrap">
+                {exportContent || "Compiling research export…"}
               </div>
 
               <div className="flex items-center justify-between text-xs pt-2">
-                <span className="text-[#8A8275] font-mono text-[11px]">Includes statutory non-advice notice</span>
+                <span className="text-[#625B50] font-mono text-[11px]">Includes statutory non-advice notice</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -990,7 +1014,7 @@ export default function PriorArtSearchPage() {
                     a.download = `Prior_Art_Dossier_${searchResponse?.search_id || "search"}.${exportFormat === "markdown" ? "md" : exportFormat}`;
                     a.click();
                   }}
-                  className="px-4 py-1.5 bg-[#1F4EB8] text-[#FAF7F0] rounded-[5px] text-xs font-semibold hover:bg-[#173D96] transition-colors cursor-pointer"
+                  className="inline-flex items-center min-h-[32px] px-4 py-1.5 bg-[#1D4ED8] text-[#FAF7F0] rounded-[5px] text-xs font-semibold hover:bg-[#163EAB] transition-colors cursor-pointer"
                 >
                   Download {exportFormat.toUpperCase()}
                 </button>

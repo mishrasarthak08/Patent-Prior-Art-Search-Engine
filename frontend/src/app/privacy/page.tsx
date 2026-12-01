@@ -4,25 +4,25 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-[#F7F3EB] text-[#181613] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#F6F1E7] text-[#161412] flex flex-col font-sans">
       <MarketingHeader />
-      <main className="flex-1 py-16 md:py-24">
-        <div className="mx-auto max-w-3xl px-6 space-y-8">
-          <div className="border-b border-[#CFC3AD] pb-6 space-y-2">
-            <span className="font-mono text-xs uppercase tracking-wider text-[#1B7A54] font-bold">
+      <main className="flex-1 py-16 md:py-22">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 space-y-8">
+          <div className="border-b border-[#CBBFA7] pb-6 space-y-2">
+            <span className="font-mono text-xs uppercase tracking-wider text-[#147D55] font-bold">
               LEGAL GOVERNANCE
             </span>
-            <h1 className="font-serif text-3xl sm:text-4xl text-[#181613] font-normal">
+            <h1 className="font-serif text-3xl sm:text-4xl text-[#161412] font-normal font-display">
               Privacy &amp; Data Governance Policy
             </h1>
-            <p className="text-xs text-[#8A8275] font-mono">
+            <p className="text-xs text-[#625B50] font-mono">
               Effective Date: December 2026 &bull; Patent Prior-Art Search Engine
             </p>
           </div>
 
-          <div className="surface-panel p-7 space-y-6 text-xs text-[#544E45] leading-relaxed">
+          <div className="surface-panel p-7 space-y-6 text-xs text-[#524B42] leading-relaxed">
             <section className="space-y-2">
-              <h2 className="text-sm font-semibold text-[#181613]">1. Confidentiality of Unfiled Disclosures</h2>
+              <h2 className="text-sm font-semibold text-[#161412]">1. Confidentiality of Unfiled Disclosures</h2>
               <p>
                 Claims, abstracts, and prior-art matters submitted inside customer workspaces represent private work product. Tenant queries and matter records are logically isolated across organization and personal workspaces.
               </p>

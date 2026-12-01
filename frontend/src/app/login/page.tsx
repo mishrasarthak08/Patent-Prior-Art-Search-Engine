@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Lock, Mail, AlertCircle, CheckCircle2, KeyRound } from "lucide-react";
 import { getApiBaseUrl, setAuthSession } from "@/lib/api";
 import { ATELIER_EASE, DraftingReveal } from "@/components/motion/AtelierMotion";
+import { BrandEmblem } from "@/components/BrandMark";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -93,44 +94,49 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F3EB] text-[#181613] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans relative overflow-hidden">
+    <div className="min-h-screen bg-[#F6F1E7] text-[#161412] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans relative overflow-hidden">
       <div className="absolute inset-0 drafting-grid opacity-55 pointer-events-none" />
 
       <DraftingReveal immediate className="relative sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link href="/" className="inline-flex items-center gap-2.5 group">
-          <div className="flex h-8 w-8 items-center justify-center rounded-[5px] bg-[#181613] text-[#FAF7F0] group-hover:bg-[#CC4B24] transition-colors">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <circle cx="11" cy="11" r="7" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-          </div>
-          <span className="font-mono text-sm font-bold text-[#181613] tracking-tight uppercase">
+        <Link href="/" className="inline-flex items-center gap-2.5 group min-h-[36px]">
+          <BrandEmblem size={32} />
+          <span className="font-serif text-lg font-medium text-[#161412] tracking-tight">
             Patent Prior-Art Search Engine
           </span>
         </Link>
-        <h1 className="mt-5 text-3xl font-serif font-normal text-[#181613]">
+        <h1 className="mt-4 text-3xl font-serif font-normal text-[#161412] font-display">
           {resetMode === "none" ? "Sign in to your research desk" : "Recover workspace credentials"}
         </h1>
-        <p className="mt-1.5 text-xs text-[#544E45]">
+        <p className="mt-1.5 text-xs text-[#524B42]">
           New practitioner?{" "}
-          <Link href="/register" className="font-semibold text-[#1F4EB8] hover:text-[#CC4B24] transition-colors">
+          <Link
+            href="/register"
+            className="inline-flex items-center min-h-[28px] px-1 font-semibold text-[#1D4ED8] hover:text-[#D64928] transition-colors"
+          >
             Provision an isolated account
           </Link>
         </p>
       </DraftingReveal>
 
-      <DraftingReveal immediate delay={0.08} className="relative mt-7 sm:mx-auto sm:w-full sm:max-w-md">
+      <DraftingReveal immediate delay={0.08} className="relative mt-6 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="surface-elevated p-7">
           {error && (
-            <div className="mb-5 flex items-center gap-2 rounded-[5px] border border-[#F3BEA8] bg-[#FDECE6] p-3 text-xs text-[#9C3213]">
-              <AlertCircle className="h-4 w-4 shrink-0 text-[#CC4B24]" />
+            <div
+              role="alert"
+              className="mb-5 flex items-center gap-2 rounded-[5px] border border-[#F2BAA8] bg-[#FCECE6] p-3 text-xs text-[#9C2E14]"
+            >
+              <AlertCircle className="h-4 w-4 shrink-0 text-[#D64928]" aria-hidden="true" />
               <span>{error}</span>
             </div>
           )}
 
           {resetStatus && (
-            <div className="mb-5 flex items-center gap-2 rounded-[5px] border border-[#A6DEC3] bg-[#E7F6EF] p-3 text-xs text-[#12583C]">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1B7A54]" />
+            <div
+              role="status"
+              aria-live="polite"
+              className="mb-5 flex items-center gap-2 rounded-[5px] border border-[#A0DAC1] bg-[#E5F5EE] p-3 text-xs text-[#0E583B]"
+            >
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#147D55]" aria-hidden="true" />
               <span>{resetStatus}</span>
             </div>
           )}
@@ -147,23 +153,31 @@ export default function LoginPage() {
                 className="space-y-4"
               >
                 <div>
-                  <label className="block text-xs font-semibold text-[#181613] mb-1">Practitioner Email</label>
+                  <label htmlFor="login-email" className="block text-xs font-semibold text-[#161412] mb-1">
+                    Practitioner Email
+                  </label>
                   <div className="relative">
                     <input
+                      id="login-email"
+                      name="email"
                       required
                       type="email"
+                      autoComplete="email"
+                      spellCheck={false}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full rounded-[5px] border border-[#CFC3AD] bg-[#F7F3EB] px-3 py-2 pl-9 text-xs text-[#181613] placeholder-[#8A8275] focus:border-[#1F4EB8] focus:bg-[#FFFDF8] focus:outline-none transition-colors"
-                      placeholder="counsel@patentfirm.com"
+                      className="w-full rounded-[5px] border border-[#CBBFA7] bg-[#F6F1E7] px-3 py-2.5 pl-9 text-xs text-[#161412] placeholder-[#625B50] focus:border-[#1D4ED8] focus:bg-[#FFFDF9] transition-colors"
+                      placeholder="counsel@patentfirm.com…"
                     />
-                    <Mail className="absolute left-3 top-2.5 h-4 w-4 text-[#8A8275]" />
+                    <Mail className="absolute left-3 top-2.5 h-4 w-4 text-[#625B50]" aria-hidden="true" />
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-semibold text-[#181613]">Password</label>
+                    <label htmlFor="login-password" className="block text-xs font-semibold text-[#161412]">
+                      Password
+                    </label>
                     <button
                       type="button"
                       onClick={() => {
@@ -171,21 +185,24 @@ export default function LoginPage() {
                         setResetMode("request");
                         setError(null);
                       }}
-                      className="text-[11px] font-semibold text-[#1F4EB8] hover:text-[#CC4B24] cursor-pointer"
+                      className="inline-flex items-center min-h-[28px] px-1 text-[11px] font-semibold text-[#1D4ED8] hover:text-[#D64928] cursor-pointer"
                     >
                       Forgot password?
                     </button>
                   </div>
                   <div className="relative">
                     <input
+                      id="login-password"
+                      name="password"
                       required
                       type="password"
+                      autoComplete="current-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full rounded-[5px] border border-[#CFC3AD] bg-[#F7F3EB] px-3 py-2 pl-9 text-xs text-[#181613] placeholder-[#8A8275] focus:border-[#1F4EB8] focus:bg-[#FFFDF8] focus:outline-none transition-colors"
+                      className="w-full rounded-[5px] border border-[#CBBFA7] bg-[#F6F1E7] px-3 py-2.5 pl-9 text-xs text-[#161412] placeholder-[#625B50] focus:border-[#1D4ED8] focus:bg-[#FFFDF9] transition-colors"
                       placeholder="••••••••"
                     />
-                    <Lock className="absolute left-3 top-2.5 h-4 w-4 text-[#8A8275]" />
+                    <Lock className="absolute left-3 top-2.5 h-4 w-4 text-[#625B50]" aria-hidden="true" />
                   </div>
                 </div>
 
@@ -193,10 +210,10 @@ export default function LoginPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex w-full justify-center items-center gap-2 rounded-[5px] bg-[#181613] py-2.5 px-4 text-xs font-semibold text-[#FAF7F0] hover:bg-[#CC4B24] transition-colors disabled:opacity-50 cursor-pointer"
+                    className="flex w-full min-h-[38px] justify-center items-center gap-2 rounded-[5px] bg-[#172030] py-2.5 px-4 text-xs font-semibold text-[#FAF7F0] hover:bg-[#D64928] transition-colors disabled:opacity-50 cursor-pointer"
                   >
-                    <span>{loading ? "Authenticating..." : "Open Investigation Workspace"}</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <span>{loading ? "Authenticating…" : "Open Investigation Workspace"}</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
               </motion.form>
@@ -211,27 +228,33 @@ export default function LoginPage() {
                 className="space-y-4"
               >
                 <div>
-                  <label className="block text-xs font-semibold text-[#181613] mb-1">Account Email Address</label>
+                  <label htmlFor="reset-email" className="block text-xs font-semibold text-[#161412] mb-1">
+                    Account Email Address
+                  </label>
                   <input
+                    id="reset-email"
+                    name="email"
                     required
                     type="email"
+                    autoComplete="email"
+                    spellCheck={false}
                     value={resetEmail}
                     onChange={(e) => setResetEmail(e.target.value)}
-                    className="w-full rounded-[5px] border border-[#CFC3AD] bg-[#F7F3EB] px-3 py-2 text-xs text-[#181613] focus:border-[#1F4EB8] focus:bg-[#FFFDF8] focus:outline-none"
-                    placeholder="counsel@patentfirm.com"
+                    className="w-full rounded-[5px] border border-[#CBBFA7] bg-[#F6F1E7] px-3 py-2.5 text-xs text-[#161412] focus:border-[#1D4ED8] focus:bg-[#FFFDF9]"
+                    placeholder="counsel@patentfirm.com…"
                   />
                 </div>
                 <div className="flex items-center gap-2 pt-1">
                   <button
                     type="button"
                     onClick={() => setResetMode("none")}
-                    className="px-4 py-2 text-xs font-semibold border border-[#CFC3AD] rounded-[5px] text-[#544E45] hover:text-[#181613] cursor-pointer"
+                    className="px-4 py-2 min-h-[36px] text-xs font-semibold border border-[#CBBFA7] rounded-[5px] text-[#524B42] hover:text-[#161412] cursor-pointer"
                   >
                     Back
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 py-2 text-xs font-semibold rounded-[5px] bg-[#1F4EB8] text-[#FAF7F0] hover:bg-[#173D96] cursor-pointer"
+                    className="flex-1 py-2 min-h-[36px] text-xs font-semibold rounded-[5px] bg-[#1D4ED8] text-[#FAF7F0] hover:bg-[#163EAB] cursor-pointer"
                   >
                     Send Recovery Token
                   </button>
@@ -248,50 +271,60 @@ export default function LoginPage() {
                 className="space-y-4"
               >
                 <div>
-                  <label className="block text-xs font-semibold text-[#181613] mb-1">Reset Token</label>
+                  <label htmlFor="reset-token" className="block text-xs font-semibold text-[#161412] mb-1">
+                    Reset Token
+                  </label>
                   <div className="relative">
                     <input
+                      id="reset-token"
+                      name="resetToken"
                       required
                       type="text"
+                      spellCheck={false}
                       value={resetToken}
                       onChange={(e) => setResetToken(e.target.value)}
-                      className="w-full rounded-[5px] border border-[#CFC3AD] bg-[#F7F3EB] px-3 py-2 pl-9 text-xs font-mono text-[#181613]"
+                      className="w-full rounded-[5px] border border-[#CBBFA7] bg-[#F6F1E7] px-3 py-2.5 pl-9 text-xs font-mono text-[#161412]"
                     />
-                    <KeyRound className="absolute left-3 top-2.5 h-4 w-4 text-[#8A8275]" />
+                    <KeyRound className="absolute left-3 top-2.5 h-4 w-4 text-[#625B50]" aria-hidden="true" />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#181613] mb-1">New Password</label>
+                  <label htmlFor="reset-new-password" className="block text-xs font-semibold text-[#161412] mb-1">
+                    New Password
+                  </label>
                   <input
+                    id="reset-new-password"
+                    name="newPassword"
                     required
                     type="password"
+                    autoComplete="new-password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full rounded-[5px] border border-[#CFC3AD] bg-[#F7F3EB] px-3 py-2 text-xs text-[#181613]"
-                    placeholder="Minimum 8 characters"
+                    className="w-full rounded-[5px] border border-[#CBBFA7] bg-[#F6F1E7] px-3 py-2.5 text-xs text-[#161412]"
+                    placeholder="Minimum 8 characters…"
                   />
                 </div>
                 <div className="flex items-center gap-2 pt-1">
                   <button
                     type="button"
                     onClick={() => setResetMode("none")}
-                    className="px-4 py-2 text-xs font-semibold border border-[#CFC3AD] rounded-[5px] text-[#544E45] hover:text-[#181613] cursor-pointer"
+                    className="px-4 py-2 min-h-[36px] text-xs font-semibold border border-[#CBBFA7] rounded-[5px] text-[#524B42] hover:text-[#161412] cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 py-2 text-xs font-semibold rounded-[5px] bg-[#1B7A54] text-[#FAF7F0] hover:bg-[#145e40] cursor-pointer"
+                    className="flex-1 py-2 min-h-[36px] text-xs font-semibold rounded-[5px] bg-[#147D55] text-[#FAF7F0] hover:bg-[#0E583B] cursor-pointer"
                   >
-                    Update Password
+                    Confirm New Password
                   </button>
                 </div>
               </motion.form>
             )}
           </AnimatePresence>
 
-          <div className="mt-6 border-t border-[#E3DAC9] pt-4 text-center">
-            <span className="text-[11px] text-[#8A8275] font-mono">
+          <div className="mt-6 border-t border-[#E1D7C4] pt-4 text-center">
+            <span className="font-mono text-[11px] text-[#625B50]">
               Demo Credentials: admin@patentsearchengine.com / patent2026
             </span>
           </div>

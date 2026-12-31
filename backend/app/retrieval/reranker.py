@@ -8,6 +8,7 @@ from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_ex
 from backend.app.config import settings
 from backend.app.db.models import PatentDocument
 from backend.app.db.session import SessionLocal
+from backend.app.privacy.confidentiality import is_confidential_active
 from backend.app.schemas import RetrievedDocument
 
 logger = logging.getLogger(__name__)
@@ -96,7 +97,7 @@ class CohereReranker:
         if not candidates:
             return []
 
-        if settings.CONFIDENTIAL_MODE or not self.client:
+        if is_confidential_active() or not self.client:
             return self._fallback_cross_scorer(query, candidates, top_n)
 
         try:

@@ -69,9 +69,12 @@ class BM25Retriever:
     def _load_corpus(self):
         db = SessionLocal()
         try:
-            docs = db.query(PatentDocument).all()
+            docs = db.query(PatentDocument).filter(PatentDocument.verification_status == "VERIFIED").all()
             if not docs:
-                logger.warning("No documents found in database for BM25 indexing.")
+                self.bm25_model = None
+                self.doc_ids = []
+                self.doc_registry = {}
+                logger.warning("No VERIFIED documents found in database for BM25 indexing.")
                 return
 
             tokenized_corpus = []
@@ -111,6 +114,8 @@ class BM25Retriever:
             if tokenized_corpus:
                 self.bm25_model = BM25Okapi(tokenized_corpus)
                 logger.info(f"Built BM25 index with {len(self.doc_ids)} documents.")
+        except Exception as e:
+            logger.warning(f"BM25 corpus preload skipped (database may not be initialized yet): {e}")
         finally:
             db.close()
 

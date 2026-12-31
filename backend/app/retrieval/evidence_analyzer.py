@@ -8,6 +8,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 
 from backend.app.db.models import PatentDocument
 from backend.app.db.session import SessionLocal
+from backend.app.privacy.confidentiality import is_confidential_active
 from backend.app.schemas import (
     ClaimElement,
     DecomposedClaim,
@@ -149,30 +150,47 @@ class EvidenceAnalyzer:
         confidence = 0.0
         rationale = f"No disclosure found in document text for limitation {element.element_id}."
 
-        # Search for sentences containing the key terms
-        sentences = re.split(r"(?<=[.!?])\s+", full_text)
+        # Search clean section sentences (never including synthetic section header banners)
+        candidate_segments: list[tuple[str, str]] = []
+        abstract_text = str(full_text_dict.get("abstract") or "").strip()
+        if abstract_text:
+            for s in re.split(r"(?<=[.!?])\s+", abstract_text):
+                if s.strip():
+                    candidate_segments.append((s.strip(), "Abstract"))
+
+        for idx, claim_str in enumerate(full_text_dict.get("full_claims") or []):
+            for s in re.split(r"(?<=[.!?])\s+", str(claim_str)):
+                if s.strip():
+                    candidate_segments.append((s.strip(), f"Claim {idx + 1}"))
+
+        desc_text = str(full_text_dict.get("description") or "").strip()
+        if desc_text:
+            for s in re.split(r"(?<=[.!?])\s+", desc_text):
+                if s.strip():
+                    candidate_segments.append((s.strip(), "Detailed Description"))
+
+        if not candidate_segments and full_text:
+            for s in re.split(r"(?<=[.!?])\s+", full_text):
+                cleaned_s = re.sub(r"^---\s*[A-Z]+\s*---\s*", "", s.strip())
+                if cleaned_s:
+                    candidate_segments.append((cleaned_s, "Detailed Description"))
+
         best_sentence = None
+        best_section = "Detailed Description"
         max_matches = 0
 
-        for s in sentences:
-            s_clean = s.strip()
+        for s_clean, sec_label in candidate_segments:
             s_lower = s_clean.lower()
             m_count = sum(1 for t in tech_terms if t in s_lower)
             if m_count > max_matches:
                 max_matches = m_count
                 best_sentence = s_clean
+                best_section = sec_label
 
         if best_sentence and max_matches >= 2:
             exact_quote = best_sentence[:200]
             confidence = min(0.9, 0.4 + (max_matches / max(len(tech_terms), 1)) * 0.5)
-
-            # Determine passage location
-            if "--- ABSTRACT ---" in full_text and exact_quote in full_text_dict.get("abstract", ""):
-                passage_loc = "Abstract"
-            elif any(exact_quote in c for c in full_text_dict.get("full_claims", [])):
-                passage_loc = "Claim 1"
-            else:
-                passage_loc = "Detailed Description"
+            passage_loc = best_section
 
             if coverage >= 0.7:
                 support_level = "DIRECTLY_SUPPORTED"
@@ -234,7 +252,7 @@ class EvidenceAnalyzer:
         doc_data = self._get_full_patent_text(doc.doc_id)
         full_text = doc_data["text"]
 
-        if not full_text or not self.llm:
+        if not full_text or is_confidential_active() or not self.llm:
             # Execute deterministic mapper
             fallback_chart = [self._deterministic_evidence_mapping(elem, doc_data) for elem in query_claim.elements]
             return fallback_chart

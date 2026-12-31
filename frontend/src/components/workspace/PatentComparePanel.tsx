@@ -28,15 +28,31 @@ export function PatentComparePanel({
   const [comparison, setComparison] = useState<any | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const compareAbortRef = React.useRef<AbortController | null>(null);
+
   const executeCompare = async (idA: string, idB: string) => {
-    if (!idA.trim() || !idB.trim()) return;
+    const cleanA = idA.trim();
+    const cleanB = idB.trim();
+    if (!cleanA || !cleanB) {
+      setError("Both Patent A and Patent B IDs are required for comparison.");
+      return;
+    }
+    if (cleanA === cleanB) {
+      setError("Select two distinct patent publication IDs to compare.");
+      return;
+    }
+    compareAbortRef.current?.abort();
+    const controller = new AbortController();
+    compareAbortRef.current = controller;
+
     setLoading(true);
     setError(null);
     try {
       const res = await fetch(`${getApiBaseUrl()}/api/v1/patents/compare`, {
         method: "POST",
         headers: getAuthHeaders(),
-        body: JSON.stringify({ doc_ids: [idA.trim(), idB.trim()] }),
+        body: JSON.stringify({ doc_ids: [cleanA, cleanB] }),
+        signal: controller.signal,
       });
 
       if (!res.ok) {
@@ -46,9 +62,12 @@ export function PatentComparePanel({
 
       setComparison(await res.json());
     } catch (err: any) {
+      if (err?.name === "AbortError") return;
       setError(err.message || "Failed to compare patents");
     } finally {
-      setLoading(false);
+      if (compareAbortRef.current === controller) {
+        setLoading(false);
+      }
     }
   };
 
@@ -59,23 +78,22 @@ export function PatentComparePanel({
         if (Array.isArray(list)) setCorpusOptions(list);
       })
       .catch(() => {});
+  }, []);
 
+  useEffect(() => {
     let initA = initialA || "US10892482B2";
     let initB = initialB || "US10454101B2";
-    if (typeof window !== "undefined") {
+    if (!initialA && !initialB && typeof window !== "undefined") {
       const p = new URLSearchParams(window.location.search);
       const a = p.get("a");
       const b = p.get("b");
-      if (a) {
-        initA = a;
-        setDocId1(a);
-      }
-      if (b) {
-        initB = b;
-        setDocId2(b);
-      }
+      if (a) initA = a;
+      if (b) initB = b;
     }
+    setDocId1(initA);
+    setDocId2(initB);
     executeCompare(initA, initB);
+    return () => compareAbortRef.current?.abort();
   }, [initialA, initialB]);
 
   const handleSubmit = (e: React.FormEvent) => {

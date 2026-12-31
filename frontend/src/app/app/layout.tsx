@@ -71,17 +71,29 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [confMode, setConfMode] = useState(false);
 
   // Onboarding modal
+  const [authReady, setAuthReady] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [onboardDomain, setOnboardDomain] = useState("Energy & Solid-State Chemistry");
   const [onboardJurisdictions, setOnboardJurisdictions] = useState<string[]>(["US", "EP"]);
   const [onboardSubmitting, setOnboardSubmitting] = useState(false);
+  const [onboardError, setOnboardError] = useState<string | null>(null);
 
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const loadWorkspaces = async () => {
+  const redirectToLogin = () => {
+    clearAuthSession();
+    if (typeof window !== "undefined") {
+      const next = encodeURIComponent(window.location.pathname + window.location.search);
+      router.replace(`/login?next=${next}`);
+    } else {
+      router.replace("/login");
+    }
+  };
+
+  const loadWorkspaces = async (signal?: AbortSignal) => {
     try {
-      const data = await fetchApi<WorkspaceItem[]>("/api/v1/workspaces");
+      const data = await fetchApi<WorkspaceItem[]>("/api/v1/workspaces", { signal });
       if (Array.isArray(data) && data.length > 0) {
         setWorkspaces(data);
         const storedWsId = getActiveWorkspaceId();
@@ -91,30 +103,72 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           setActiveWorkspaceId(active.id);
         }
       }
-    } catch (e) {
-      console.warn("Failed to load workspaces:", e);
+      return true;
+    } catch (e: any) {
+      if (e?.name !== "AbortError") {
+        console.warn("Failed to load workspaces:", e);
+      }
+      return false;
     }
   };
 
   useEffect(() => {
-    const u = getStoredUser();
-    if (u) {
-      if (u.full_name) setUserName(u.full_name);
-      if (u.role) setUserRole(u.role);
-      if (u.onboarding_completed === false) {
-        setShowOnboarding(true);
+    let cancelled = false;
+    const controller = new AbortController();
+
+    const verifySessionAndBoot = async () => {
+      const token = getStoredToken();
+      if (!token) {
+        redirectToLogin();
+        return;
       }
-    }
-    setConfMode(isConfidentialMode());
-    loadWorkspaces();
+
+      const u = getStoredUser();
+      if (u) {
+        if (u.full_name) setUserName(u.full_name);
+        if (u.role) setUserRole(u.role.toUpperCase());
+        if (u.onboarding_completed === false) {
+          setShowOnboarding(true);
+        }
+      }
+      setConfMode(isConfidentialMode());
+
+      try {
+        const me = await fetchApi<any>("/api/v1/auth/me", { signal: controller.signal });
+        if (cancelled) return;
+        if (me) {
+          setAuthSession(token, me, true);
+          if (me.full_name) setUserName(me.full_name);
+          if (me.role) setUserRole(String(me.role).toUpperCase());
+          setShowOnboarding(me.onboarding_completed === false);
+        }
+        await loadWorkspaces(controller.signal);
+        if (!cancelled) setAuthReady(true);
+      } catch (err: any) {
+        if (cancelled || err?.name === "AbortError") return;
+        if (err?.status === 401 || err?.status === 403) {
+          redirectToLogin();
+          return;
+        }
+        // Transient network/server error while token exists: keep session active rather than destroying localStorage
+        if (!cancelled) setAuthReady(true);
+      }
+    };
+
+    verifySessionAndBoot();
 
     const handleWsChange = () => loadWorkspaces();
     const handleStorage = () => setConfMode(isConfidentialMode());
+    const handleExpired = () => redirectToLogin();
     window.addEventListener("patent_workspace_changed", handleWsChange);
     window.addEventListener("patent_confidential_changed", handleStorage);
+    window.addEventListener("patent_session_expired", handleExpired);
     return () => {
+      cancelled = true;
+      controller.abort();
       window.removeEventListener("patent_workspace_changed", handleWsChange);
       window.removeEventListener("patent_confidential_changed", handleStorage);
+      window.removeEventListener("patent_session_expired", handleExpired);
     };
   }, []);
 
@@ -174,6 +228,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const handleCompleteOnboarding = async (e: React.FormEvent) => {
     e.preventDefault();
     setOnboardSubmitting(true);
+    setOnboardError(null);
     try {
       const updatedUser = await fetchApi("/api/v1/user/onboarding", {
         method: "POST",
@@ -185,11 +240,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       });
       const token = getStoredToken();
       if (token) {
-        setAuthSession(token, updatedUser);
+        setAuthSession(token, updatedUser, true);
       }
       setShowOnboarding(false);
-    } catch {
-      setShowOnboarding(false);
+    } catch (err: any) {
+      setOnboardError(err?.message || "Failed to save onboarding preferences. Please try again.");
     } finally {
       setOnboardSubmitting(false);
     }
@@ -330,6 +385,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
     </>
   );
+
+  if (!authReady) {
+    return (
+      <div className="min-h-screen w-full bg-[#F7F3EB] text-[#625B50] flex items-center justify-center font-mono text-xs">
+        Verifying practitioner session…
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen w-full bg-[#F7F3EB] text-[#181613] font-sans overflow-hidden">
@@ -693,6 +756,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     })}
                   </div>
                 </div>
+
+                {onboardError && (
+                  <div role="alert" className="p-2.5 bg-[#FCEAE5] border border-[#F1BCAE] rounded-[5px] text-xs text-[#9C2F16]">
+                    {onboardError}
+                  </div>
+                )}
 
                 <div className="pt-2 flex items-center justify-between border-t border-[#E1D7C4]">
                   <span className="text-[11px] text-[#625B50] font-mono">Adjustable anytime in Settings</span>

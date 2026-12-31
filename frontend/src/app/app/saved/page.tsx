@@ -43,6 +43,8 @@ export default function SavedPublicationsPage() {
       if (res.ok) {
         const data = await res.json();
         setSavedDocs(Array.isArray(data) ? data : []);
+      } else {
+        setActionError("Could not load saved workspace references.");
       }
     } catch {
       setActionError("Could not load saved workspace references.");

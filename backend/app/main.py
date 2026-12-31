@@ -1,13 +1,17 @@
+import csv
 import datetime
 import hashlib
+import html
+import io
 import os
+import secrets
 import time
 import uuid
 from typing import Any, cast
 
 import requests
 from asgi_correlation_id import CorrelationIdMiddleware
-from fastapi import Depends, FastAPI, HTTPException, Request, Security
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Security
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -16,7 +20,7 @@ from pydantic import BaseModel, Field
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
-from sqlalchemy import or_
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
 from backend.app.auth.security import (
@@ -56,13 +60,17 @@ from backend.app.db.models import (
 )
 from backend.app.db.session import SessionLocal, get_db, init_db
 from backend.app.evidence.ledger import (
+    build_evidence_mapping_row,
+    compute_document_hash,
     locate_text_coordinates,
     review_evidence_entry,
 )
 from backend.app.logger import get_logger
-from backend.app.privacy.confidentiality import get_privacy_manifest
-from backend.app.retrieval.graph import retrieval_graph
-from backend.app.retrieval.iterative_search import IterativeSearchEngine
+from backend.app.privacy.confidentiality import (
+    get_privacy_manifest,
+    is_confidential_active,
+    request_confidential_mode,
+)
 from backend.app.schemas import (
     DISCLAIMER_TEXT,
     AuditLogOut,
@@ -105,11 +113,17 @@ from tests.eval.harness import EvaluationHarness
 logger = get_logger(__name__)
 limiter = Limiter(key_func=get_remote_address)
 
-# Initialize database schema, seed default enterprise org/workspaces and patents
+# Validate production configuration before initializing DB or retrieval pipelines
+settings.validate_production_config()
+
+# Initialize database schema and seed baseline corpus BEFORE instantiating BM25/retrieval graph
 init_db()
 with SessionLocal() as bootstrap_db:
     ensure_seed_users_and_orgs(bootstrap_db)
 seed_corpus_and_database()
+
+from backend.app.retrieval.graph import retrieval_graph  # noqa: E402
+from backend.app.retrieval.iterative_search import IterativeSearchEngine  # noqa: E402
 
 iterative_engine = IterativeSearchEngine()
 
@@ -121,6 +135,17 @@ app = FastAPI(
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # type: ignore
+
+
+@app.middleware("http")
+async def confidential_mode_middleware(request: Request, call_next):
+    header_flag = request.headers.get("x-confidential-mode", "").strip().lower() == "true"
+    token = request_confidential_mode.set(bool(settings.CONFIDENTIAL_MODE or header_flag))
+    try:
+        return await call_next(request)
+    finally:
+        request_confidential_mode.reset(token)
+
 
 app.add_middleware(CorrelationIdMiddleware)
 app.add_middleware(
@@ -154,6 +179,87 @@ def get_api_key(
     return "authorized"
 
 
+VALID_ORG_ROLES = {"OWNER", "ADMIN", "ATTORNEY", "RESEARCHER", "ANALYST", "REVIEWER", "VIEWER"}
+READ_ONLY_ROLES = {"DENIED", "VIEWER", "READONLY", "SUPPORT_AUDITOR"}
+
+
+def _require_write_permission(
+    user: User, active_workspace: Workspace, db: Session, action_desc: str = "perform workspace mutations"
+) -> str:
+    role = get_effective_workspace_role(user, active_workspace, db)
+    if role in READ_ONLY_ROLES:
+        raise HTTPException(
+            status_code=403,
+            detail=f"Forbidden: Role '{role}' cannot {action_desc}",
+        )
+    return role
+
+
+def _enforce_matter_ethical_wall(project: Project, user: User) -> None:
+    if project.is_confidential and not getattr(user, "is_platform_admin", False):
+        member_ids = [m.user_id for m in project.members]
+        if (
+            user.id not in member_ids
+            and user.id != project.created_by_user_id
+            and user.id != project.assigned_to_user_id
+        ):
+            raise HTTPException(
+                status_code=403,
+                detail="Access Denied: Ethical Wall restricted matter. You must be explicitly assigned to this matter.",
+            )
+
+
+def _resolve_validated_project_id(
+    project_id: str | None,
+    user: User,
+    active_workspace: Workspace,
+    db: Session,
+) -> str | None:
+    if not project_id or project_id in {"default-workspace", "default"}:
+        return None
+    proj = db.query(Project).filter(Project.id == project_id).first()
+    if not proj:
+        raise HTTPException(status_code=404, detail="Specified matter not found")
+    if proj.workspace_id != active_workspace.id:
+        raise HTTPException(
+            status_code=400,
+            detail="Cross-workspace violation: Specified matter does not belong to active workspace",
+        )
+    _enforce_matter_ethical_wall(proj, user)
+    return str(proj.id)
+
+
+def _persist_search_evidence_rows(
+    db: Session,
+    search_id: str,
+    workspace_id: str,
+    user_id: str,
+    results: list[Any],
+) -> None:
+    doc_ids = list({d.doc_id for d in results if getattr(d, "doc_id", None)})
+    docs_by_id: dict[str, PatentDocument] = {}
+    hashes_by_id: dict[str, str] = {}
+    if doc_ids:
+        for pdoc in db.query(PatentDocument).filter(PatentDocument.id.in_(doc_ids)).all():
+            docs_by_id[str(pdoc.id)] = pdoc
+            hashes_by_id[str(pdoc.id)] = compute_document_hash(pdoc)
+
+    for doc in results:
+        pdoc = docs_by_id.get(doc.doc_id)
+        doc_hash = hashes_by_id.get(doc.doc_id, "unknown")
+        for item in getattr(doc, "claim_chart", []):
+            evidence_row = build_evidence_mapping_row(
+                search_id=search_id,
+                doc_id=doc.doc_id,
+                item=item,
+                doc=pdoc,
+                doc_hash=doc_hash,
+                workspace_id=workspace_id,
+                user_id=user_id,
+            )
+            db.add(evidence_row)
+
+
 def log_audit_event(
     db: Session | None,
     user: User,
@@ -181,7 +287,8 @@ def log_audit_event(
             audit_db.commit()
     except Exception as e:
         logger.warning(f"Failed to record audit log: {e}")
-        db.rollback()
+        if db is not None:
+            db.rollback()
 
 
 @app.get("/api/v1/privacy/manifest")
@@ -198,6 +305,10 @@ def login(creds: UserLogin, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == creds.email.lower().strip()).first()
     if not user or not verify_password(creds.password, str(user.hashed_password)):
         raise HTTPException(status_code=401, detail="Invalid email or password")
+
+    user_status = str(getattr(user, "status", "ACTIVE") or "ACTIVE").upper()
+    if not getattr(user, "is_active", True) or user_status in {"SUSPENDED", "DELETED"}:
+        raise HTTPException(status_code=401, detail="Account is suspended or deactivated")
 
     token = create_access_token(data={"sub": str(user.email), "role": str(user.role), "org_id": str(user.org_id or "")})
     return TokenResponse(
@@ -367,33 +478,31 @@ def forgot_password(req: ForgotPasswordRequest, db: Session = Depends(get_db)):
             "message": "If the account exists, password recovery instructions have been dispatched.",
         }
 
-    token = str(uuid.uuid4())
-    user.password_reset_token = token
+    raw_token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+    user.password_reset_token = token_hash
     user.password_reset_expires_at = datetime.datetime.utcnow() + datetime.timedelta(hours=1)
     db.commit()
     log_audit_event(db, user, "FORGOT_PASSWORD_REQUEST", "User", user.id, {"email": user.email})
 
-    # Dispatch secure transactional email
-    email_service.send_password_reset_email(user.email, user.full_name, token)
+    # Dispatch secure transactional email with raw token (never returned in API response)
+    email_service.send_password_reset_email(user.email, user.full_name, raw_token)
 
-    resp = {
+    return {
         "status": "success",
         "message": "If the account exists, password recovery instructions have been dispatched.",
     }
-    # Expose token only in non-production environments to avoid leaking credentials over API responses
-    if settings.ENVIRONMENT != "production" or settings.DEBUG:
-        resp["reset_token"] = token
-    return resp
 
 
 @app.post("/api/v1/auth/reset-password")
 def reset_password(req: ResetPasswordRequest, db: Session = Depends(get_db)):
-    """Resets user password using a verified token."""
+    """Resets user password using a verified, single-use hashed token."""
     now = datetime.datetime.utcnow()
+    token_hash = hashlib.sha256(req.token.encode("utf-8")).hexdigest()
     user = (
         db.query(User)
         .filter(
-            User.password_reset_token == req.token,
+            User.password_reset_token == token_hash,
             User.password_reset_expires_at > now,
         )
         .first()
@@ -473,22 +582,29 @@ def delete_user_account(
     active_ws: Workspace = Depends(get_active_workspace),
     db: Session = Depends(get_db),
 ):
-    """Cascading account closure. Deletes user's personal workspaces, memberships, and private data."""
+    """Cascading account closure. Deletes strictly the user's own personal workspaces, memberships, and private data."""
     personal_ws = (
         db.query(Workspace).filter(Workspace.owner_user_id == user.id, Workspace.workspace_type == "PERSONAL").all()
     )
-    ws_ids = list({w.id for w in personal_ws} | {active_ws.id})
+    ws_ids = [w.id for w in personal_ws]
     for wid in ws_ids:
         set_database_tenant_context(db, wid, getattr(user, "is_platform_admin", False))
-        db.query(SavedDocument).filter(SavedDocument.workspace_id == wid).delete()
-        db.query(Annotation).filter(Annotation.workspace_id == wid).delete()
-        db.query(SearchExecution).filter(SearchExecution.workspace_id == wid).delete()
-        db.query(Project).filter(Project.workspace_id == wid).delete()
+        proj_ids = [row[0] for row in db.query(Project.id).filter(Project.workspace_id == wid).all()]
+        db.query(EvidenceMapping).filter(EvidenceMapping.workspace_id == wid).delete(synchronize_session=False)
+        db.query(Annotation).filter(Annotation.workspace_id == wid).delete(synchronize_session=False)
+        db.query(SavedDocument).filter(SavedDocument.workspace_id == wid).delete(synchronize_session=False)
+        db.query(SearchExecution).filter(SearchExecution.workspace_id == wid).delete(synchronize_session=False)
+        if proj_ids:
+            db.query(ProjectMember).filter(ProjectMember.project_id.in_(proj_ids)).delete(synchronize_session=False)
+        db.query(Project).filter(Project.workspace_id == wid).delete(synchronize_session=False)
+        db.query(WorkspaceMembership).filter(WorkspaceMembership.workspace_id == wid).delete(synchronize_session=False)
 
     for ws in personal_ws:
         db.delete(ws)
 
-    db.query(WorkspaceMembership).filter(WorkspaceMembership.user_id == user.id).delete()
+    # Remove caller's memberships from any remaining shared org workspaces/matters without wiping shared org data
+    db.query(ProjectMember).filter(ProjectMember.user_id == user.id).delete(synchronize_session=False)
+    db.query(WorkspaceMembership).filter(WorkspaceMembership.user_id == user.id).delete(synchronize_session=False)
 
     user.is_active = False
     user.status = "DELETED"
@@ -582,21 +698,26 @@ def list_support_sessions(
 @app.get("/api/v1/workspaces", response_model=list[WorkspaceOut])
 @app.get("/api/v1/user/workspaces", response_model=list[WorkspaceOut])
 def list_workspaces(user: User = Depends(get_authenticated_user), db: Session = Depends(get_db)):
-    """Returns all personal and organization workspaces accessible to the calling user."""
-    # Find all workspace IDs where user is member
-    member_ws_ids = [
-        row[0]
-        for row in db.query(WorkspaceMembership.workspace_id).filter(WorkspaceMembership.user_id == user.id).all()
-    ]
+    """Returns personal workspaces owned by the calling user and authorized organization workspaces."""
+    member_rows = db.query(WorkspaceMembership).filter(WorkspaceMembership.user_id == user.id).all()
+    member_ws_ids = [row.workspace_id for row in member_rows]
 
-    query = db.query(Workspace).filter(
-        or_(
-            Workspace.owner_user_id == user.id,
-            Workspace.id.in_(member_ws_ids),
-            (Workspace.org_id == user.org_id) if user.org_id else False,
-        )
-    )
-    workspaces = query.order_by(Workspace.created_at.asc()).all()
+    is_org_admin = False
+    if user.org_id:
+        if str(user.role or "").upper() in {"OWNER", "ADMIN"}:
+            is_org_admin = True
+        else:
+            is_org_admin = any(str(row.role or "").upper() in {"OWNER", "ADMIN"} for row in member_rows)
+
+    filters = [
+        and_(Workspace.workspace_type == "PERSONAL", Workspace.owner_user_id == user.id),
+    ]
+    if member_ws_ids:
+        filters.append(and_(Workspace.workspace_type == "ORGANIZATION", Workspace.id.in_(member_ws_ids)))
+    if user.org_id and is_org_admin:
+        filters.append(and_(Workspace.workspace_type == "ORGANIZATION", Workspace.org_id == user.org_id))
+
+    workspaces = db.query(Workspace).filter(or_(*filters)).order_by(Workspace.created_at.asc()).all()
 
     results = []
     for w in workspaces:
@@ -684,8 +805,15 @@ def invite_organization_member(
     user: User = Depends(get_authenticated_user),
     db: Session = Depends(get_db),
 ):
-    if not user.org_id or str(user.role) not in ["OWNER", "ADMIN"]:
+    if not user.org_id or str(user.role or "").upper() not in ["OWNER", "ADMIN"]:
         raise HTTPException(status_code=403, detail="Only Organization Admins can invite new members")
+
+    role_upper = (req.role or "ATTORNEY").strip().upper()
+    if role_upper not in VALID_ORG_ROLES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid workspace role '{req.role}'. Allowed roles: {', '.join(sorted(VALID_ORG_ROLES))}",
+        )
 
     existing = db.query(User).filter(User.email == req.email.lower().strip()).first()
     if existing:
@@ -698,17 +826,17 @@ def invite_organization_member(
         email=req.email.lower().strip(),
         full_name=req.email.split("@")[0].replace(".", " ").title(),
         hashed_password=get_password_hash("patent2026"),
-        role=req.role,
+        role=role_upper,
         onboarding_completed=True,
     )
     db.add(invited_user)
     db.commit()
 
-    # Create personal workspace for invited user
+    # Create isolated private personal workspace for invited user (org_id=None prevents cross-colleague leakage)
     p_ws_id = f"ws-personal-{new_user_id[:8]}"
     p_ws = Workspace(
         id=p_ws_id,
-        org_id=user.org_id,
+        org_id=None,
         name=f"{invited_user.full_name}'s Research Workspace",
         description="Private personal patent research workbench.",
         workspace_type="PERSONAL",
@@ -725,14 +853,14 @@ def invite_organization_member(
         db.query(Workspace).filter(Workspace.org_id == user.org_id, Workspace.workspace_type == "ORGANIZATION").all()
     )
     for ow in org_workspaces:
-        db.add(WorkspaceMembership(id=str(uuid.uuid4()), workspace_id=ow.id, user_id=new_user_id, role=req.role))
+        db.add(WorkspaceMembership(id=str(uuid.uuid4()), workspace_id=ow.id, user_id=new_user_id, role=role_upper))
 
     invited_user.default_workspace_id = p_ws.id
     db.commit()
 
-    log_audit_event(db, user, "INVITE_MEMBER", "User", str(invited_user.id), {"email": req.email, "role": req.role})
+    log_audit_event(db, user, "INVITE_MEMBER", "User", str(invited_user.id), {"email": req.email, "role": role_upper})
     email_service.send_workspace_invitation_email(
-        req.email, user.full_name or "An administrator", "Enterprise Workspace", req.role
+        req.email, user.full_name or "An administrator", "Enterprise Workspace", role_upper
     )
     return {"status": "invited", "user_id": str(invited_user.id), "email": str(invited_user.email)}
 
@@ -745,8 +873,17 @@ def get_organization_usage(
 ):
     period = datetime.datetime.utcnow().strftime("%Y-%m")
     if user.org_id:
-        org_ws_ids = [w[0] for w in db.query(Workspace.id).filter(Workspace.org_id == user.org_id).all()]
-        searches_count = db.query(SearchExecution).filter(SearchExecution.workspace_id.in_(org_ws_ids)).count()
+        org_ws_ids = [
+            w[0]
+            for w in db.query(Workspace.id)
+            .filter(Workspace.org_id == user.org_id, Workspace.workspace_type == "ORGANIZATION")
+            .all()
+        ]
+        searches_count = (
+            db.query(SearchExecution).filter(SearchExecution.workspace_id.in_(org_ws_ids)).count()
+            if org_ws_ids
+            else 0
+        )
         docs_viewed = (
             db.query(AuditLog).filter(AuditLog.org_id == user.org_id, AuditLog.action == "VIEW_DOCUMENT").count()
         )
@@ -772,7 +909,7 @@ def get_organization_usage(
 
 @app.get("/api/v1/organization/audit-logs", response_model=list[AuditLogOut])
 def get_audit_logs(
-    limit: int = 50,
+    limit: int = Query(default=50, ge=1, le=200),
     user: User = Depends(get_authenticated_user),
     db: Session = Depends(get_db),
 ):
@@ -920,31 +1057,14 @@ def get_matter_details(
     if not project:
         raise HTTPException(status_code=404, detail="Matter not found")
 
-    # IDOR Prevention: Verify caller is authorized for the workspace holding this project
+    # IDOR Prevention: Verify caller holds authorized role for the workspace holding this project
     if project.workspace_id != active_workspace.id:
-        has_access = (
-            db.query(WorkspaceMembership)
-            .filter(
-                WorkspaceMembership.workspace_id == project.workspace_id,
-                WorkspaceMembership.user_id == user.id,
-            )
-            .first()
-        )
-        if not has_access and (not user.org_id or project.org_id != user.org_id):
+        proj_ws = db.query(Workspace).filter(Workspace.id == project.workspace_id).first()
+        if not proj_ws or get_effective_workspace_role(user, proj_ws, db) == "DENIED":
             raise HTTPException(status_code=404, detail="Matter not found")
 
     # Ethical Wall Check: if confidential matter, only assigned members or creator have access
-    if project.is_confidential and not getattr(user, "is_platform_admin", False):
-        member_ids = [m.user_id for m in project.members]
-        if (
-            user.id not in member_ids
-            and user.id != project.created_by_user_id
-            and user.id != project.assigned_to_user_id
-        ):
-            raise HTTPException(
-                status_code=403,
-                detail="Access Denied: Ethical Wall restricted matter. You must be explicitly assigned to this matter.",
-            )
+    _enforce_matter_ethical_wall(project, user)
 
     searches = (
         db.query(SearchExecution)
@@ -1048,7 +1168,7 @@ def add_matter_member(
     if not project:
         raise HTTPException(status_code=404, detail="Matter not found")
 
-    member_ids = [m.user_id for m in project.members if m.role == "OWNER"]
+    member_ids = [m.user_id for m in project.members if str(m.role or "").upper() == "OWNER"]
     is_owner = (
         user.id in member_ids or user.id == project.created_by_user_id or getattr(user, "is_platform_admin", False)
     )
@@ -1060,13 +1180,30 @@ def add_matter_member(
                 detail="Forbidden: Only matter owner or admin can add team members across ethical walls",
             )
 
+    target_user = db.query(User).filter(User.id == req.user_id).first()
+    if not target_user or not getattr(target_user, "is_active", True) or str(getattr(target_user, "status", "ACTIVE") or "ACTIVE").upper() in {"SUSPENDED", "DELETED"}:
+        raise HTTPException(status_code=404, detail="Target user not found or inactive")
+
+    if get_effective_workspace_role(target_user, active_workspace, db) == "DENIED":
+        raise HTTPException(
+            status_code=403,
+            detail="Cross-tenant violation: Target user is not a verified member of the active workspace",
+        )
+
+    role_upper = (req.role or "ATTORNEY").strip().upper()
+    if role_upper not in VALID_ORG_ROLES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid matter role '{req.role}'. Allowed roles: {', '.join(sorted(VALID_ORG_ROLES))}",
+        )
+
     existing = (
         db.query(ProjectMember)
         .filter(ProjectMember.project_id == project_id, ProjectMember.user_id == req.user_id)
         .first()
     )
     if existing:
-        existing.role = req.role
+        existing.role = role_upper
         db.commit()
         db.refresh(existing)
         return MatterMemberOut(
@@ -1083,13 +1220,13 @@ def add_matter_member(
         id=str(uuid.uuid4()),
         project_id=project_id,
         user_id=req.user_id,
-        role=req.role,
+        role=role_upper,
     )
     db.add(pm)
     db.commit()
     db.refresh(pm)
     log_audit_event(
-        db, user, "ADD_MATTER_MEMBER", "Matter", project_id, {"target_user_id": req.user_id, "role": req.role}
+        db, user, "ADD_MATTER_MEMBER", "Matter", project_id, {"target_user_id": req.user_id, "role": role_upper}
     )
     return MatterMemberOut(
         id=pm.id,
@@ -1146,9 +1283,8 @@ def update_matter(
     if not project or project.workspace_id != active_workspace.id:
         raise HTTPException(status_code=404, detail="Matter not found")
 
-    role = get_effective_workspace_role(user, active_workspace, db)
-    if role in ["VIEWER", "READONLY", "SUPPORT_AUDITOR"]:
-        raise HTTPException(status_code=403, detail="Forbidden: Read-only members cannot modify matters")
+    _require_write_permission(user, active_workspace, db, "modify matters")
+    _enforce_matter_ethical_wall(project, user)
 
     for field_name in [
         "name",
@@ -1162,7 +1298,12 @@ def update_matter(
     ]:
         val = getattr(req, field_name)
         if val is not None:
+            if field_name == "status" and isinstance(val, str):
+                val = val.strip().upper()
             setattr(project, field_name, val)
+
+    if req.is_confidential is not None:
+        setattr(project, "is_confidential", bool(req.is_confidential))
 
     setattr(project, "updated_at", datetime.datetime.utcnow())
     project_id_str = str(project.id)
@@ -1183,6 +1324,7 @@ def delete_matter(
     if not project or project.workspace_id != active_workspace.id:
         raise HTTPException(status_code=404, detail="Matter not found")
 
+    _enforce_matter_ethical_wall(project, user)
     role = get_effective_workspace_role(user, active_workspace, db)
     can_delete = role in ["PERSONAL_OWNER", "OWNER", "ADMIN"] or project.assigned_to_user_id == user.id
     if not can_delete:
@@ -1211,30 +1353,19 @@ async def search(
     if not raw_claim_text:
         raise HTTPException(status_code=422, detail="Claim text empty")
 
-    role = get_effective_workspace_role(user, active_workspace, db)
-    if role in ["VIEWER", "READONLY", "SUPPORT_AUDITOR"]:
-        raise HTTPException(status_code=403, detail="Forbidden: Read-only members cannot execute searches")
+    _require_write_permission(user, active_workspace, db, "execute searches")
 
-    # Validate project_id belongs strictly to active workspace (Zero cross-workspace associations)
-    target_project_id = None
-    if search_request.project_id and search_request.project_id not in ["default-workspace", "default"]:
-        proj = db.query(Project).filter(Project.id == search_request.project_id).first()
-        if not proj:
-            raise HTTPException(status_code=404, detail="Specified matter not found")
-        if proj.workspace_id != active_workspace.id:
-            raise HTTPException(
-                status_code=400,
-                detail="Cross-workspace violation: Specified matter does not belong to active workspace",
-            )
-        target_project_id = proj.id
+    # Validate project_id belongs strictly to active workspace & enforce Ethical Wall
+    target_project_id = _resolve_validated_project_id(search_request.project_id, user, active_workspace, db)
 
     search_id = str(uuid.uuid4())
     start_time = time.time()
 
     # Confidential Mode Check
+    conf_active = is_confidential_active()
     log_claim = (
         f"SHA256:{hashlib.sha256(raw_claim_text.encode()).hexdigest()[:16]}"
-        if settings.CONFIDENTIAL_MODE
+        if conf_active
         else raw_claim_text[:80] + "..."
     )
     logger.info("Initiating prior-art search", extra={"search_id": search_id, "claim_preview": log_claim})
@@ -1244,6 +1375,7 @@ async def search(
             {
                 "raw_claim": raw_claim_text,
                 "filters": search_request.filters,
+                "confidential_mode": conf_active,
             }
         )
     except Exception as e:
@@ -1294,25 +1426,14 @@ async def search(
         )
         db.add(search_record)
 
-        # Store individual claim chart evidence items scoped to workspace
-        for doc in final_state.get("final_results", []):
-            for item in getattr(doc, "claim_chart", []):
-                evidence_row = EvidenceMapping(
-                    id=str(uuid.uuid4()),
-                    workspace_id=active_workspace.id,
-                    user_id=user.id,
-                    search_id=search_id,
-                    doc_id=doc.doc_id,
-                    element_id=item.element_id,
-                    limitation_text=item.limitation_text,
-                    support_level=item.support_level,
-                    exact_quote=item.exact_quote,
-                    passage_location=item.passage_location,
-                    verified=item.verified,
-                    confidence_score=item.confidence_score,
-                    rationale=item.rationale,
-                )
-                db.add(evidence_row)
+        # Store individual claim chart evidence items with exact coordinates and SHA-256 document hash
+        _persist_search_evidence_rows(
+            db=db,
+            search_id=search_id,
+            workspace_id=str(active_workspace.id),
+            user_id=str(user.id),
+            results=final_state.get("final_results", []),
+        )
 
         db.commit()
     except Exception as e:
@@ -1348,11 +1469,11 @@ def explore_patents(
     cpc: str | None = None,
     assignee: str | None = None,
     country: str | None = None,
-    limit: int = 20,
+    limit: int = Query(default=20, ge=1, le=200),
     user: User = Depends(get_authenticated_user),
     db: Session = Depends(get_db),
 ):
-    query = db.query(PatentDocument)
+    query = db.query(PatentDocument).filter(PatentDocument.verification_status == "VERIFIED")
     if q:
         search_terms = f"%{q.strip()}%"
         query = query.filter(
@@ -1380,7 +1501,17 @@ def compare_patents(
     user: User = Depends(get_authenticated_user),
     db: Session = Depends(get_db),
 ):
-    docs = db.query(PatentDocument).filter(PatentDocument.id.in_(req.doc_ids)).all()
+    unique_doc_ids = list(dict.fromkeys([d.strip() for d in req.doc_ids if d and d.strip()]))
+    if len(unique_doc_ids) < 2:
+        raise HTTPException(status_code=400, detail="At least 2 distinct patent document IDs are required for comparison")
+
+    docs_map = {
+        str(d.id): d
+        for d in db.query(PatentDocument)
+        .filter(PatentDocument.id.in_(unique_doc_ids), PatentDocument.verification_status == "VERIFIED")
+        .all()
+    }
+    docs = [docs_map[did] for did in unique_doc_ids if did in docs_map]
     if len(docs) < 2:
         raise HTTPException(status_code=400, detail="At least 2 valid patent documents are required for comparison")
 
@@ -1405,9 +1536,15 @@ def compare_patents(
         )
 
     common_cpcs = list(set.intersection(*cpc_sets)) if cpc_sets else []
+    pub_dates = [str(d.publication_date) for d in docs if d.publication_date]
+    timeline_summary = (
+        f"Publication timeline spans from {min(pub_dates)} to {max(pub_dates)}"
+        if pub_dates
+        else "Publication dates unavailable for compared documents"
+    )
     differentiating = [
         f"Assignee divergence: {', '.join([str(d.assignee or 'Unknown') for d in docs])}",
-        f"Publication timeline spans from {min([str(d.publication_date or '') for d in docs])} to {max([str(d.publication_date or '') for d in docs])}",
+        timeline_summary,
         f"Primary classifications: {' vs '.join([str(d.cpc_codes[0]) if d.cpc_codes else 'General' for d in docs])}",
     ]
 
@@ -1493,18 +1630,46 @@ def save_document(
     active_workspace: Workspace = Depends(get_active_workspace),
     db: Session = Depends(get_db),
 ):
+    _require_write_permission(user, active_workspace, db, "save patent documents")
+
     doc = db.query(PatentDocument).filter(PatentDocument.id == req.doc_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Patent document does not exist")
 
-    # Validate project belongs to this workspace if supplied
-    target_project_id = None
-    if req.project_id:
-        proj = (
-            db.query(Project).filter(Project.id == req.project_id, Project.workspace_id == active_workspace.id).first()
+    # Validate project belongs to active workspace and enforce Ethical Wall
+    target_project_id = _resolve_validated_project_id(req.project_id, user, active_workspace, db)
+
+    # Deduplicate bookmark within the same (workspace, doc_id, project_id) scope
+    existing_query = db.query(SavedDocument).filter(
+        SavedDocument.workspace_id == active_workspace.id,
+        SavedDocument.doc_id == req.doc_id,
+    )
+    if target_project_id is None:
+        existing_query = existing_query.filter(SavedDocument.project_id.is_(None))
+    else:
+        existing_query = existing_query.filter(SavedDocument.project_id == target_project_id)
+
+    existing_saved = existing_query.first()
+    if existing_saved:
+        if req.tags:
+            existing_tags = list(existing_saved.tags or [])
+            merged_tags = list(dict.fromkeys([*existing_tags, *req.tags]))
+            setattr(existing_saved, "tags", merged_tags)
+        if req.notes is not None:
+            setattr(existing_saved, "notes", req.notes)
+        response_out = SavedDocumentOut(
+            id=str(existing_saved.id),
+            doc_id=str(existing_saved.doc_id),
+            title=str(doc.title),
+            publication_number=str(doc.publication_number),
+            assignee=str(doc.assignee) if doc.assignee else None,
+            project_id=target_project_id,
+            tags=list(existing_saved.tags or []),
+            notes=str(existing_saved.notes) if existing_saved.notes else None,
+            created_at=cast(datetime.datetime | None, existing_saved.created_at),
         )
-        if proj:
-            target_project_id = proj.id
+        db.commit()
+        return response_out
 
     saved_id = str(uuid.uuid4())
     now = datetime.datetime.utcnow()
@@ -1542,6 +1707,8 @@ def delete_saved_document(
     active_workspace: Workspace = Depends(get_active_workspace),
     db: Session = Depends(get_db),
 ):
+    _require_write_permission(user, active_workspace, db, "remove saved patent documents")
+
     saved_row = (
         db.query(SavedDocument)
         .filter(SavedDocument.id == saved_id, SavedDocument.workspace_id == active_workspace.id)
@@ -1602,6 +1769,8 @@ def update_evidence_review(
     active_workspace: Workspace = Depends(get_active_workspace),
     db: Session = Depends(get_db),
 ):
+    _require_write_permission(user, active_workspace, db, "review claim chart evidence")
+
     ev = (
         db.query(EvidenceMapping)
         .filter(EvidenceMapping.id == evidence_id, EvidenceMapping.workspace_id == active_workspace.id)
@@ -1611,7 +1780,7 @@ def update_evidence_review(
         raise HTTPException(status_code=404, detail="Evidence mapping not found")
 
     setattr(ev, "attorney_review_status", req.attorney_review_status)
-    if req.attorney_notes:
+    if req.attorney_notes is not None:
         setattr(ev, "attorney_notes", req.attorney_notes)
     db.commit()
     log_audit_event(db, user, "REVIEW_EVIDENCE", "EvidenceMapping", evidence_id, {"status": req.attorney_review_status})
@@ -1661,21 +1830,9 @@ def search_iterative(
     if not raw_claim:
         raise HTTPException(status_code=422, detail="Claim text empty")
 
-    role = get_effective_workspace_role(user, active_workspace, db)
-    if role in ["VIEWER", "READONLY", "SUPPORT_AUDITOR"]:
-        raise HTTPException(status_code=403, detail="Forbidden: Read-only members cannot execute searches")
+    _require_write_permission(user, active_workspace, db, "execute searches")
 
-    target_project_id = None
-    if search_req.project_id and search_req.project_id not in ["default-workspace", "default"]:
-        proj = db.query(Project).filter(Project.id == search_req.project_id).first()
-        if not proj:
-            raise HTTPException(status_code=404, detail="Specified matter not found")
-        if proj.workspace_id != active_workspace.id:
-            raise HTTPException(
-                status_code=400,
-                detail="Cross-workspace violation: Specified matter does not belong to active workspace",
-            )
-        target_project_id = proj.id
+    target_project_id = _resolve_validated_project_id(search_req.project_id, user, active_workspace, db)
 
     from backend.app.retrieval.query_understanding import QueryUnderstandingPipeline
 
@@ -1709,24 +1866,13 @@ def search_iterative(
         )
         db.add(search_rec)
 
-        for d in result.get("results", []):
-            for item in getattr(d, "claim_chart", []):
-                ev_row = EvidenceMapping(
-                    id=str(uuid.uuid4()),
-                    workspace_id=active_workspace.id,
-                    user_id=user.id,
-                    search_id=search_id,
-                    doc_id=d.doc_id,
-                    element_id=item.element_id,
-                    limitation_text=item.limitation_text,
-                    support_level=item.support_level,
-                    exact_quote=item.exact_quote,
-                    passage_location=item.passage_location,
-                    verified=item.verified,
-                    confidence_score=item.confidence_score,
-                    rationale=item.rationale,
-                )
-                db.add(ev_row)
+        _persist_search_evidence_rows(
+            db=db,
+            search_id=search_id,
+            workspace_id=str(active_workspace.id),
+            user_id=str(user.id),
+            results=result.get("results", []),
+        )
         db.commit()
     except Exception as e:
         logger.warning(f"Failed to persist iterative search execution: {e}")
@@ -1756,7 +1902,7 @@ def get_evidence_ledger(
     search_id: str | None = None,
     doc_id: str | None = None,
     support_level: str | None = None,
-    limit: int = 100,
+    limit: int = Query(default=100, ge=1, le=200),
     db: Session = Depends(get_db),
     user: User = Depends(get_authenticated_user),
     active_workspace: Workspace = Depends(get_active_workspace),
@@ -1821,6 +1967,8 @@ def review_evidence_ledger_entry(
     active_workspace: Workspace = Depends(get_active_workspace),
 ):
     """Submits an immutable, audited human review decision for an evidence mapping."""
+    _require_write_permission(user, active_workspace, db, "review evidence ledger entries")
+
     ev = (
         db.query(EvidenceMapping)
         .filter(EvidenceMapping.id == evidence_id, EvidenceMapping.workspace_id == active_workspace.id)
@@ -1835,6 +1983,8 @@ def review_evidence_ledger_entry(
         notes=review_req.notes,
         user_email=str(getattr(user, "email", "attorney@enterprise.ip")),
         db=db,
+        user_id=str(user.id),
+        org_id=str(active_workspace.org_id) if active_workspace.org_id else None,
     )
     if "error" in res:
         raise HTTPException(status_code=res.get("status", 400), detail=res["error"])
@@ -1858,17 +2008,26 @@ def generate_multi_claim_map(
     if not raw_claim:
         raise HTTPException(status_code=422, detail="Claim text required")
 
+    requested_ids = list(dict.fromkeys([d.strip() for d in req.doc_ids if d and d.strip()]))
+    if not requested_ids:
+        raise HTTPException(status_code=400, detail="At least one patent document ID is required")
+
     from backend.app.retrieval.evidence_analyzer import EvidenceAnalyzer
     from backend.app.retrieval.query_understanding import QueryUnderstandingPipeline
+
+    docs_map = {
+        str(d.id): d
+        for d in db.query(PatentDocument)
+        .filter(PatentDocument.id.in_(requested_ids), PatentDocument.verification_status == "VERIFIED")
+        .all()
+    }
+    target_docs = [docs_map[did] for did in requested_ids if did in docs_map]
+    if not target_docs:
+        raise HTTPException(status_code=404, detail="None of the requested patent documents were found in corpus")
 
     qu = QueryUnderstandingPipeline()
     decomposed = qu.process_claim(raw_claim)
     analyzer = EvidenceAnalyzer()
-
-    # Fetch requested patent documents
-    target_docs = db.query(PatentDocument).filter(PatentDocument.id.in_(req.doc_ids)).all()
-    if not target_docs:
-        target_docs = db.query(PatentDocument).limit(4).all()
 
     columns = [
         MultiClaimMapColumn(
@@ -1887,7 +2046,12 @@ def generate_multi_claim_map(
     for element in decomposed.elements:
         row: list[MultiClaimMapCell] = []
         for d in target_docs:
-            full_text = (d.title or "") + "\n" + (d.abstract or "") + "\n" + (d.description_text or "")
+            claims_joined = "\n".join(str(c) for c in (d.claims_list or [])) or str(d.claims_text or "")
+            full_text = "\n".join(
+                part
+                for part in [str(d.title or ""), str(d.abstract or ""), claims_joined, str(d.description_text or "")]
+                if part
+            )
             ev = analyzer.analyze_limitation(element.text, full_text)
             coords = locate_text_coordinates(ev.exact_quote or "", d)
             row.append(
@@ -1964,7 +2128,7 @@ def run_eval_benchmarks(
 
 @app.get("/api/v1/searches")
 def list_searches(
-    limit: int = 10,
+    limit: int = Query(default=10, ge=1, le=200),
     user: User = Depends(get_authenticated_user),
     active_workspace: Workspace = Depends(get_active_workspace),
     db: Session = Depends(get_db),
@@ -2068,6 +2232,8 @@ def add_search_annotation(
     active_workspace: Workspace = Depends(get_active_workspace),
     db: Session = Depends(get_db),
 ):
+    _require_write_permission(user, active_workspace, db, "annotate prior-art searches")
+
     search_rec = (
         db.query(SearchExecution)
         .filter(SearchExecution.id == search_id, SearchExecution.workspace_id == active_workspace.id)
@@ -2149,20 +2315,35 @@ def export_prior_art_dossier(
         )
 
     if format == "csv":
-        import io
-
         output = io.StringIO()
-        output.write("Rank,Document_ID,Title,Assignee,Publication_Date,Fused_Score,Rerank_Score,Summary\n")
+        writer = csv.writer(output)
+        writer.writerow(["Rank", "Document_ID", "Title", "Assignee", "Publication_Date", "Fused_Score", "Rerank_Score", "Summary"])
         for idx, r in enumerate(results, 1):
-            clean_title = (r.get("title") or "").replace('"', '""')
-            clean_summary = (r.get("explanation") or "").replace('"', '""')
-            output.write(
-                f'{idx},"{r.get("doc_id")}","{clean_title}","{r.get("assignee")}","{r.get("publication_date")}",{r.get("fused_score")},{r.get("rerank_score")},"{clean_summary}"\n'
+            writer.writerow(
+                [
+                    idx,
+                    r.get("doc_id") or "",
+                    r.get("title") or "",
+                    r.get("assignee") or "",
+                    r.get("publication_date") or "",
+                    r.get("fused_score") if r.get("fused_score") is not None else "",
+                    r.get("rerank_score") if r.get("rerank_score") is not None else "",
+                    r.get("explanation") or "",
+                ]
             )
         return PlainTextResponse(content=output.getvalue(), media_type="text/csv")
 
+    def _esc(val: Any, default: str = "") -> str:
+        return html.escape(str(val if val is not None else default), quote=True)
+
+    def _md_cell(val: Any, max_len: int | None = None, default: str = "") -> str:
+        text = str(val if val is not None else default).replace("|", "\\|").replace("\r", " ").replace("\n", " ").strip()
+        if max_len and len(text) > max_len:
+            return text[:max_len] + "..."
+        return text
+
     if format == "html":
-        # Print-ready professional legal memorandum
+        # Print-ready professional legal memorandum (strictly HTML-escaped against injection/XSS)
         cand_html = ""
         for i, doc in enumerate(results, 1):
             rows = ""
@@ -2173,17 +2354,18 @@ def export_prior_art_dossier(
                     else '<span style="color:#6b7280;">[UNVERIFIED]</span>'
                 )
                 rows += f"""<tr>
-                    <td style="padding:8px; border:1px solid #e5e7eb;"><b>{item.get("element_id")}</b></td>
-                    <td style="padding:8px; border:1px solid #e5e7eb;">{item.get("limitation_text")}</td>
-                    <td style="padding:8px; border:1px solid #e5e7eb;"><code>{item.get("support_level")}</code></td>
-                    <td style="padding:8px; border:1px solid #e5e7eb; font-style:italic;">&ldquo;{item.get("exact_quote", "")}&rdquo; {verified_badge}</td>
-                    <td style="padding:8px; border:1px solid #e5e7eb;">{item.get("passage_location", "")}</td>
+                    <td style="padding:8px; border:1px solid #e5e7eb;"><b>{_esc(item.get("element_id"))}</b></td>
+                    <td style="padding:8px; border:1px solid #e5e7eb;">{_esc(item.get("limitation_text"))}</td>
+                    <td style="padding:8px; border:1px solid #e5e7eb;"><code>{_esc(item.get("support_level"))}</code></td>
+                    <td style="padding:8px; border:1px solid #e5e7eb; font-style:italic;">&ldquo;{_esc(item.get("exact_quote"))}&rdquo; {verified_badge}</td>
+                    <td style="padding:8px; border:1px solid #e5e7eb;">{_esc(item.get("passage_location"))}</td>
                 </tr>"""
 
+            cpc_joined = ", ".join(str(c) for c in (doc.get("cpc_codes") or []))
             cand_html += f"""<div style="margin-bottom:30px; padding:20px; border:1px solid #e5e7eb; border-radius:8px;">
-                <h3 style="margin-top:0; color:#1e293b;">#{i}. {doc.get("doc_id")} &mdash; {doc.get("title")}</h3>
-                <p><b>Assignee:</b> {doc.get("assignee")} | <b>Publication Date:</b> {doc.get("publication_date")} | <b>CPC:</b> {", ".join(doc.get("cpc_codes", []))}</p>
-                <p><b>Relevance Assessment:</b> {doc.get("explanation")}</p>
+                <h3 style="margin-top:0; color:#1e293b;">#{i}. {_esc(doc.get("doc_id"))} &mdash; {_esc(doc.get("title"))}</h3>
+                <p><b>Assignee:</b> {_esc(doc.get("assignee"), "Unknown")} | <b>Publication Date:</b> {_esc(doc.get("publication_date"), "N/A")} | <b>CPC:</b> {_esc(cpc_joined)}</p>
+                <p><b>Relevance Assessment:</b> {_esc(doc.get("explanation"))}</p>
                 <table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:13px;">
                     <thead>
                         <tr style="background:#f8fafc;">
@@ -2201,7 +2383,7 @@ def export_prior_art_dossier(
         full_html = f"""<!DOCTYPE html>
 <html>
 <head>
-<title>Patent Prior-Art Research Dossier - {search_id}</title>
+<title>Patent Prior-Art Research Dossier - {_esc(search_id)}</title>
 <style>
 body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; color: #0f172a; margin: 40px auto; max-width: 900px; padding: 0 20px; }}
 h1, h2, h3 {{ color: #0f172a; }}
@@ -2212,14 +2394,14 @@ h1, h2, h3 {{ color: #0f172a; }}
 <body>
 <div class="header-box">
     <h1>Patent Prior-Art Search Engine &mdash; Research Dossier</h1>
-    <p><b>Search Identifier:</b> <code>{search_id}</code> | <b>Date:</b> {search_rec.created_at} | <b>Investigator:</b> {user.full_name}</p>
+    <p><b>Search Identifier:</b> <code>{_esc(search_id)}</code> | <b>Date:</b> {_esc(search_rec.created_at)} | <b>Investigator:</b> {_esc(user.full_name, user.email)}</p>
 </div>
 <h2>1. Submitted Claim Limitation Analysis</h2>
-<blockquote style="background:#f8fafc; padding:15px; border-left:4px solid #3b82f6; margin:0 0 20px 0;">{search_rec.raw_claim}</blockquote>
+<blockquote style="background:#f8fafc; padding:15px; border-left:4px solid #3b82f6; margin:0 0 20px 0;">{_esc(search_rec.raw_claim)}</blockquote>
 <h2>2. Prior-Art Evidence Matrix</h2>
 {cand_html}
 <div class="disclaimer">
-    <b>STATUTORY LEGAL NOTICE:</b> {DISCLAIMER_TEXT}
+    <b>STATUTORY LEGAL NOTICE:</b> {_esc(DISCLAIMER_TEXT)}
 </div>
 </body>
 </html>"""
@@ -2231,7 +2413,7 @@ h1, h2, h3 {{ color: #0f172a; }}
         "**Platform**: Patent Prior-Art Search Engine",
         f"**Search ID**: `{search_id}`",
         f"**Date Executed**: {search_rec.created_at}",
-        f"**Investigator**: {user.full_name} ({user.email})",
+        f"**Investigator**: {user.full_name or user.email} ({user.email})",
         f"**Candidate Count**: {search_rec.candidate_count} (Returned Top {len(results)})",
         "",
         "## 1. Submitted Invention Claim",
@@ -2254,9 +2436,9 @@ h1, h2, h3 {{ color: #0f172a; }}
         lines.extend(
             [
                 f"### #{i}. {doc.get('doc_id')} - {doc.get('title')}",
-                f"- **Publication Date**: {doc.get('publication_date')} | **Assignee**: {doc.get('assignee')} | **CPC**: {', '.join(doc.get('cpc_codes', []))}",
+                f"- **Publication Date**: {doc.get('publication_date') or 'N/A'} | **Assignee**: {doc.get('assignee') or 'Unknown'} | **CPC**: {', '.join(doc.get('cpc_codes', []))}",
                 f"- **Fused RRF Score**: {doc.get('fused_score')} | **Cross-Encoder Score**: {doc.get('rerank_score')}",
-                f"- **Relevance Analysis**: {doc.get('explanation')}",
+                f"- **Relevance Analysis**: {doc.get('explanation') or ''}",
                 "",
                 "#### Evidence Claim Chart:",
                 "| Element ID | Limitation | Support Status | Verified Quotation | Location |",
@@ -2264,10 +2446,11 @@ h1, h2, h3 {{ color: #0f172a; }}
             ]
         )
         for chart_item in doc.get("claim_chart", []):
-            quote = f'"{chart_item.get("exact_quote")}"' if chart_item.get("exact_quote") else "None"
+            raw_quote = chart_item.get("exact_quote")
+            quote_str = f'"{_md_cell(raw_quote, max_len=50)}"' if raw_quote else "None"
             verified_mark = " (Verified)" if chart_item.get("verified") else ""
             lines.append(
-                f"| {chart_item.get('element_id')} | {chart_item.get('limitation_text')[:40]}... | {chart_item.get('support_level')} | {quote[:50]}...{verified_mark} | {chart_item.get('passage_location')} |"
+                f"| {_md_cell(chart_item.get('element_id'))} | {_md_cell(chart_item.get('limitation_text'), max_len=40)} | {_md_cell(chart_item.get('support_level'))} | {quote_str}{verified_mark} | {_md_cell(chart_item.get('passage_location'), default='N/A')} |"
             )
         lines.append("")
 
@@ -2355,7 +2538,7 @@ def ready():
 @app.get("/api/v1/eval/latest")
 def eval_latest(user: User = Depends(get_authenticated_user), db: Session = Depends(get_db)):
     """Fetches real evaluation metrics from database or fallback to lift_table.csv (restricted to platform admins)."""
-    if str(user.role) not in ["OWNER", "ADMIN"]:
+    if str(user.role or "").upper() not in ["OWNER", "ADMIN"] and not getattr(user, "is_platform_admin", False):
         raise HTTPException(
             status_code=403,
             detail="Platform evaluation metrics are restricted to platform administrators",

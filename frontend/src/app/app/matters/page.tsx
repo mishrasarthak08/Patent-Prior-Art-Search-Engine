@@ -59,19 +59,28 @@ export default function MattersPage() {
       .finally(() => setLoading(false));
   };
 
+  const detailReqSeq = React.useRef(0);
+  const [detailError, setDetailError] = useState<string | null>(null);
+
   const openMatterDetail = async (id: string) => {
+    const seq = ++detailReqSeq.current;
     setLoadingDetail(true);
+    setDetailError(null);
     try {
       const res = await fetch(`${getApiBaseUrl()}/api/v1/matters/${encodeURIComponent(id)}`, {
         headers: getAuthHeaders(),
       });
+      if (seq !== detailReqSeq.current) return;
       if (res.ok) {
         setSelectedMatterDetail(await res.json());
+      } else {
+        const err = await res.json().catch(() => ({}));
+        setDetailError(err.detail || "Could not load matter docket.");
       }
     } catch {
-      // safe
+      if (seq === detailReqSeq.current) setDetailError("Network error while loading matter docket.");
     } finally {
-      setLoadingDetail(false);
+      if (seq === detailReqSeq.current) setLoadingDetail(false);
     }
   };
 
@@ -123,6 +132,7 @@ export default function MattersPage() {
   };
 
   const handleStatusUpdate = async (matterId: string, newStatus: string) => {
+    setDetailError(null);
     try {
       const res = await fetch(`${getApiBaseUrl()}/api/v1/matters/${encodeURIComponent(matterId)}`, {
         method: "PATCH",
@@ -132,9 +142,12 @@ export default function MattersPage() {
       if (res.ok) {
         await openMatterDetail(matterId);
         fetchMatters();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        setDetailError(err.detail || "Unable to update docket status.");
       }
     } catch {
-      // safe
+      setDetailError("Network error while updating docket status.");
     }
   };
 
@@ -157,7 +170,10 @@ export default function MattersPage() {
 
           <button
             type="button"
-            onClick={() => setCreateModalOpen(true)}
+            onClick={() => {
+              setCreateError(null);
+              setCreateModalOpen(true);
+            }}
             className="inline-flex items-center justify-center min-h-[36px] px-4 py-2 text-xs font-semibold rounded-[5px] bg-[#172030] text-[#FAF7F0] hover:bg-[#D64928] gap-1.5 transition-colors cursor-pointer self-start sm:self-auto"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Register Matter
@@ -181,7 +197,7 @@ export default function MattersPage() {
 
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-[#625B50] font-mono text-[10px] font-bold uppercase mr-1">Status:</span>
-            {["ALL", "ACTIVE", "IN_REVIEW", "COMPLETED", "ARCHIVED"].map((status) => (
+            {["ALL", "ACTIVE", "UNDER_REVIEW", "COMPLETED", "ARCHIVED"].map((status) => (
               <button
                 key={status}
                 type="button"
@@ -214,7 +230,10 @@ export default function MattersPage() {
             <p>No matters registered in this workspace matching current filter.</p>
             <button
               type="button"
-              onClick={() => setCreateModalOpen(true)}
+              onClick={() => {
+              setCreateError(null);
+              setCreateModalOpen(true);
+            }}
               className="inline-flex items-center min-h-[28px] text-[#1D4ED8] hover:underline font-semibold cursor-pointer"
             >
               Register your first matter &rarr;
@@ -531,11 +550,16 @@ export default function MattersPage() {
                         onChange={(e) => handleStatusUpdate(selectedMatterDetail.id, e.target.value)}
                         className="font-mono text-[11px] font-semibold px-2 py-1 min-h-[28px] rounded-[4px] border border-[#CBBFA7] bg-[#FFFDF9]"
                       >
-                        {["ACTIVE", "IN_REVIEW", "COMPLETED", "ARCHIVED"].map((st) => (
+                        {["ACTIVE", "UNDER_REVIEW", "COMPLETED", "ARCHIVED"].map((st) => (
                           <option key={st} value={st}>{st}</option>
                         ))}
                       </select>
                     </div>
+                    {detailError && (
+                      <div role="alert" className="p-2 bg-[#FCEAE5] border border-[#F1BCAE] rounded-[4px] text-[#9C2F16] text-[11px]">
+                        {detailError}
+                      </div>
+                    )}
                   </div>
 
                   {/* Linked Searches */}

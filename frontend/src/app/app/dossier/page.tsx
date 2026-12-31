@@ -41,11 +41,15 @@ export default function DossierStudioPage() {
   );
   const [excludedDocs, setExcludedDocs] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState(false);
+  const [dossierError, setDossierError] = useState<string | null>(null);
+  const detailSeqRef = React.useRef(0);
 
   const loadSearchDetail = async (id: string) => {
     if (!id) return;
+    const seq = ++detailSeqRef.current;
     setSelectedSearchId(id);
     setExcludedDocs({});
+    setDossierError(null);
     try {
       const base = getApiBaseUrl();
       const headers = getAuthHeaders();
@@ -53,17 +57,25 @@ export default function DossierStudioPage() {
         fetch(`${base}/api/v1/searches/${encodeURIComponent(id)}`, { headers }),
         fetch(`${base}/api/v1/searches/${encodeURIComponent(id)}/evidence`, { headers }),
       ]);
-      if (detailRes.ok) {
-        const detail = await detailRes.json();
-        setSearchDetail(detail);
-        if (detail.preamble) setMatterTitle(`Prior-Art Investigation: ${detail.preamble}`);
+      if (seq !== detailSeqRef.current) return;
+      if (!detailRes.ok) {
+        const err = await detailRes.json().catch(() => ({}));
+        setDossierError(err.detail || `Could not load search ${id.slice(0, 8)} (${detailRes.status}).`);
+        return;
       }
+      const detail = await detailRes.json();
+      setSearchDetail(detail);
+      setMatterTitle(
+        detail.preamble ? `Prior-Art Investigation: ${detail.preamble}` : "Prior-Art Research Dossier"
+      );
       if (evRes.ok) {
         const ev = await evRes.json();
         setEvidenceRows(Array.isArray(ev) ? ev : []);
       }
     } catch {
-      // safe
+      if (seq === detailSeqRef.current) {
+        setDossierError("Network error while loading investigation dossier.");
+      }
     }
   };
 
@@ -112,41 +124,54 @@ export default function DossierStudioPage() {
 
   const handleCopyMarkdown = async () => {
     if (!selectedSearchId) return;
+    setDossierError(null);
     try {
       const res = await fetch(
         `${getApiBaseUrl()}/api/v1/searches/${encodeURIComponent(selectedSearchId)}/export?format=markdown`,
         { headers: getAuthHeaders() }
       );
-      if (res.ok) {
-        const data = await res.json();
-        const headerBlock =
-          `# ${matterTitle}\n**Client**: ${clientName}\n**Prepared By**: ${preparedBy}\n\n` +
-          (counselNotes.trim() ? `## Executive Summary & Searcher Notes\n${counselNotes.trim()}\n\n` : "");
-        await navigator.clipboard.writeText(headerBlock + (data.report || ""));
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2200);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        setDossierError(err.detail || "Unable to generate Markdown export.");
+        return;
       }
+      const data = await res.json();
+      const headerBlock =
+        `# ${matterTitle}\n**Client**: ${clientName}\n**Prepared By**: ${preparedBy}\n\n` +
+        (counselNotes.trim() ? `## Executive Summary & Searcher Notes\n${counselNotes.trim()}\n\n` : "");
+      await navigator.clipboard.writeText(headerBlock + (data.report || ""));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
     } catch {
-      // silent
+      setDossierError("Could not copy Markdown dossier to clipboard.");
     }
   };
 
   const handleDownloadExport = async (format: "json" | "csv") => {
     if (!selectedSearchId) return;
-    const res = await fetch(
-      `${getApiBaseUrl()}/api/v1/searches/${encodeURIComponent(selectedSearchId)}/export?format=${format}`,
-      { headers: getAuthHeaders() }
-    );
-    if (!res.ok) return;
-    const content =
-      format === "json" ? JSON.stringify(await res.json(), null, 2) : await res.text();
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `Research_Dossier_${selectedSearchId.slice(0, 8)}.${format}`;
-    a.click();
-    URL.revokeObjectURL(url);
+    setDossierError(null);
+    try {
+      const res = await fetch(
+        `${getApiBaseUrl()}/api/v1/searches/${encodeURIComponent(selectedSearchId)}/export?format=${format}`,
+        { headers: getAuthHeaders() }
+      );
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        setDossierError(err.detail || `Failed to export ${format.toUpperCase()} dossier.`);
+        return;
+      }
+      const content =
+        format === "json" ? JSON.stringify(await res.json(), null, 2) : await res.text();
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Research_Dossier_${selectedSearchId.slice(0, 8)}.${format}`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setDossierError(`Network error while downloading ${format.toUpperCase()} export.`);
+    }
   };
 
   const getReviewTone = (status?: string) => {
@@ -203,6 +228,12 @@ export default function DossierStudioPage() {
           </button>
         </div>
       </div>
+
+      {dossierError && (
+        <div role="alert" className="p-3 bg-[#FCEAE5] border border-[#F1BCAE] rounded-[5px] text-xs text-[#9C2F16] no-print">
+          {dossierError}
+        </div>
+      )}
 
       {loading ? (
         <div className="surface-panel p-14 text-center text-xs text-[#6E6659]">

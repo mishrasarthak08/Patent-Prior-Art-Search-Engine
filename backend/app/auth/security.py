@@ -1,4 +1,5 @@
 import hashlib
+import secrets
 import uuid
 from datetime import datetime, timedelta
 from typing import Any
@@ -24,7 +25,7 @@ settings = get_settings()
 security_bearer = HTTPBearer(auto_error=False)
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
-JWT_SECRET_KEY = getattr(settings, "JWT_SECRET_KEY", "patent-engine-enterprise-secret-key-38491823901")
+JWT_SECRET_KEY = (getattr(settings, "JWT_SECRET_KEY", "") or "").strip() or secrets.token_urlsafe(32)
 JWT_ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 24 hours
 
@@ -57,21 +58,30 @@ def decode_access_token(token: str) -> dict[str, Any] | None:
         return None
 
 
+def _is_user_enabled(user: User | None) -> bool:
+    if not user:
+        return False
+    if not getattr(user, "is_active", True):
+        return False
+    status_val = str(getattr(user, "status", "ACTIVE") or "ACTIVE").upper()
+    return status_val not in {"SUSPENDED", "DELETED"}
+
+
 def get_current_user_flexible(
     bearer: HTTPAuthorizationCredentials | None = Security(security_bearer),
     api_key: str | None = Security(api_key_header),
     db: Session = Depends(get_db),
 ) -> User:
     """Enforces authentication: accepts either Bearer JWT token or X-API-Key."""
-    # 1. Check API Key header
-    if api_key and api_key == settings.API_KEY:
+    # 1. Check API Key header (only when explicitly configured)
+    if api_key and settings.API_KEY and api_key == settings.API_KEY:
         admin = (
             db.query(User).filter(User.email == "admin@patentsearchengine.com").first()
             or db.query(User).filter(User.email == "admin@veritas-ip.com").first()
             or db.query(User).first()
         )
-        if admin:
-            return admin
+        if _is_user_enabled(admin):
+            return admin  # type: ignore[return-value]
         return User(
             id="user-admin-engine",
             email="admin@patentsearchengine.com",
@@ -82,14 +92,16 @@ def get_current_user_flexible(
     # 2. Check Bearer token (JWT or API Key passed as Bearer)
     if bearer and bearer.credentials:
         token = bearer.credentials
-        if token == settings.API_KEY or token == settings.API_AUTH_TOKEN:
+        if (settings.API_KEY and token == settings.API_KEY) or (
+            settings.API_AUTH_TOKEN and token == settings.API_AUTH_TOKEN
+        ):
             admin = (
                 db.query(User).filter(User.email == "admin@patentsearchengine.com").first()
                 or db.query(User).filter(User.email == "admin@veritas-ip.com").first()
                 or db.query(User).first()
             )
-            if admin:
-                return admin
+            if _is_user_enabled(admin):
+                return admin  # type: ignore[return-value]
             return User(
                 id="user-admin-engine",
                 email="admin@patentsearchengine.com",
@@ -100,8 +112,8 @@ def get_current_user_flexible(
         payload = decode_access_token(token)
         if payload and "sub" in payload:
             user = db.query(User).filter(User.email == str(payload["sub"])).first()
-            if user:
-                return user
+            if _is_user_enabled(user):
+                return user  # type: ignore[return-value]
 
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -274,7 +286,7 @@ def get_active_workspace(
         new_personal_id = f"ws-personal-{user.id[:8]}"
         new_ws = Workspace(
             id=new_personal_id,
-            org_id=user.org_id,
+            org_id=None,
             name=f"{user.full_name}'s Research Workspace",
             description="Private personal patent research workbench.",
             workspace_type="PERSONAL",

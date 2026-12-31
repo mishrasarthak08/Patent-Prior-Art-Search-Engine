@@ -29,8 +29,9 @@ export function TeamManagementPanel() {
   const [loading, setLoading] = useState(true);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState("attorney");
+  const [inviteRole, setInviteRole] = useState("ATTORNEY");
   const [inviteStatus, setInviteStatus] = useState<string | null>(null);
+  const [inviteErrorMsg, setInviteErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const fetchTeamData = async () => {
@@ -61,11 +62,12 @@ export function TeamManagementPanel() {
     e.preventDefault();
     setIsSubmitting(true);
     setInviteStatus(null);
+    setInviteErrorMsg(null);
     try {
       const res = await fetch(`${getApiBaseUrl()}/api/v1/organization/invite`, {
         method: "POST",
         headers: getAuthHeaders(),
-        body: JSON.stringify({ email: inviteEmail, role: inviteRole }),
+        body: JSON.stringify({ email: inviteEmail, role: inviteRole.toUpperCase() }),
       });
       if (res.ok) {
         setInviteStatus("success");
@@ -76,9 +78,12 @@ export function TeamManagementPanel() {
           fetchTeamData();
         }, 1100);
       } else {
+        const err = await res.json().catch(() => ({}));
+        setInviteErrorMsg(err.detail || "Could not invite user. Verify seat limits or email format.");
         setInviteStatus("error");
       }
     } catch {
+      setInviteErrorMsg("Network error while sending workspace invitation.");
       setInviteStatus("error");
     } finally {
       setIsSubmitting(false);
@@ -230,9 +235,11 @@ export function TeamManagementPanel() {
                     onChange={(e) => setInviteRole(e.target.value)}
                     className="w-full rounded-[5px] border border-[#CBBFA7] bg-[#F6F1E7] p-2 text-xs text-[#161412]"
                   >
-                    <option value="attorney">Patent Attorney / Agent</option>
-                    <option value="researcher">Technical Searcher</option>
-                    <option value="admin">Workspace Administrator</option>
+                    <option value="ATTORNEY">Patent Attorney / Agent</option>
+                    <option value="RESEARCHER">Technical Searcher</option>
+                    <option value="REVIEWER">Evidence Reviewer</option>
+                    <option value="VIEWER">Read-Only Observer</option>
+                    <option value="ADMIN">Workspace Administrator</option>
                   </select>
                 </div>
 
@@ -242,8 +249,8 @@ export function TeamManagementPanel() {
                   </div>
                 )}
                 {inviteStatus === "error" && (
-                  <div className="p-2.5 bg-[#FCECE6] border border-[#F2BAA8] rounded-[5px] text-[#9C2E14]">
-                    Could not invite user. Verify seat limits or email format.
+                  <div role="alert" className="p-2.5 bg-[#FCECE6] border border-[#F2BAA8] rounded-[5px] text-[#9C2E14]">
+                    {inviteErrorMsg || "Could not invite user. Verify seat limits or email format."}
                   </div>
                 )}
 

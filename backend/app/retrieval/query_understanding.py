@@ -1,4 +1,5 @@
 import concurrent.futures
+import contextvars
 import json
 import logging
 import re
@@ -8,6 +9,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from backend.app.config import settings
+from backend.app.privacy.confidentiality import is_confidential_active
 from backend.app.schemas import ClaimElement, DecomposedClaim
 from backend.app.utils.key_manager import get_all_keys, get_current_api_key, rotate_api_key
 
@@ -199,7 +201,7 @@ class QueryUnderstandingPipeline:
         )
 
     def decompose_claim(self, raw_claim: str, max_retries: int = 1) -> DecomposedClaim:
-        if settings.CONFIDENTIAL_MODE or not self.llm:
+        if is_confidential_active() or not self.llm:
             logger.info(
                 "Executing zero-egress in-process heuristic decomposition (Confidential Mode active or LLM offline)."
             )
@@ -280,7 +282,7 @@ class QueryUnderstandingPipeline:
         return fallback_res
 
     def generate_hyde_for_element(self, element: ClaimElement) -> str:
-        if not self.hyde_llm:
+        if is_confidential_active() or not self.hyde_llm:
             return f"Technical disclosure of {element.text} with physical structural configuration."
 
         prompt = ChatPromptTemplate.from_template(HYDE_PROMPT)
@@ -296,12 +298,14 @@ class QueryUnderstandingPipeline:
         decomposed = self.decompose_claim(raw_claim)
         logger.info(f"Decomposed claim into {len(decomposed.elements)} elements.")
 
-        # Parallel HyDE generation across elements
+        # Parallel HyDE generation across elements (propagating ContextVars cleanly)
         def attach_hyde(elem: ClaimElement):
             elem.hyde_passage = self.generate_hyde_for_element(elem)
 
         executor = concurrent.futures.ThreadPoolExecutor(max_workers=min(len(decomposed.elements), 4))
-        futures = [executor.submit(attach_hyde, elem) for elem in decomposed.elements]
+        futures = [
+            executor.submit(contextvars.copy_context().run, attach_hyde, elem) for elem in decomposed.elements
+        ]
         try:
             concurrent.futures.wait(futures, timeout=20.0)
         finally:

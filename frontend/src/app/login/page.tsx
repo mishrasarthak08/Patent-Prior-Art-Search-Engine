@@ -43,7 +43,14 @@ export default function LoginPage() {
 
       const data = await res.json();
       setAuthSession(data.access_token, data.user);
-      router.push("/app");
+      let nextTarget = "/app";
+      if (typeof window !== "undefined") {
+        const nextParam = new URLSearchParams(window.location.search).get("next");
+        if (nextParam && nextParam.startsWith("/app") && !nextParam.startsWith("//")) {
+          nextTarget = nextParam;
+        }
+      }
+      router.push(nextTarget);
     } catch (err: any) {
       setError(err.message || "Login failed");
     } finally {

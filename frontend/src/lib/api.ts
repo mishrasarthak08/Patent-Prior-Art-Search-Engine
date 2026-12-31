@@ -57,11 +57,11 @@ export function setActiveWorkspaceId(workspaceId: string) {
   window.dispatchEvent(new Event("patent_workspace_changed"));
 }
 
-export function setAuthSession(token: string, user: Record<string, any>) {
+export function setAuthSession(token: string, user: Record<string, any>, preserveWorkspace = false) {
   if (typeof window === "undefined") return;
   localStorage.setItem("patent_token", token);
   localStorage.setItem("patent_user", JSON.stringify(user));
-  if (user.default_workspace_id) {
+  if (user.default_workspace_id && (!preserveWorkspace || !getActiveWorkspaceId())) {
     localStorage.setItem("patent_active_workspace_id", user.default_workspace_id);
   }
 }
@@ -90,8 +90,8 @@ export function getAuthHeaders(): Record<string, string> {
   const token = getStoredToken();
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
-  } else {
-    headers["X-API-Key"] = process.env.NEXT_PUBLIC_APP_API_KEY || "dev_key";
+  } else if (process.env.NEXT_PUBLIC_APP_API_KEY) {
+    headers["X-API-Key"] = process.env.NEXT_PUBLIC_APP_API_KEY;
   }
   const workspaceId = getActiveWorkspaceId();
   if (workspaceId) {
@@ -101,6 +101,21 @@ export function getAuthHeaders(): Record<string, string> {
     headers["X-Confidential-Mode"] = "true";
   }
   return headers;
+}
+
+export function notifySessionExpired() {
+  if (typeof window === "undefined") return;
+  clearAuthSession();
+  window.dispatchEvent(new Event("patent_session_expired"));
+}
+
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
 }
 
 export async function fetchApi<T = any>(endpoint: string, options: RequestInit = {}): Promise<T> {
@@ -118,6 +133,10 @@ export async function fetchApi<T = any>(endpoint: string, options: RequestInit =
     headers: mergedHeaders,
   });
 
+  if (response.status === 401) {
+    notifySessionExpired();
+  }
+
   if (!response.ok) {
     let errorDetail = `Request failed with status ${response.status}`;
     try {
@@ -128,7 +147,7 @@ export async function fetchApi<T = any>(endpoint: string, options: RequestInit =
     } catch {
       // Body not JSON
     }
-    throw new Error(errorDetail);
+    throw new ApiError(errorDetail, response.status);
   }
 
   // Handle empty responses

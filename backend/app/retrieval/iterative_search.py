@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.db.models import PatentDocument
 from backend.app.db.session import SessionLocal
+from backend.app.privacy.confidentiality import is_confidential_active
 from backend.app.retrieval.bm25_retriever import BM25Retriever
 from backend.app.retrieval.dense_retriever import HydeDenseRetriever
 from backend.app.retrieval.evidence_analyzer import EvidenceAnalyzer
@@ -156,16 +157,17 @@ class IterativeSearchEngine:
                 )
 
             # -------------------------------------------------------------
-            # Strategy 4: Dense Vector / HyDE Retrieval
+            # Strategy 4: Dense Vector / HyDE Retrieval (Bypassed in Confidential Mode)
             # -------------------------------------------------------------
             dense_docs = []
-            for element in decomposed_claim.elements:
-                q = element.hyde_passage or element.text
-                d_hits = self.dense_retriever.search(q, k=10, filters=filters)
-                for dh in d_hits:
-                    if element.element_id not in dh.matched_elements:
-                        dh.matched_elements.append(element.element_id)
-                dense_docs.extend(d_hits)
+            if not is_confidential_active():
+                for element in decomposed_claim.elements:
+                    q = element.hyde_passage or element.text
+                    d_hits = self.dense_retriever.search(q, k=10, filters=filters)
+                    for dh in d_hits:
+                        if element.element_id not in dh.matched_elements:
+                            dh.matched_elements.append(element.element_id)
+                    dense_docs.extend(d_hits)
 
             if dense_docs:
                 retrieved_pools.append(dense_docs)
@@ -191,9 +193,13 @@ class IterativeSearchEngine:
                 best_confidence = 0.0
                 best_doc = None
 
-                # Test support against top candidate docs in database
+                # Test support against top candidate docs in database (VERIFIED only)
                 for cand in top_candidates:
-                    doc_obj = db.query(PatentDocument).filter(PatentDocument.id == cand.doc_id).first()
+                    doc_obj = (
+                        db.query(PatentDocument)
+                        .filter(PatentDocument.id == cand.doc_id, PatentDocument.verification_status == "VERIFIED")
+                        .first()
+                    )
                     if not doc_obj:
                         continue
                     full_doc_text = (
@@ -283,7 +289,11 @@ class IterativeSearchEngine:
             graph_expansion_docs: list[RetrievedDocument] = []
 
             for cand in top_candidates[:4]:
-                doc_entity = db.query(PatentDocument).filter(PatentDocument.id == cand.doc_id).first()
+                doc_entity = (
+                    db.query(PatentDocument)
+                    .filter(PatentDocument.id == cand.doc_id, PatentDocument.verification_status == "VERIFIED")
+                    .first()
+                )
                 if not doc_entity:
                     continue
 
@@ -291,7 +301,11 @@ class IterativeSearchEngine:
                 if doc_entity.family_id:
                     fams = (
                         db.query(PatentDocument)
-                        .filter(PatentDocument.family_id == doc_entity.family_id, PatentDocument.id != doc_entity.id)
+                        .filter(
+                            PatentDocument.family_id == doc_entity.family_id,
+                            PatentDocument.id != doc_entity.id,
+                            PatentDocument.verification_status == "VERIFIED",
+                        )
                         .all()
                     )
                     for fm in fams:
@@ -318,7 +332,11 @@ class IterativeSearchEngine:
                 # Add cited documents
                 raw_citations = cast(list[str], doc_entity.citations or [])
                 for cited_id in raw_citations[:3]:
-                    cited_doc = db.query(PatentDocument).filter(PatentDocument.id == cited_id).first()
+                    cited_doc = (
+                        db.query(PatentDocument)
+                        .filter(PatentDocument.id == cited_id, PatentDocument.verification_status == "VERIFIED")
+                        .first()
+                    )
                     if cited_doc:
                         citation_leads.append(str(cited_doc.id))
                         cd_cpc = cast(list[str], cited_doc.cpc_codes or [])

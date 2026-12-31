@@ -80,19 +80,27 @@ export default function PatentExplorerStudioPage() {
   const [coverage, setCoverage] = useState<any | null>(null);
   const [loadingCoverage, setLoadingCoverage] = useState(false);
 
-  const handleExplore = async (overrideQuery?: string, overrideCpc?: string) => {
+  const exploreReqSeq = React.useRef(0);
+  const docReqSeq = React.useRef(0);
+  const graphReqSeq = React.useRef(0);
+  const [docError, setDocError] = useState<string | null>(null);
+
+  const handleExplore = async (overrideQuery?: string, overrideCpc?: string, overrideAssignee?: string) => {
+    const seq = ++exploreReqSeq.current;
     setLoadingList(true);
     const params = new URLSearchParams();
     const qVal = overrideQuery !== undefined ? overrideQuery : query;
     const cpcVal = overrideCpc !== undefined ? overrideCpc : cpc;
+    const assigneeVal = overrideAssignee !== undefined ? overrideAssignee : assignee;
     if (qVal.trim()) params.append("q", qVal.trim());
     if (cpcVal.trim()) params.append("cpc", cpcVal.trim());
-    if (assignee.trim()) params.append("assignee", assignee.trim());
+    if (assigneeVal.trim()) params.append("assignee", assigneeVal.trim());
 
     try {
       const res = await fetch(`${getApiBaseUrl()}/api/v1/patents/explore?${params.toString()}`, {
         headers: getAuthHeaders(),
       });
+      if (seq !== exploreReqSeq.current) return;
       const data = res.ok ? await res.json() : [];
       if (Array.isArray(data)) {
         setPatents(data);
@@ -103,35 +111,43 @@ export default function PatentExplorerStudioPage() {
     } catch {
       // keep safe state
     } finally {
-      setLoadingList(false);
+      if (seq === exploreReqSeq.current) setLoadingList(false);
     }
   };
 
   const loadDocument = async (docId: string) => {
+    const seq = ++docReqSeq.current;
     setSelectedPatentId(docId);
     setGraphPatentId(docId);
     setLoadingDoc(true);
+    setDocError(null);
     try {
       const res = await fetch(`${getApiBaseUrl()}/api/v1/documents/${encodeURIComponent(docId)}`, {
         headers: getAuthHeaders(),
       });
+      if (seq !== docReqSeq.current) return;
       if (res.ok) {
         setFullDoc(await res.json());
+      } else {
+        setDocError(`Patent document ${docId} could not be loaded (${res.status}).`);
       }
     } catch (e) {
+      if (seq === docReqSeq.current) setDocError("Network error while loading patent document.");
       console.error(e);
     } finally {
-      setLoadingDoc(false);
+      if (seq === docReqSeq.current) setLoadingDoc(false);
     }
   };
 
   const fetchGraph = async (docId: string) => {
+    const seq = ++graphReqSeq.current;
     setLoadingGraph(true);
     setGraphError(null);
     try {
       const res = await fetch(`${getApiBaseUrl()}/api/v1/patents/${encodeURIComponent(docId)}/graph`, {
         headers: getAuthHeaders(),
       });
+      if (seq !== graphReqSeq.current) return;
       if (!res.ok) throw new Error(`Patent graph unavailable for ${docId}`);
       const data = await res.json();
       const centerX = 360;
@@ -478,7 +494,7 @@ export default function PatentExplorerStudioPage() {
                       setQuery("");
                       setCpc("");
                       setAssignee("");
-                      handleExplore("", "");
+                      handleExplore("", "", "");
                     }}
                     className="inline-flex items-center min-h-[28px] text-[#1D4ED8] hover:underline font-semibold cursor-pointer"
                   >
@@ -554,7 +570,7 @@ export default function PatentExplorerStudioPage() {
                   type="button"
                   onClick={() => {
                     setGraphPatentId(fullDoc.id || fullDoc.publication_number);
-                    setStudioTab("graph");
+                    switchStudioTab("graph");
                   }}
                   className="inline-flex items-center min-h-[28px] px-1 text-[11px] font-mono text-[#5C3B9E] hover:underline font-semibold gap-1 cursor-pointer"
                 >
@@ -562,6 +578,11 @@ export default function PatentExplorerStudioPage() {
                 </button>
               )}
             </div>
+            {docError && (
+              <div role="alert" className="p-3 bg-[#FCEAE5] border border-[#F1BCAE] rounded-[5px] text-xs text-[#9C2F16]">
+                {docError}
+              </div>
+            )}
 
             {loadingDoc ? (
               <div className="p-16 text-center text-xs text-[#6E6659] surface-panel">
@@ -1081,8 +1102,10 @@ export default function PatentExplorerStudioPage() {
                       onClick={() => {
                         const kw = sec.sector.split(" ")[0];
                         setQuery(kw);
+                        setCpc("");
+                        setAssignee("");
                         switchStudioTab("reader");
-                        handleExplore(kw, "");
+                        handleExplore(kw, "", "");
                       }}
                       className="text-left p-3 rounded-[5px] border border-[#E1D7C4] bg-[#F6F1E7] hover:border-[#D64928] hover:bg-[#FFFDF9] transition-colors cursor-pointer"
                     >

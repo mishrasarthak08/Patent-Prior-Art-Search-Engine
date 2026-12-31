@@ -15,6 +15,7 @@ from qdrant_client.http.models import (
 )
 
 from backend.app.config import settings
+from backend.app.privacy.confidentiality import is_confidential_active
 from backend.app.schemas import RetrievedDocument, SearchFilterParams
 from backend.app.utils.key_manager import get_all_keys, get_current_api_key, rotate_api_key
 
@@ -63,10 +64,11 @@ class DenseRetriever:
             self.embeddings = None
 
     def _build_qdrant_filter(self, filters: SearchFilterParams | None) -> Filter | None:
+        must_conditions: list[Condition] = [
+            FieldCondition(key="verification_status", match=MatchValue(value="VERIFIED")),
+        ]
         if not filters:
-            return None
-
-        must_conditions: list[Condition] = []
+            return Filter(must=must_conditions)
 
         if filters.cpc_codes:
             must_conditions.append(FieldCondition(key="cpc_codes", match=MatchAny(any=filters.cpc_codes)))
@@ -85,7 +87,7 @@ class DenseRetriever:
         return Filter(must=must_conditions) if must_conditions else None
 
     def search(self, query: str, k: int = 15, filters: SearchFilterParams | None = None) -> list[RetrievedDocument]:
-        if settings.CONFIDENTIAL_MODE:
+        if is_confidential_active():
             logger.info("Dense retrieval disabled in Confidential Mode to guarantee zero external egress.")
             return []
 

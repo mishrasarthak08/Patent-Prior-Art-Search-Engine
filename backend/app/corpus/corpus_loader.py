@@ -67,7 +67,18 @@ def seed_corpus_and_database(db: Session | None = None) -> int:
         count = 0
         parquet_rows = []
 
+        # Preserve a recoverable snapshot of the legacy corpus before quarantining
+        quarantine_dir = os.path.join("data", "quarantine")
+        os.makedirs(quarantine_dir, exist_ok=True)
+        snapshot_path = os.path.join(quarantine_dir, "legacy_corpus_snapshot.json")
+        if not os.path.exists(snapshot_path):
+            import json
+
+            with open(snapshot_path, "w", encoding="utf-8") as sf:
+                json.dump(CURATED_PATENT_CORPUS, sf, indent=2, default=str)
+
         for p_data in CURATED_PATENT_CORPUS:
+            status = str(p_data.get("verification_status") or "QUARANTINED").upper()
             existing = db.query(PatentDocument).filter(PatentDocument.id == p_data["id"]).first()
             if not existing:
                 doc = PatentDocument(
@@ -87,10 +98,13 @@ def seed_corpus_and_database(db: Session | None = None) -> int:
                     inventors=p_data["inventors"],
                     citations=p_data["citations"],
                     source_url=p_data["source_url"],
+                    verification_status=status,
                     created_at=datetime.datetime.utcnow(),
                 )
                 db.add(doc)
                 count += 1
+            elif getattr(existing, "verification_status", None) != status and status == "QUARANTINED":
+                existing.verification_status = "QUARANTINED"
 
             parquet_rows.append(
                 {

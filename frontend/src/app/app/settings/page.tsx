@@ -23,12 +23,13 @@ export default function SettingsGovernancePage() {
   const [technicalDomain, setTechnicalDomain] = useState("Energy & Solid-State Chemistry");
   const [jurisdictions, setJurisdictions] = useState<string[]>(["US", "EP"]);
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     setConfidentialMode(isConfidentialMode());
     const user = getStoredUser();
-    const role = user?.role || "ATTORNEY";
+    const role = (user?.role || "ATTORNEY").toUpperCase();
     setIsAdminOrOwner(role === "OWNER" || role === "ADMIN");
 
     if (user?.preferences) {
@@ -58,6 +59,8 @@ export default function SettingsGovernancePage() {
 
   const handleSave = async () => {
     setSaving(true);
+    setSaveError(null);
+    setSavedSuccess(false);
     setStoredConfidentialMode(confidentialMode);
     if (typeof window !== "undefined") {
       window.dispatchEvent(new Event("patent_confidential_changed"));
@@ -73,26 +76,33 @@ export default function SettingsGovernancePage() {
           default_search_mode: "hybrid",
         }),
       });
-      if (res.ok) {
-        const updatedUser = await res.json();
-        const token = getStoredToken();
-        if (token) setAuthSession(token, updatedUser);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || `Preferences sync failed (${res.status}).`);
       }
-    } catch {
-      // keep local confidential mode saved cleanly
-    } finally {
-      setSaving(false);
+      const updatedUser = await res.json();
+      const token = getStoredToken();
+      if (token) setAuthSession(token, updatedUser, true);
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 2400);
+    } catch (e: any) {
+      setSaveError(e?.message || "Failed to save workspace preferences.");
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleExportTakeout = async () => {
+    setSaveError(null);
     try {
       const res = await fetch(`${getApiBaseUrl()}/api/v1/user/export-data`, {
         headers: getAuthHeaders(),
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        setSaveError(err.detail || `Data export failed (${res.status}).`);
+        return;
+      }
       const data = await res.json();
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -101,8 +111,8 @@ export default function SettingsGovernancePage() {
       a.download = `patent_research_takeout_${new Date().toISOString().split("T")[0]}.json`;
       a.click();
       URL.revokeObjectURL(url);
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      setSaveError(e?.message || "Network error exporting practitioner takeout archive.");
     }
   };
 
@@ -182,6 +192,15 @@ export default function SettingsGovernancePage() {
 
       {activeTab === "general" && (
         <div className="space-y-6">
+          {saveError && (
+            <div
+              role="alert"
+              className="p-3 bg-[#FCEAE5] border border-[#F1BCAE] rounded-[5px] text-xs text-[#9C2F16] font-medium"
+            >
+              {saveError}
+            </div>
+          )}
+
           {savedSuccess && (
             <div
               role="status"

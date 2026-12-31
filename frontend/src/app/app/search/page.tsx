@@ -81,6 +81,9 @@ export default function PriorArtSearchPage() {
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [exportFormat, setExportFormat] = useState<"markdown" | "html" | "csv" | "json">("markdown");
   const [exportContent, setExportContent] = useState<string | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  const searchAbortRef = React.useRef<AbortController | null>(null);
 
   const SEARCH_STEPS = [
     "Parsing claim preamble & atomic limitations",
@@ -98,18 +101,30 @@ export default function PriorArtSearchPage() {
     return () => clearInterval(interval);
   }, [loading]);
 
-  // Load workspace matters & inspect query params (?claim=, ?matter_id=, ?search_id=)
+  // Reset annotation form state whenever the inspected candidate document changes
   useEffect(() => {
-    setConfMode(isConfidentialMode());
+    setAnnotationNotes("");
+    setAnnotationStatus("RELEVANT");
+    setAnnotationSuccess(false);
+    setAnnotationError(null);
+    setBookmarkError(null);
+  }, [selectedDocId]);
+
+  const loadMatters = () => {
     const baseUrl = getApiBaseUrl();
     const headers = getAuthHeaders();
-
     fetch(`${baseUrl}/api/v1/matters`, { headers })
       .then((r) => (r.ok ? r.json() : []))
       .then((data) => {
         if (Array.isArray(data)) setMatters(data);
       })
       .catch(() => {});
+  };
+
+  // Load workspace matters & inspect query params (?claim=, ?matter_id=, ?search_id=)
+  useEffect(() => {
+    setConfMode(isConfidentialMode());
+    loadMatters();
 
     if (typeof window !== "undefined") {
       const urlParams = new URLSearchParams(window.location.search);
@@ -123,15 +138,32 @@ export default function PriorArtSearchPage() {
         restoreSavedSearch(searchIdParam);
       }
     }
+
+    const handleWsChange = () => {
+      setSelectedMatter("");
+      loadMatters();
+    };
+    window.addEventListener("patent_workspace_changed", handleWsChange);
+    return () => {
+      window.removeEventListener("patent_workspace_changed", handleWsChange);
+      searchAbortRef.current?.abort();
+    };
   }, []);
 
   const restoreSavedSearch = async (searchId: string) => {
+    searchAbortRef.current?.abort();
+    const controller = new AbortController();
+    searchAbortRef.current = controller;
+
     setLoading(true);
     setError(null);
     try {
       const baseUrl = getApiBaseUrl();
       const headers = getAuthHeaders();
-      const res = await fetch(`${baseUrl}/api/v1/searches/${encodeURIComponent(searchId)}`, { headers });
+      const res = await fetch(`${baseUrl}/api/v1/searches/${encodeURIComponent(searchId)}`, {
+        headers,
+        signal: controller.signal,
+      });
       if (!res.ok) throw new Error("Could not load saved search execution");
       const data = await res.json();
       setClaimText(data.raw_claim || "");
@@ -154,9 +186,12 @@ export default function PriorArtSearchPage() {
         setSelectedDocId(normalized.candidates[0].doc_id);
       }
     } catch (err: any) {
+      if (err?.name === "AbortError") return;
       setError(err.message || "Failed to load saved search");
     } finally {
-      setLoading(false);
+      if (searchAbortRef.current === controller) {
+        setLoading(false);
+      }
     }
   };
 
@@ -164,9 +199,14 @@ export default function PriorArtSearchPage() {
     if (e) e.preventDefault();
     if (!claimText.trim()) return;
 
+    searchAbortRef.current?.abort();
+    const controller = new AbortController();
+    searchAbortRef.current = controller;
+
     setLoading(true);
     setError(null);
     setSearchResponse(null);
+    setSelectedDocId(null);
     setHighlightedElementId(null);
     setCompareSelection([]);
 
@@ -195,6 +235,7 @@ export default function PriorArtSearchPage() {
         method: "POST",
         headers,
         body: JSON.stringify(payload),
+        signal: controller.signal,
       });
 
       if (!res.ok) {
@@ -214,9 +255,12 @@ export default function PriorArtSearchPage() {
         setSelectedDocId(data.candidates[0].doc_id);
       }
     } catch (err: any) {
+      if (err?.name === "AbortError") return;
       setError(err.message || "Failed to execute prior-art retrieval");
     } finally {
-      setLoading(false);
+      if (searchAbortRef.current === controller) {
+        setLoading(false);
+      }
     }
   };
 
@@ -292,6 +336,7 @@ export default function PriorArtSearchPage() {
     setExportFormat(format);
     setExportModalOpen(true);
     setExportContent(null);
+    setExportError(null);
 
     try {
       const headers = getAuthHeaders();
@@ -302,16 +347,18 @@ export default function PriorArtSearchPage() {
         { headers }
       );
 
-      if (res.ok) {
-        if (format === "html" || format === "csv") {
-          setExportContent(await res.text());
-        } else {
-          const data = await res.json();
-          setExportContent(typeof data.report === "string" ? data.report : JSON.stringify(data, null, 2));
-        }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || `Export failed with status ${res.status}`);
       }
-    } catch (e) {
-      console.error(e);
+      if (format === "html" || format === "csv") {
+        setExportContent(await res.text());
+      } else {
+        const data = await res.json();
+        setExportContent(typeof data.report === "string" ? data.report : JSON.stringify(data, null, 2));
+      }
+    } catch (e: any) {
+      setExportError(e?.message || "Failed to compile research export.");
     }
   };
 
@@ -998,13 +1045,18 @@ export default function PriorArtSearchPage() {
               </div>
 
               <div className="h-64 overflow-y-auto border border-[#E1D7C4] bg-[#F6F1E7] p-3 rounded-[5px] font-mono text-[11px] text-[#161412] whitespace-pre-wrap">
-                {exportContent || "Compiling research export…"}
+                {exportError ? (
+                  <span className="text-[#9C2F16]">{exportError}</span>
+                ) : (
+                  exportContent || "Compiling research export…"
+                )}
               </div>
 
               <div className="flex items-center justify-between text-xs pt-2">
                 <span className="text-[#625B50] font-mono text-[11px]">Includes statutory non-advice notice</span>
                 <button
                   type="button"
+                  disabled={!exportContent}
                   onClick={() => {
                     if (!exportContent) return;
                     const blob = new Blob([exportContent], { type: "text/plain;charset=utf-8" });
@@ -1013,8 +1065,9 @@ export default function PriorArtSearchPage() {
                     a.href = url;
                     a.download = `Prior_Art_Dossier_${searchResponse?.search_id || "search"}.${exportFormat === "markdown" ? "md" : exportFormat}`;
                     a.click();
+                    URL.revokeObjectURL(url);
                   }}
-                  className="inline-flex items-center min-h-[32px] px-4 py-1.5 bg-[#1D4ED8] text-[#FAF7F0] rounded-[5px] text-xs font-semibold hover:bg-[#163EAB] transition-colors cursor-pointer"
+                  className="inline-flex items-center min-h-[32px] px-4 py-1.5 bg-[#1D4ED8] text-[#FAF7F0] rounded-[5px] text-xs font-semibold hover:bg-[#163EAB] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   Download {exportFormat.toUpperCase()}
                 </button>

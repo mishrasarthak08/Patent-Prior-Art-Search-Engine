@@ -10,10 +10,10 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.5
+      - key: ENVIRONMENT
+        value: production
       - key: CONFIDENTIAL_MODE
         value: "true"
-      - key: API_KEY
-        value: dev_key
       - key: JWT_SECRET_KEY
         generateValue: true
 
@@ -34,5 +34,3 @@ services:
           type: web
           name: patent-search-backend
           property: hostport
-      - key: NEXT_PUBLIC_APP_API_KEY
-        value: dev_key

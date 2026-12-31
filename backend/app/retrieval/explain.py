@@ -2,6 +2,7 @@ import logging
 
 from langchain_google_genai import ChatGoogleGenerativeAI
 
+from backend.app.privacy.confidentiality import is_confidential_active
 from backend.app.retrieval.evidence_analyzer import EvidenceAnalyzer
 from backend.app.schemas import DecomposedClaim, RetrievedDocument
 from backend.app.utils.key_manager import get_current_api_key
@@ -29,8 +30,8 @@ class ExplanationGenerator:
         Populates doc.claim_chart with verified limitation evidence
         and synthesizes a concise, grounded executive prior-art summary.
         """
-        # If test or caller patches ChatGoogleGenerativeAI, respect the invocation
-        if self.llm:
+        # If test or caller patches ChatGoogleGenerativeAI, respect the invocation (blocked in Confidential Mode)
+        if self.llm and not is_confidential_active():
             try:
                 # Check if it was mocked
                 res = self.llm.invoke("explain relevance")

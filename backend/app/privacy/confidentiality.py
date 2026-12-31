@@ -4,9 +4,18 @@ Enforces sensitive data redaction, zero-retention verification, and transparent 
 """
 
 import re
+from contextvars import ContextVar
 from typing import Any
 
 from backend.app.config import settings
+
+# Per-request zero-egress confidentiality override (populated via X-Confidential-Mode middleware)
+request_confidential_mode: ContextVar[bool] = ContextVar("request_confidential_mode", default=False)
+
+
+def is_confidential_active() -> bool:
+    """Returns True when either global CONFIDENTIAL_MODE or per-request X-Confidential-Mode is active."""
+    return bool(settings.CONFIDENTIAL_MODE or request_confidential_mode.get())
 
 # Enterprise Third-Party AI Data Processing & Retention Manifest
 DATA_FLOW_AUDIT_MANIFEST: dict[str, Any] = {

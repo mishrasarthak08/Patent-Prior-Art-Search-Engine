@@ -1,10 +1,12 @@
 import concurrent.futures
+import contextvars
 import time
-from typing import Annotated, TypedDict
+from typing import Annotated, NotRequired, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
 from backend.app.logger import get_logger
+from backend.app.privacy.confidentiality import is_confidential_active, request_confidential_mode
 from backend.app.retrieval.bm25_retriever import BM25Retriever
 from backend.app.retrieval.dense_retriever import HydeDenseRetriever
 from backend.app.retrieval.explain import ExplanationGenerator
@@ -25,6 +27,7 @@ def dict_merge(a: dict, b: dict) -> dict:
 class GraphState(TypedDict):
     raw_claim: str
     filters: SearchFilterParams | None
+    confidential_mode: NotRequired[bool]
     decomposed_claim: DecomposedClaim
     bm25_results: list[RetrievedDocument]
     dense_results: list[RetrievedDocument]
@@ -45,7 +48,11 @@ explanation_generator = ExplanationGenerator()
 def decompose_and_hyde(state: GraphState):
     start_t = time.time()
     logger.info("Graph node: decompose_and_hyde")
-    claim = qu_pipeline.process_claim(state["raw_claim"])
+    tok = request_confidential_mode.set(bool(state.get("confidential_mode", request_confidential_mode.get())))
+    try:
+        claim = qu_pipeline.process_claim(state["raw_claim"])
+    finally:
+        request_confidential_mode.reset(tok)
     elapsed = round((time.time() - start_t) * 1000, 2)
 
     status = dict(state.get("stage_status") or {})
@@ -92,11 +99,25 @@ def retrieve_bm25(state: GraphState):
 def retrieve_dense(state: GraphState):
     start_t = time.time()
     logger.info("Graph node: retrieve_dense")
+    tok = request_confidential_mode.set(bool(state.get("confidential_mode", request_confidential_mode.get())))
     filters = state.get("filters")
     elements = state["decomposed_claim"].elements
 
     results: list[RetrievedDocument] = []
     status_val = "EXECUTED"
+
+    if is_confidential_active():
+        elapsed = round((time.time() - start_t) * 1000, 2)
+        status = dict(state.get("stage_status") or {})
+        status["dense"] = "SKIPPED_CONFIDENTIAL"
+        latencies = dict(state.get("stage_latencies") or {})
+        latencies["dense_ms"] = elapsed
+        request_confidential_mode.reset(tok)
+        return {
+            "dense_results": [],
+            "stage_status": status,
+            "stage_latencies": latencies,
+        }
 
     def fetch_dense_for_element(element):
         query = element.hyde_passage if element.hyde_passage else element.text
@@ -108,7 +129,9 @@ def retrieve_dense(state: GraphState):
 
     try:
         executor = concurrent.futures.ThreadPoolExecutor(max_workers=min(len(elements) or 1, 4))
-        futures = [executor.submit(fetch_dense_for_element, element) for element in elements]
+        futures = [
+            executor.submit(contextvars.copy_context().run, fetch_dense_for_element, element) for element in elements
+        ]
         for future in concurrent.futures.as_completed(futures, timeout=20.0):
             try:
                 results.extend(future.result())
@@ -118,6 +141,8 @@ def retrieve_dense(state: GraphState):
     except Exception as e:
         logger.warning(f"Dense search general exception: {e}")
         status_val = "DEGRADED"
+    finally:
+        request_confidential_mode.reset(tok)
 
     elapsed = round((time.time() - start_t) * 1000, 2)
     status = dict(state.get("stage_status") or {})
@@ -160,7 +185,7 @@ def rerank(state: GraphState):
     logger.info("Graph node: rerank")
     query = state["raw_claim"]
     candidates = state.get("fused_results", [])
-
+    tok = request_confidential_mode.set(bool(state.get("confidential_mode", request_confidential_mode.get())))
     try:
         reranked = reranker.rerank(query, candidates, top_n=10)
         status_val = "EXECUTED"
@@ -168,6 +193,8 @@ def rerank(state: GraphState):
         logger.warning(f"Reranker exception: {e}")
         reranked = candidates[:10]
         status_val = "DEGRADED"
+    finally:
+        request_confidential_mode.reset(tok)
 
     elapsed = round((time.time() - start_t) * 1000, 2)
     status = dict(state.get("stage_status") or {})
@@ -187,11 +214,15 @@ def explain(state: GraphState):
     logger.info("Graph node: explain")
     final_docs = state.get("final_results", [])
     query_claim = state["decomposed_claim"]
+    tok = request_confidential_mode.set(bool(state.get("confidential_mode", request_confidential_mode.get())))
 
     # Generate claim-chart evidence mappings for top 5 candidates in parallel
     docs_to_analyze = final_docs[:5]
     executor = concurrent.futures.ThreadPoolExecutor(max_workers=min(len(docs_to_analyze) or 1, 3))
-    futures = {executor.submit(explanation_generator.explain, doc, query_claim): doc for doc in docs_to_analyze}
+    futures = {
+        executor.submit(contextvars.copy_context().run, explanation_generator.explain, doc, query_claim): doc
+        for doc in docs_to_analyze
+    }
 
     try:
         for future in concurrent.futures.as_completed(futures, timeout=25.0):
@@ -204,6 +235,7 @@ def explain(state: GraphState):
         logger.warning("Evidence explanation generation timed out for some documents.")
     finally:
         executor.shutdown(wait=False)
+        request_confidential_mode.reset(tok)
 
     elapsed = round((time.time() - start_t) * 1000, 2)
     status = dict(state.get("stage_status") or {})

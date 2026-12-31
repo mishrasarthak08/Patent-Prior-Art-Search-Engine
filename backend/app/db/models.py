@@ -160,6 +160,7 @@ class PatentDocument(Base):
     inventors = Column(JSON, default=list)
     citations = Column(JSON, default=list)  # list of publication numbers cited
     source_url = Column(String(500), nullable=True)
+    verification_status = Column(String(32), default="QUARANTINED", nullable=False, index=True)  # VERIFIED, QUARANTINED, SYNTHETIC
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
 

@@ -12,9 +12,9 @@ class Settings(BaseSettings):
     DEBUG: bool = False
 
     # Security & Auth
-    API_KEY: str = Field(default="dev_key", description="Master API Key for backend access")
-    API_AUTH_TOKEN: str = Field(default="dev_key", description="Master API Auth Token")
-    JWT_SECRET_KEY: str = Field(default="patent-engine-enterprise-secret-key-38491823901")
+    API_KEY: str | None = Field(default=None, description="Optional Master API Key for backend access")
+    API_AUTH_TOKEN: str | None = Field(default=None, description="Optional Master API Auth Token")
+    JWT_SECRET_KEY: str = Field(default="", description="JWT signing secret (required in production)")
     ALLOWED_HOSTS: list[str] = ["*"]
     CORS_ORIGINS: list[str] = ["*"]
     CONFIDENTIAL_MODE: bool = Field(
@@ -56,6 +56,24 @@ class Settings(BaseSettings):
     SMTP_TLS: bool = True
     EMAIL_BACKEND: str = "spool"
     FRONTEND_URL: str = "http://localhost:3001"
+
+
+    def validate_production_config(self) -> None:
+        """Fail closed at startup if production configuration has missing or insecure secrets."""
+        if self.ENVIRONMENT.strip().lower() != "production":
+            return
+        insecure_jwt_defaults = {
+            "",
+            "patent-engine-enterprise-secret-key-38491823901",
+            "changeme",
+            "secret",
+        }
+        if not self.JWT_SECRET_KEY or self.JWT_SECRET_KEY in insecure_jwt_defaults or len(self.JWT_SECRET_KEY) < 32:
+            raise RuntimeError("FATAL: Production startup blocked. JWT_SECRET_KEY must be a strong secret (>=32 chars).")
+        if self.API_KEY == "dev_key" or self.API_AUTH_TOKEN == "dev_key":
+            raise RuntimeError("FATAL: Production startup blocked. Insecure 'dev_key' credential is not permitted.")
+        if self.DATABASE_URL.strip().lower().startswith("sqlite"):
+            raise RuntimeError("FATAL: Production startup blocked. SQLite is not permitted in production.")
 
 
 settings = Settings()

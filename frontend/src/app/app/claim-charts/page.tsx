@@ -87,6 +87,8 @@ export default function ClaimChartsStudioPage() {
   const [editNotes, setEditNotes] = useState("");
   const [editDecision, setEditDecision] = useState("HUMAN_VERIFIED");
   const [isUpdating, setIsUpdating] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const [heatmapSearchId, setHeatmapSearchId] = useState<string>("ALL");
 
   // Multi-Ref Comparison Matrix state
   const [matrixClaim, setMatrixClaim] = useState(PRESET_MATRICES[0].claim);
@@ -112,6 +114,14 @@ export default function ClaimChartsStudioPage() {
   };
 
   const executeMatrixMapping = async (claimToRun: string, docIds: string[]) => {
+    if (!claimToRun.trim()) {
+      setMatrixError("Target independent claim text is required.");
+      return;
+    }
+    if (!docIds || docIds.length === 0) {
+      setMatrixError("Enter at least one valid patent publication ID.");
+      return;
+    }
     setLoadingMatrix(true);
     setMatrixError(null);
     try {
@@ -120,7 +130,10 @@ export default function ClaimChartsStudioPage() {
         headers: getAuthHeaders(),
         body: JSON.stringify({ raw_claim: claimToRun, doc_ids: docIds }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to generate claim matrix`);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || `HTTP ${res.status}: Failed to generate claim matrix`);
+      }
       setMatrixData(await res.json());
     } catch (e: any) {
       setMatrixError(e.message || "Failed to generate comparison matrix.");
@@ -155,6 +168,7 @@ export default function ClaimChartsStudioPage() {
 
   const handleOpenReview = (row: EvidenceRow) => {
     setActiveEvidence(row);
+    setReviewError(null);
     setEditNotes(row.attorney_notes || "");
     const existing = row.reviewer_decision;
     setEditDecision(existing && existing !== "UNREVIEWED" ? existing : "HUMAN_VERIFIED");
@@ -163,6 +177,7 @@ export default function ClaimChartsStudioPage() {
   const handleUpdateReview = async () => {
     if (!activeEvidence) return;
     setIsUpdating(true);
+    setReviewError(null);
     try {
       const res = await fetch(`${getApiBaseUrl()}/api/v1/evidence-ledger/${activeEvidence.id}/review`, {
         method: "POST",
@@ -175,9 +190,12 @@ export default function ClaimChartsStudioPage() {
       if (res.ok) {
         setActiveEvidence(null);
         fetchCharts();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        setReviewError(err.detail || `Review submission failed (${res.status}).`);
       }
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      setReviewError(e?.message || "Network error submitting review.");
     } finally {
       setIsUpdating(false);
     }
@@ -508,83 +526,111 @@ export default function ClaimChartsStudioPage() {
               </Link>
             </div>
           ) : studioTab === "heatmap" ? (
-            <div className="p-4 sm:p-5 overflow-x-auto">
-              <table className="w-full text-left text-xs border border-[#E1D7C4]">
-                <thead>
-                  <tr className="bg-[#EDE5D5] border-b border-[#E1D7C4] text-[#524B42] font-mono text-[10px] uppercase">
-                    <th className="p-3 border-r border-[#E1D7C4] min-w-[240px]">Claim Limitation Clause</th>
-                    {Array.from(
-                      new Set(filteredCharts.map((c) => c.publication_number || c.doc_id || c.patent_id || "Doc"))
-                    )
-                      .slice(0, 6)
-                      .map((docId) => (
-                        <th key={docId} className="p-3 border-r border-[#E1D7C4] text-center min-w-[130px]">
-                          <span className="font-bold text-[#161412] block">{docId}</span>
-                        </th>
-                      ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E1D7C4]">
-                  {Array.from(
-                    new Map(
-                      filteredCharts.map((c) => [
-                        c.element_id || c.claim_element_id || "el",
-                        {
-                          id: c.element_id || c.claim_element_id || "el",
-                          text: c.limitation_text || "Limitation text",
-                        },
-                      ])
-                    ).values()
-                  ).map((elem) => {
-                    const docs = Array.from(
-                      new Set(filteredCharts.map((c) => c.publication_number || c.doc_id || c.patent_id || "Doc"))
-                    ).slice(0, 6);
-                    return (
-                      <tr key={elem.id} className="hover:bg-[#F6F1E7]">
-                        <td className="p-3 border-r border-[#E1D7C4] bg-[#FFFDF9]">
-                          <span className="font-mono text-[10px] font-bold text-[#1D4ED8] block">[{elem.id}]</span>
-                          <p className="text-[11px] text-[#161412] line-clamp-2 mt-0.5">{elem.text}</p>
-                        </td>
-                        {docs.map((docId) => {
-                          const match = filteredCharts.find(
-                            (c) =>
-                              (c.element_id === elem.id || c.claim_element_id === elem.id) &&
-                              (c.publication_number === docId || c.doc_id === docId || c.patent_id === docId)
-                          );
-                          if (!match) {
+            (() => {
+              const distinctSearches = Array.from(new Set(filteredCharts.map((c) => c.search_id).filter(Boolean)));
+              const effectiveSearchId =
+                heatmapSearchId !== "ALL" && distinctSearches.includes(heatmapSearchId)
+                  ? heatmapSearchId
+                  : distinctSearches[0] || "ALL";
+              const scopedRows =
+                effectiveSearchId === "ALL"
+                  ? filteredCharts
+                  : filteredCharts.filter((c) => c.search_id === effectiveSearchId);
+              const docs = Array.from(
+                new Set(scopedRows.map((c) => c.publication_number || c.doc_id || c.patent_id || "Doc"))
+              ).slice(0, 6);
+              const elems = Array.from(
+                new Map(
+                  scopedRows.map((c) => [
+                    `${c.element_id || c.claim_element_id || "el"}::${(c.limitation_text || "").slice(0, 40)}`,
+                    {
+                      id: c.element_id || c.claim_element_id || "el",
+                      text: c.limitation_text || "Limitation text",
+                    },
+                  ])
+                ).values()
+              );
+              return (
+                <div className="p-4 sm:p-5 space-y-3 overflow-x-auto">
+                  {distinctSearches.length > 1 && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E1D7C4] text-xs">
+                      <span className="font-mono text-[10px] font-bold text-[#524B42] uppercase">
+                        Heatmap Search Scope ({distinctSearches.length} investigations recorded):
+                      </span>
+                      <select
+                        aria-label="Select search investigation for heatmap"
+                        value={effectiveSearchId}
+                        onChange={(e) => setHeatmapSearchId(e.target.value)}
+                        className="font-mono text-[11px] px-2.5 py-1 rounded-[4px] border border-[#CBBFA7] bg-[#F6F1E7] text-[#161412]"
+                      >
+                        {distinctSearches.map((sid, sIdx) => (
+                          <option key={sid} value={sid}>
+                            Search #{sIdx + 1} ({sid.slice(0, 8)})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                  <table className="w-full text-left text-xs border border-[#E1D7C4]">
+                    <thead>
+                      <tr className="bg-[#EDE5D5] border-b border-[#E1D7C4] text-[#524B42] font-mono text-[10px] uppercase">
+                        <th className="p-3 border-r border-[#E1D7C4] min-w-[240px]">Claim Limitation Clause</th>
+                        {docs.map((docId) => (
+                          <th key={docId} className="p-3 border-r border-[#E1D7C4] text-center min-w-[130px]">
+                            <span className="font-bold text-[#161412] block">{docId}</span>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E1D7C4]">
+                      {elems.map((elem) => (
+                        <tr key={`${elem.id}-${elem.text.slice(0, 24)}`} className="hover:bg-[#F6F1E7]">
+                          <td className="p-3 border-r border-[#E1D7C4] bg-[#FFFDF9]">
+                            <span className="font-mono text-[10px] font-bold text-[#1D4ED8] block">[{elem.id}]</span>
+                            <p className="text-[11px] text-[#161412] line-clamp-2 mt-0.5">{elem.text}</p>
+                          </td>
+                          {docs.map((docId) => {
+                            const match = scopedRows.find(
+                              (c) =>
+                                (c.element_id === elem.id || c.claim_element_id === elem.id) &&
+                                (c.limitation_text || "") === elem.text &&
+                                (c.publication_number === docId || c.doc_id === docId || c.patent_id === docId)
+                            );
+                            if (!match) {
+                              return (
+                                <td key={docId} className="p-3 border-r border-[#E1D7C4] text-center bg-[#F6F1E7]">
+                                  <span className="font-mono text-[#625B50]">—</span>
+                                </td>
+                              );
+                            }
                             return (
-                              <td key={docId} className="p-3 border-r border-[#E1D7C4] text-center bg-[#F6F1E7]">
-                                <span className="font-mono text-[#625B50]">—</span>
+                              <td
+                                key={docId}
+                                tabIndex={0}
+                                role="button"
+                                onClick={() => handleOpenReview(match)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    handleOpenReview(match);
+                                  }
+                                }}
+                                className="p-3 border-r border-[#E1D7C4] text-center cursor-pointer hover:bg-[#EAEFFC]/45 transition-colors"
+                              >
+                                {renderSupportBadge(match.support_level)}
+                                <span className="block text-[9.5px] text-[#524B42] font-mono mt-1">
+                                  {match.paragraph_number || "[0001]"}
+                                </span>
                               </td>
                             );
-                          }
-                          return (
-                            <td
-                              key={docId}
-                              tabIndex={0}
-                              role="button"
-                              onClick={() => handleOpenReview(match)}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter" || e.key === " ") {
-                                  e.preventDefault();
-                                  handleOpenReview(match);
-                                }
-                              }}
-                              className="p-3 border-r border-[#E1D7C4] text-center cursor-pointer hover:bg-[#EAEFFC]/45 transition-colors"
-                            >
-                              {renderSupportBadge(match.support_level)}
-                              <span className="block text-[9.5px] text-[#524B42] font-mono mt-1">
-                                {match.paragraph_number || "[0001]"}
-                              </span>
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })()
           ) : (
             <>
               {/* Mobile Evidence Cards */}
@@ -819,6 +865,12 @@ export default function ClaimChartsStudioPage() {
                     className="w-full p-2.5 border border-[#CBBFA7] bg-[#F6F1E7] rounded-[5px] text-xs text-[#161412] focus:border-[#1D4ED8] focus:bg-[#FFFDF9]"
                   />
                 </div>
+
+                {reviewError && (
+                  <div role="alert" className="p-2.5 bg-[#FCEAE5] border border-[#F1BCAE] rounded-[5px] text-xs text-[#9C2F16]">
+                    {reviewError}
+                  </div>
+                )}
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
                   <Link

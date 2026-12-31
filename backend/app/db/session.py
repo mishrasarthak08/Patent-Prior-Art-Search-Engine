@@ -62,13 +62,24 @@ def init_db():
 
     ModelsBase.metadata.create_all(bind=engine)
 
-    # In PostgreSQL, automatically apply kernel-level Row Level Security policies
+    # In PostgreSQL, automatically apply kernel-level Row Level Security policies and schema column migrations
     if engine.dialect.name == "postgresql":
+        from sqlalchemy import text
+
+        with engine.begin() as conn:
+            conn.execute(
+                text(
+                    "ALTER TABLE patent_documents ADD COLUMN IF NOT EXISTS verification_status VARCHAR(32) NOT NULL DEFAULT 'QUARANTINED'"
+                )
+            )
+            conn.execute(
+                text(
+                    "CREATE INDEX IF NOT EXISTS ix_patent_documents_verification_status ON patent_documents (verification_status)"
+                )
+            )
         rls_sql_path = os.path.join(os.path.dirname(__file__), "postgresql_rls.sql")
         if os.path.exists(rls_sql_path):
             try:
-                from sqlalchemy import text
-
                 with engine.begin() as conn:
                     with open(rls_sql_path, encoding="utf-8") as f:
                         sql_content = f.read()
@@ -88,29 +99,31 @@ def init_db():
         db_path = settings.DATABASE_URL.replace("sqlite:///", "")
         if os.path.exists(db_path):
             conn = sqlite3.connect(db_path)
-            cursor = conn.cursor()
-            cols = [
-                ("projects", "org_id VARCHAR(36)"),
-                ("projects", "workspace_id VARCHAR(36)"),
-                ("projects", 'status VARCHAR(50) DEFAULT "ACTIVE"'),
-                ("projects", 'jurisdiction VARCHAR(20) DEFAULT "US"'),
-                ("projects", 'technical_domain VARCHAR(100) DEFAULT "General"'),
-                ("projects", "assigned_to_user_id VARCHAR(36)"),
-                ("projects", "notes TEXT"),
-                ("evidence_mappings", 'attorney_review_status VARCHAR(50) DEFAULT "PENDING"'),
-                ("evidence_mappings", "attorney_notes TEXT"),
-                ("users", "is_platform_admin BOOLEAN DEFAULT 0"),
-                ("users", "is_verified BOOLEAN DEFAULT 1"),
-                ("users", 'status VARCHAR(50) DEFAULT "ACTIVE"'),
-                ("users", "verification_token VARCHAR(255)"),
-                ("users", "password_reset_token VARCHAR(255)"),
-                ("users", "password_reset_expires_at DATETIME"),
-            ]
-            for table, col_def in cols:
-                try:
-                    cursor.execute(f"ALTER TABLE {table} ADD COLUMN {col_def}")
-                except Exception:
-                    pass
-            conn.commit()
-            conn.close()
-            conn.close()
+            try:
+                cursor = conn.cursor()
+                cols = [
+                    ("projects", "org_id VARCHAR(36)"),
+                    ("projects", "workspace_id VARCHAR(36)"),
+                    ("projects", 'status VARCHAR(50) DEFAULT "ACTIVE"'),
+                    ("projects", 'jurisdiction VARCHAR(20) DEFAULT "US"'),
+                    ("projects", 'technical_domain VARCHAR(100) DEFAULT "General"'),
+                    ("projects", "assigned_to_user_id VARCHAR(36)"),
+                    ("projects", "notes TEXT"),
+                    ("evidence_mappings", 'attorney_review_status VARCHAR(50) DEFAULT "PENDING"'),
+                    ("evidence_mappings", "attorney_notes TEXT"),
+                    ("users", "is_platform_admin BOOLEAN DEFAULT 0"),
+                    ("users", "is_verified BOOLEAN DEFAULT 1"),
+                    ("users", 'status VARCHAR(50) DEFAULT "ACTIVE"'),
+                    ("users", "verification_token VARCHAR(255)"),
+                    ("users", "password_reset_token VARCHAR(255)"),
+                    ("users", "password_reset_expires_at DATETIME"),
+                    ("patent_documents", 'verification_status VARCHAR(32) DEFAULT "QUARANTINED"'),
+                ]
+                for table, col_def in cols:
+                    try:
+                        cursor.execute(f"ALTER TABLE {table} ADD COLUMN {col_def}")
+                    except Exception:
+                        pass
+                conn.commit()
+            finally:
+                conn.close()

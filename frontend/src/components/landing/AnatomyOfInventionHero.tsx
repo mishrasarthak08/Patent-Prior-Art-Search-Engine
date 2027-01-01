@@ -24,7 +24,7 @@ interface ComponentCallout {
   priorArtTitle: string;
   paragraph: string;
   quote: string;
-  supportLevel: "DIRECTLY_SUPPORTED" | "PARTIALLY_SUPPORTED";
+  supportLevel: "STRONG_MATCH" | "PARTIAL_MATCH";
   charRange: string;
   docHash: string;
   accentHex: string;
@@ -48,12 +48,12 @@ const CALLOUTS: ComponentCallout[] = [
     claimElementId: "Claim 1, Preamble [1.0]",
     claimLimitation:
       "A high-capacity lithium-ion secondary battery comprising an encapsulated hermetic housing",
-    priorArtDoc: "US10892482B2",
+    priorArtDoc: "SYNTH-D101",
     priorArtTitle: "Lithium-ion secondary battery with silicon-graphite composite anode",
     paragraph: "Detailed Description [0012]",
     quote:
       "the electrochemical stack is housed in a hermetically sealed aluminum laminate envelope under 0.5 MPa compression",
-    supportLevel: "DIRECTLY_SUPPORTED",
+    supportLevel: "STRONG_MATCH",
     charRange: "chars 340–450",
     docHash: "sha256:7f8b9a2ce014",
     accentHex: "#D64928",
@@ -75,12 +75,12 @@ const CALLOUTS: ComponentCallout[] = [
     claimElementId: "Claim 1, Limitation [1.1]",
     claimLimitation:
       "a cathode comprising lithium nickel cobalt manganese oxide active material deposited on an aluminum foil current collector",
-    priorArtDoc: "US10454101B2",
+    priorArtDoc: "SYNTH-D106",
     priorArtTitle: "High-capacity nickel-rich cathode active material and lithium cell",
     paragraph: "Detailed Description [0018]",
     quote:
       "aluminum foil substrate having a thickness of 12 µm coated with LiNi0.8Co0.1Mn0.1O2 cathode composite",
-    supportLevel: "DIRECTLY_SUPPORTED",
+    supportLevel: "STRONG_MATCH",
     charRange: "chars 620–740",
     docHash: "sha256:a4e9127d88cd",
     accentHex: "#6539A8",
@@ -102,12 +102,12 @@ const CALLOUTS: ComponentCallout[] = [
     claimElementId: "Claim 1, Limitation [1.4]",
     claimLimitation:
       "a non-aqueous liquid electrolyte comprising fluoroethylene carbonate in an amount between 2% and 8% by weight",
-    priorArtDoc: "WO2022049102A1",
+    priorArtDoc: "SYNTH-D107",
     priorArtTitle: "Electrochemical energy storage device with fluorinated cyclic carbonate additive",
     paragraph: "Detailed Description [0054]",
     quote:
       "addition of 4.5% by weight fluoroethylene carbonate forms a stable solid electrolyte interphase (SEI) passivating nano-silicon",
-    supportLevel: "DIRECTLY_SUPPORTED",
+    supportLevel: "STRONG_MATCH",
     charRange: "chars 1880–2010",
     docHash: "sha256:f19d652a442b",
     accentHex: "#D98B14",
@@ -129,12 +129,12 @@ const CALLOUTS: ComponentCallout[] = [
     claimElementId: "Claim 1, Limitation [1.3]",
     claimLimitation:
       "a solid electrolyte layer comprising a thiophosphate argyrodite having ionic conductivity exceeding 2.0 mS/cm",
-    priorArtDoc: "EP3890123A1",
+    priorArtDoc: "SYNTH-D102",
     priorArtTitle: "Solid-state electrochemical cell with argyrodite solid electrolyte",
     paragraph: "Detailed Description [0035]",
     quote:
       "a lithium phosphorus sulfur chlorine argyrodite crystalline electrolyte exhibiting bulk ionic conductivity of 2.4 mS/cm at 25°C",
-    supportLevel: "DIRECTLY_SUPPORTED",
+    supportLevel: "STRONG_MATCH",
     charRange: "chars 980–1110",
     docHash: "sha256:3c91a08bb721",
     accentHex: "#147D55",
@@ -156,12 +156,12 @@ const CALLOUTS: ComponentCallout[] = [
     claimElementId: "Claim 1, Limitation [1.2]",
     claimLimitation:
       "an anode comprising a silicon-graphite composite with 10% to 25% by weight nano-silicon particles",
-    priorArtDoc: "US10892482B2",
+    priorArtDoc: "SYNTH-D101",
     priorArtTitle: "Lithium-ion secondary battery with silicon-graphite composite anode",
     paragraph: "Detailed Description [0042]",
     quote:
       "incorporating 15 wt% nano-silicon dispersed within a mesoporous graphite matrix in conjunction with 5 wt% fluoroethylene carbonate",
-    supportLevel: "DIRECTLY_SUPPORTED",
+    supportLevel: "STRONG_MATCH",
     charRange: "chars 1420–1534",
     docHash: "sha256:7f8b9a2ce014",
     accentHex: "#1D4ED8",
@@ -236,7 +236,7 @@ export function AnatomyOfInventionHero() {
 
             <h1 className="text-4xl sm:text-6xl lg:text-[64px] font-normal tracking-tight text-[#161412] leading-[1.04] font-serif font-display">
               Every invention leaves a{" "}
-              <em className="italic text-[#D64928] underline decoration-[#D98B14] decoration-[2.5px] underline-offset-[8px]">
+              <em className="italic text-[#A83A1F] underline decoration-[#D98B14] decoration-[2.5px] underline-offset-[8px]">
                 legible trail
               </em>{" "}
               in the literature.
@@ -245,7 +245,7 @@ export function AnatomyOfInventionHero() {
 
           <div className="lg:col-span-4 space-y-4 lg:pb-1">
             <p className="text-[15px] text-[#524B42] leading-relaxed">
-              Decompose complex independent claims into atomic limitations, search across US, EP, and WIPO corpora, and verify every citation word-for-word against original specification paragraphs.
+              Split an independent claim into its limitations, search European patent publications lexically and semantically, and check every quoted passage word-for-word against the source text.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Link
@@ -259,7 +259,7 @@ export function AnatomyOfInventionHero() {
                 href="/#workbench"
                 className="inline-flex items-center gap-2 rounded-[5px] border border-[#161412] bg-[#FFFDF9] px-4 py-3 text-xs font-semibold text-[#161412] hover:bg-[#EDE5D5] transition-colors duration-200"
               >
-                Try Claim Benchmark
+                See the walkthrough
               </Link>
             </div>
           </div>
@@ -275,7 +275,7 @@ export function AnatomyOfInventionHero() {
                   PLATE I
                 </span>
                 <span className="font-mono text-[11px] text-[#524B42]">
-                  Select any extruded specimen layer <strong className="text-[#161412]">(10)–(22)</strong> to trace prior art
+                  Select any layer <strong className="text-[#161412]">(10)–(22)</strong> to trace prior art · illustration with synthetic records
                 </span>
               </div>
 
@@ -304,7 +304,7 @@ export function AnatomyOfInventionHero() {
               <div className="lg:col-span-7 p-5 sm:p-7 bg-[#FAF7F0] border-b lg:border-b-0 lg:border-r border-[#CBBFA7] flex flex-col justify-between relative select-none">
                 <div className="flex items-center justify-between text-[11px] font-mono text-[#524B42] mb-2 gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-bold text-[#D64928] whitespace-nowrap shrink-0">FIG. 1</span>
+                    <span className="font-bold text-[#A83A1F] whitespace-nowrap shrink-0">FIG. 1</span>
                     <span className="truncate font-semibold text-[#161412]">ISOMETRIC CELL CUTAWAY</span>
                   </div>
                   <div className="flex items-center gap-1.5 text-[#0E583B] bg-[#E5F5EE] border border-[#A0DAC1] px-2 py-0.5 rounded-[3px] font-bold whitespace-nowrap shrink-0 text-[10px]">
@@ -591,10 +591,10 @@ export function AnatomyOfInventionHero() {
                       <div className="flex items-center justify-between text-xs">
                         <div className="flex items-center gap-1.5">
                           <span className="font-mono font-bold text-[#161412]">{selectedCallout.priorArtDoc}</span>
-                          <span className="font-mono text-[10px] text-[#847B6D]">PRIMARY REFERENCE</span>
+                          <span className="font-mono text-[10px] text-[#625B50]">PRIMARY REFERENCE</span>
                         </div>
                         <span className="font-mono text-[10px] text-[#147D55] font-bold">
-                          DIRECTLY SUPPORTED
+                          STRONG MATCH
                         </span>
                       </div>
 

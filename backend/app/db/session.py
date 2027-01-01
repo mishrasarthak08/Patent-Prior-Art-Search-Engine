@@ -1,55 +1,142 @@
+"""
+Database engine and session management.
+
+* The engine is created explicitly by ``configure_database`` (called from the application
+  lifespan or a test fixture). Importing this module has no side effects.
+* There is no silent fallback: if the configured database is unreachable, startup fails.
+* PostgreSQL tenant context for row-level security is set with ``set_config(..., true)``,
+  i.e. transaction-local. It is therefore discarded on commit/rollback and can never leak to
+  the next request that receives the same pooled connection. A pool ``checkin`` hook resets it
+  as an additional safeguard.
+"""
+
+from __future__ import annotations
+
+import logging
 import os
+from collections.abc import Iterator
+from typing import Any
 
-from sqlalchemy import create_engine
-from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy import Engine, create_engine, event, text
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-from backend.app.config import settings
-
-# Ensure data directory exists
-os.makedirs("data", exist_ok=True)
-
-connect_args = {}
-engine_kwargs = {
-    "echo": settings.DEBUG,
-    "pool_pre_ping": True,
-}
-
-db_url = settings.DATABASE_URL
-if db_url.startswith("postgres://"):
-    db_url = db_url.replace("postgres://", "postgresql+psycopg://", 1)
-elif db_url.startswith("postgresql://") and not db_url.startswith("postgresql+"):
-    db_url = db_url.replace("postgresql://", "postgresql+psycopg://", 1)
-
-if db_url.startswith("sqlite"):
-    connect_args = {"check_same_thread": False}
-    engine_kwargs["connect_args"] = connect_args
-    engine = create_engine(db_url, **engine_kwargs)
-else:
-    # Production PostgreSQL Connection Pooling
-    engine_kwargs["pool_size"] = 10
-    engine_kwargs["max_overflow"] = 20
-    engine_kwargs["pool_recycle"] = 1800
-    engine_kwargs["pool_timeout"] = 10
-    try:
-        temp_engine = create_engine(db_url, **engine_kwargs)
-        with temp_engine.connect() as test_conn:
-            pass
-        engine = temp_engine
-    except Exception as exc:
-        import logging
-
-        logging.getLogger("patent_db").warning(
-            f"Configured PostgreSQL unreachable ({exc}). Falling back to embedded SQLite for zero-failure runtime."
-        )
-        db_url = "sqlite:///data/patent_platform.db"
-        connect_args = {"check_same_thread": False}
-        engine = create_engine(db_url, echo=settings.DEBUG, connect_args=connect_args)
-
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, expire_on_commit=False, bind=engine)
-Base = declarative_base()
+logger = logging.getLogger(__name__)
 
 
-def get_db():
+class Base(DeclarativeBase):
+    pass
+
+
+class _DatabaseState:
+    engine: Engine | None = None
+    session_factory: sessionmaker[Session] | None = None
+
+
+_state = _DatabaseState()
+
+
+class TenantSession(Session):
+    """
+    Session that re-applies the tenant context at the start of every transaction.
+
+    ``set_config(..., is_local => true)`` is scoped to a transaction. Because a request may
+    commit several times, the context is stored on the session and re-applied by the
+    ``after_begin`` listener whenever a new transaction starts.
+    """
+
+    tenant_workspace_id: str | None = None
+    tenant_is_admin: bool = False
+
+
+@event.listens_for(TenantSession, "after_begin")
+def _apply_tenant_context(session: TenantSession, transaction: Any, connection: Any) -> None:
+    if connection.dialect.name != "postgresql":
+        return
+    connection.execute(
+        text(
+            "SELECT set_config('app.current_workspace_id', :ws, true), set_config('app.is_platform_admin', :adm, true)"
+        ),
+        {"ws": session.tenant_workspace_id or "", "adm": "true" if session.tenant_is_admin else "false"},
+    )
+
+
+def configure_database(url: str, *, echo: bool = False, pool_size: int = 10, max_overflow: int = 10) -> Engine:
+    """Creates the engine and session factory. Raises if the database cannot be reached."""
+    dispose_database()
+    kwargs: dict[str, Any] = {"echo": echo, "pool_pre_ping": True}
+    if url.startswith("sqlite"):
+        path = url.replace("sqlite:///", "", 1)
+        if path and path != ":memory:":
+            os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        kwargs["connect_args"] = {"check_same_thread": False}
+    else:
+        kwargs.update(pool_size=pool_size, max_overflow=max_overflow, pool_recycle=1800, pool_timeout=10)
+
+    engine = create_engine(url, **kwargs)
+
+    if engine.dialect.name == "sqlite":
+
+        @event.listens_for(engine, "connect")
+        def _sqlite_pragmas(dbapi_conn: Any, _record: Any) -> None:
+            cur = dbapi_conn.cursor()
+            cur.execute("PRAGMA foreign_keys=ON")
+            cur.execute("PRAGMA journal_mode=WAL")
+            cur.close()
+
+    else:
+
+        @event.listens_for(engine, "checkin")
+        def _reset_tenant_on_checkin(dbapi_conn: Any, _record: Any) -> None:
+            try:
+                cur = dbapi_conn.cursor()
+                cur.execute("RESET app.current_workspace_id")
+                cur.execute("RESET app.is_platform_admin")
+                cur.close()
+                dbapi_conn.commit()  # leave the pooled connection idle, not inside a new transaction
+            except Exception:  # pragma: no cover - connection already broken; pool will discard it
+                logger.debug("tenant context reset on checkin failed", exc_info=True)
+
+    with engine.connect() as conn:  # fail fast; never fall back to another database
+        conn.execute(text("SELECT 1"))
+
+    _state.engine = engine
+    _state.session_factory = sessionmaker(bind=engine, class_=TenantSession, autoflush=False, expire_on_commit=False)
+    return engine
+
+
+def dispose_database() -> None:
+    if _state.engine is not None:
+        _state.engine.dispose()
+    _state.engine = None
+    _state.session_factory = None
+
+
+def get_engine() -> Engine:
+    if _state.engine is None:
+        raise RuntimeError("Database is not configured. Call configure_database() during startup.")
+    return _state.engine
+
+
+def runtime_role_bypasses_rls() -> bool | None:
+    """
+    True if the connected PostgreSQL role is a superuser or has BYPASSRLS, which would make every
+    tenant-isolation policy a no-op. None on databases without row-level security (SQLite).
+    """
+    engine = get_engine()
+    if engine.dialect.name != "postgresql":
+        return None
+    with engine.connect() as conn:
+        row = conn.execute(text("SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user")).scalar()
+    return bool(row)
+
+
+def SessionLocal() -> TenantSession:  # noqa: N802 - kept for call-site compatibility
+    if _state.session_factory is None:
+        raise RuntimeError("Database is not configured. Call configure_database() during startup.")
+    return _state.session_factory()  # type: ignore[return-value]
+
+
+def get_db() -> Iterator[TenantSession]:
     db = SessionLocal()
     try:
         yield db
@@ -57,73 +144,16 @@ def get_db():
         db.close()
 
 
-def init_db():
-    from backend.app.db.models import Base as ModelsBase
-
-    ModelsBase.metadata.create_all(bind=engine)
-
-    # In PostgreSQL, automatically apply kernel-level Row Level Security policies and schema column migrations
-    if engine.dialect.name == "postgresql":
-        from sqlalchemy import text
-
-        with engine.begin() as conn:
-            conn.execute(
-                text(
-                    "ALTER TABLE patent_documents ADD COLUMN IF NOT EXISTS verification_status VARCHAR(32) NOT NULL DEFAULT 'QUARANTINED'"
-                )
-            )
-            conn.execute(
-                text(
-                    "CREATE INDEX IF NOT EXISTS ix_patent_documents_verification_status ON patent_documents (verification_status)"
-                )
-            )
-        rls_sql_path = os.path.join(os.path.dirname(__file__), "postgresql_rls.sql")
-        if os.path.exists(rls_sql_path):
-            try:
-                with engine.begin() as conn:
-                    with open(rls_sql_path, encoding="utf-8") as f:
-                        sql_content = f.read()
-                    for stmt in sql_content.split(";"):
-                        stmt_clean = stmt.strip()
-                        if stmt_clean:
-                            try:
-                                conn.execute(text(stmt_clean))
-                            except Exception:
-                                pass
-            except Exception:
-                pass
-    # Check and run lightweight SQLite column migrations if needed
-    if settings.DATABASE_URL.startswith("sqlite"):
-        import sqlite3
-
-        db_path = settings.DATABASE_URL.replace("sqlite:///", "")
-        if os.path.exists(db_path):
-            conn = sqlite3.connect(db_path)
-            try:
-                cursor = conn.cursor()
-                cols = [
-                    ("projects", "org_id VARCHAR(36)"),
-                    ("projects", "workspace_id VARCHAR(36)"),
-                    ("projects", 'status VARCHAR(50) DEFAULT "ACTIVE"'),
-                    ("projects", 'jurisdiction VARCHAR(20) DEFAULT "US"'),
-                    ("projects", 'technical_domain VARCHAR(100) DEFAULT "General"'),
-                    ("projects", "assigned_to_user_id VARCHAR(36)"),
-                    ("projects", "notes TEXT"),
-                    ("evidence_mappings", 'attorney_review_status VARCHAR(50) DEFAULT "PENDING"'),
-                    ("evidence_mappings", "attorney_notes TEXT"),
-                    ("users", "is_platform_admin BOOLEAN DEFAULT 0"),
-                    ("users", "is_verified BOOLEAN DEFAULT 1"),
-                    ("users", 'status VARCHAR(50) DEFAULT "ACTIVE"'),
-                    ("users", "verification_token VARCHAR(255)"),
-                    ("users", "password_reset_token VARCHAR(255)"),
-                    ("users", "password_reset_expires_at DATETIME"),
-                    ("patent_documents", 'verification_status VARCHAR(32) DEFAULT "QUARANTINED"'),
-                ]
-                for table, col_def in cols:
-                    try:
-                        cursor.execute(f"ALTER TABLE {table} ADD COLUMN {col_def}")
-                    except Exception:
-                        pass
-                conn.commit()
-            finally:
-                conn.close()
+def bind_tenant(db: Session, workspace_id: str | None, is_platform_admin: bool = False) -> None:
+    """Sets the RLS tenant for this session; applied to the current and every later transaction."""
+    if isinstance(db, TenantSession):
+        db.tenant_workspace_id = workspace_id
+        db.tenant_is_admin = is_platform_admin
+    bind = db.get_bind()
+    if bind.dialect.name == "postgresql" and db.in_transaction():
+        db.execute(
+            text(
+                "SELECT set_config('app.current_workspace_id', :ws, true), set_config('app.is_platform_admin', :adm, true)"
+            ),
+            {"ws": workspace_id or "", "adm": "true" if is_platform_admin else "false"},
+        )

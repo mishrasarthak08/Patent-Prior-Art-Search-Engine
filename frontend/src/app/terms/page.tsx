@@ -9,7 +9,7 @@ export default function TermsOfServicePage() {
       <main className="flex-1 py-16 md:py-22">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 space-y-8">
           <div className="border-b border-[#CBBFA7] pb-6 space-y-2">
-            <span className="font-mono text-xs uppercase tracking-wider text-[#D64928] font-bold">
+            <span className="font-mono text-xs uppercase tracking-wider text-[#A83A1F] font-bold">
               TERMS OF SERVICE
             </span>
             <h1 className="font-serif text-3xl sm:text-4xl text-[#161412] font-normal font-display">

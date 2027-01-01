@@ -31,7 +31,7 @@ const STAGES: PipelineStage[] = [
     inputArtifact: "Raw Independent Patent Claim 1",
     outputArtifact: "Limitation Tree with exact start/end character offsets",
     detailedLogic:
-      "Separates statutory preamble, transitional scope ('comprising' vs 'consisting of'), and discrete technical limitations with deterministic heuristic failover.",
+      "Separates statutory preamble, transitional scope ('comprising' vs 'consisting of'), and discrete technical limitations with rules; an optional language model is used only when allowed, and its split is kept only if every limitation matches the claim text verbatim.",
     mathematicalBasis: "Limitation L_k = [start_char, end_char] ⊆ ClaimText",
   },
   {
@@ -73,8 +73,8 @@ const STAGES: PipelineStage[] = [
     inputArtifact: "Primary Prior-Art Publications & Family IDs",
     outputArtifact: "Expanded Cross-Border & Citation Neighborhood",
     detailedLogic:
-      "Follows examiner backward citations, forward citing disclosures, and international family equivalents across US, EP, and WIPO corpora.",
-    mathematicalBasis: "N(D) = BackwardCites(D) ∪ ForwardCites(D) ∪ Family(D)",
+      "Follows examiner citations and citing documents inside the corpus, applying the same date and classification filters as the main search.",
+    mathematicalBasis: "N(D) = Cites(D) ∪ CitedBy(D), filtered",
   },
   {
     step: "05",
@@ -87,7 +87,7 @@ const STAGES: PipelineStage[] = [
     inputArtifact: "Merged Multi-Strategy Candidate Pool",
     outputArtifact: "Calibrated Top-K Ranked Literature List",
     detailedLogic:
-      "Fuses disparate lexical and vector ranking lists via Reciprocal Rank Fusion and scores expanded 1,500-character disclosure windows.",
+      "Fuses the lexical and vector ranking lists with Reciprocal Rank Fusion (k=60) and collapses patent families. An optional cross-encoder can rerank the top 20.",
     mathematicalBasis: "RRF(d) = Σ_{m ∈ Channels} 1 / (60 + Rank_m(d))",
   },
   {
@@ -119,7 +119,7 @@ export function UnfoldingIntelligenceSequence() {
             INSPECTABLE RETRIEVAL ARCHITECTURE
           </span>
           <h3 className="text-base font-semibold mt-0.5">
-            Six Deterministic Stages from Raw Claim to Verified Excerpt
+            Six Inspectable Stages from Claim to Quoted Passage
           </h3>
         </div>
         <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
@@ -203,7 +203,7 @@ export function UnfoldingIntelligenceSequence() {
                 <span className="text-[10px] font-bold text-[#FCEEC7] uppercase tracking-wider block">
                   Deterministic Computation Rule
                 </span>
-                <div className="text-[12.5px] font-medium overflow-x-auto text-[#A0DAC1]">
+                <div tabIndex={0} className="text-[12.5px] font-medium overflow-x-auto text-[#A0DAC1]">
                   {current.mathematicalBasis}
                 </div>
               </div>

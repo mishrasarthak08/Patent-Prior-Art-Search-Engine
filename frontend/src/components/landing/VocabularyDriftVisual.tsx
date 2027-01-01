@@ -9,11 +9,9 @@ const VOCABULARIES = [
   {
     id: "legal",
     label: "Broad Legalistic Claim",
-    author: "USPTO Independent Claim 1 (2022)",
+    author: "Illustrative broad claim wording",
     phrase: "an inorganic lithium-ion conductive medium having sulfur-containing framework anions",
     blindspot: "Strict literal keywords miss specific stoichiometric formulas like Li₆PS₅Cl or 'argyrodite'.",
-    keywordRecallPct: 24,
-    engineRecallPct: 96,
     color: "#D64928",
     tint: "#FCECE6",
     border: "#F2BAA8",
@@ -22,11 +20,9 @@ const VOCABULARIES = [
   {
     id: "formula",
     label: "Stoichiometric Formula",
-    author: "EPO European Patent Application (2020)",
+    author: "Illustrative chemical-formula wording",
     phrase: "crystalline argyrodite compound represented by general formula Li₆₋ₓPS₅₋ₓCl₁₊ₓ",
     blindspot: "Functional searches looking for 'solid electrolyte separator' return zero lexical hits.",
-    keywordRecallPct: 18,
-    engineRecallPct: 98,
     color: "#1D4ED8",
     tint: "#E8EFFC",
     border: "#B3C6F5",
@@ -35,11 +31,9 @@ const VOCABULARIES = [
   {
     id: "functional",
     label: "Phenomenological / Performance",
-    author: "WIPO PCT International Filing (2021)",
+    author: "Illustrative functional wording",
     phrase: "solid electrochemical separator exhibiting bulk ionic conductivity exceeding 2.0 mS/cm at ambient temperature",
     blindspot: "Contains zero chemical names—standard BM25 keyword queries miss this completely.",
-    keywordRecallPct: 14,
-    engineRecallPct: 95,
     color: "#147D55",
     tint: "#E5F5EE",
     border: "#A0DAC1",
@@ -47,12 +41,11 @@ const VOCABULARIES = [
   },
   {
     id: "foreign",
-    label: "Cross-Border Equivalent",
-    author: "German Priority Publication (2019)",
+    label: "Other-Language Filing",
+    author: "Illustrative German-language wording",
     phrase: "lithiumionenleitender Festkörperelektrolyt auf Sulfidbasis mit Argyrodit-Kristallstruktur",
-    blindspot: "Single-jurisdiction keyword search omits equivalent priority filings in foreign languages.",
-    keywordRecallPct: 8,
-    engineRecallPct: 94,
+    blindspot: "A keyword search in one language misses the same disclosure filed in another.",
+    handled: false,
     color: "#6539A8",
     tint: "#F0EAFD",
     border: "#CBB9F2",
@@ -144,7 +137,7 @@ export function VocabularyDriftVisual() {
               <div className="flex items-center justify-between pb-3 border-b border-[#E1D7C4]">
                 <div>
                   <span style={{ color: active.color }} className="font-mono text-[10px] font-bold uppercase">
-                    PUBLISHED SOURCE
+                    EXAMPLE PHRASING
                   </span>
                   <h4 className="font-semibold text-sm text-[#161412] mt-0.5">{active.author}</h4>
                 </div>
@@ -167,37 +160,31 @@ export function VocabularyDriftVisual() {
                 className="font-mono text-xs"
               />
 
-              {/* Animated Dual Recall Meter */}
-              <div className="p-4 rounded-[6px] bg-[#F6F1E7] border border-[#E1D7C4] space-y-3 font-mono text-[11px] tabular-nums">
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between text-[#9C2E14] font-bold">
-                    <span>Conventional Literal Query</span>
-                    <span>{active.keywordRecallPct}% Recall</span>
+              {/* Measured result (one benchmark, not per example) */}
+              <div className="p-4 rounded-[6px] bg-[#F6F1E7] border border-[#E1D7C4] space-y-2 font-mono text-[11px] tabular-nums">
+                <p className="text-[#3B352E] font-sans text-xs leading-relaxed">
+                  Measured on 124 EPO battery-patent queries, with examiner citations as the answer key
+                  (share of cited documents found in the top 20):
+                </p>
+                {[
+                  { label: "Lexical (BM25) only", value: 0.739, color: "bg-[#D64928]" },
+                  { label: "Lexical + semantic fusion", value: 0.814, color: "bg-[#147D55]" },
+                ].map((m) => (
+                  <div key={m.label} className="space-y-1">
+                    <div className="flex items-center justify-between font-bold text-[#161412]">
+                      <span>{m.label}</span>
+                      <span>Recall@20 {m.value.toFixed(2)}</span>
+                    </div>
+                    <div className="h-2.5 w-full rounded-[3px] bg-[#E1D7C4] overflow-hidden">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${m.value * 100}%` }}
+                        transition={{ duration: 0.5, ease: ATELIER_EASE }}
+                        className={`h-full ${m.color}`}
+                      />
+                    </div>
                   </div>
-                  <div className="h-2.5 w-full rounded-[3px] bg-[#E1D7C4] overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${active.keywordRecallPct}%` }}
-                      transition={{ duration: 0.45, ease: ATELIER_EASE }}
-                      className="h-full bg-[#D64928]"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between text-[#0E583B] font-bold">
-                    <span>Multi-Channel RRF + Semantic + Family</span>
-                    <span>{active.engineRecallPct}% Recall</span>
-                  </div>
-                  <div className="h-2.5 w-full rounded-[3px] bg-[#E1D7C4] overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${active.engineRecallPct}%` }}
-                      transition={{ duration: 0.55, delay: 0.06, ease: ATELIER_EASE }}
-                      className="h-full bg-[#147D55]"
-                    />
-                  </div>
-                </div>
+                ))}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -210,10 +197,12 @@ export function VocabularyDriftVisual() {
 
                 <div className="p-3.5 rounded-[5px] bg-[#E5F5EE] border border-[#A0DAC1] space-y-1">
                   <span className="font-mono text-[10px] font-bold text-[#0E583B] uppercase">
-                    Resolution Strategy
+                    {active.handled === false ? "Not handled yet" : "How the engine helps"}
                   </span>
                   <p className="text-xs text-[#0E442E] leading-relaxed">
-                    Combines boosted BM25 subqueries, dense semantic vectors, gap refinement, and family expansion.
+                    {active.handled === false
+                      ? "The indexed corpus is English-only. Cross-language retrieval is a known limitation."
+                      : "Per-limitation BM25 queries, semantic vectors, and follow-up searches for limitations that stay uncovered."}
                   </p>
                 </div>
               </div>
@@ -222,7 +211,7 @@ export function VocabularyDriftVisual() {
 
           <div className="pt-4 border-t border-[#E1D7C4] flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#524B42]">
             <span>Fusion Basis: Field-Weighted BM25 + Dense Vector RRF (k=60)</span>
-            <span className="text-[#147D55] font-bold">VERIFIED CITATION COVERAGE</span>
+            <span className="text-[#524B42]">Example phrasings are illustrative</span>
           </div>
         </div>
       </div>

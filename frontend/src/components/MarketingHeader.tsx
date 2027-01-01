@@ -10,9 +10,8 @@ import { BrandMark } from "@/components/BrandMark";
 const NAV_LINKS = [
   { label: "Discovery", href: "/#vocabulary" },
   { label: "Pipeline", href: "/#pipeline" },
-  { label: "Benchmark", href: "/#workbench" },
+  { label: "Walkthrough", href: "/#workbench" },
   { label: "Security", href: "/security" },
-  { label: "Pilot Plans", href: "/pricing" },
   { label: "Docs & FAQ", href: "/documentation" },
 ];
 

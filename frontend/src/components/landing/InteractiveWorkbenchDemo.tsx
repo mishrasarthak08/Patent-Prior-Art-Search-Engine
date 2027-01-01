@@ -24,7 +24,7 @@ interface PriorArtDoc {
     {
       paragraph: string;
       quote: string;
-      support: "DIRECTLY_SUPPORTED" | "PARTIALLY_SUPPORTED";
+      support: "STRONG_MATCH" | "PARTIAL_MATCH";
       charStart: number;
       charEnd: number;
     }
@@ -54,8 +54,8 @@ const DEMO_MATTERS: Record<string, DemoMatter> = {
     ],
     candidates: [
       {
-        docId: "US10892482B2",
-        jurisdiction: "US",
+        docId: "SYNTH-D101",
+        jurisdiction: "ZZ (synthetic)",
         title: "Lithium-ion secondary battery with silicon-graphite composite anode and fluoroethylene carbonate additive",
         score: 0.941,
         date: "2021-01-12",
@@ -64,22 +64,22 @@ const DEMO_MATTERS: Record<string, DemoMatter> = {
           "1.2": {
             paragraph: "Detailed Description [0042]",
             quote: "incorporating 15 wt% nano-silicon dispersed within a mesoporous graphite matrix in conjunction with 5 wt% fluoroethylene carbonate",
-            support: "DIRECTLY_SUPPORTED",
+            support: "STRONG_MATCH",
             charStart: 1420,
             charEnd: 1534,
           },
           "1.3": {
             paragraph: "Detailed Description [0054]",
             quote: "fluoroethylene carbonate additive is present in an optimal concentration of 4.5% by weight of total electrolyte solvent",
-            support: "DIRECTLY_SUPPORTED",
+            support: "STRONG_MATCH",
             charStart: 1880,
             charEnd: 1995,
           },
         },
       },
       {
-        docId: "EP3890123A1",
-        jurisdiction: "EP",
+        docId: "SYNTH-D102",
+        jurisdiction: "ZZ (synthetic)",
         title: "Solid-state electrochemical cell with argyrodite solid electrolyte and silicon-based composite",
         score: 0.895,
         date: "2021-10-06",
@@ -88,14 +88,14 @@ const DEMO_MATTERS: Record<string, DemoMatter> = {
           "1.1": {
             paragraph: "Claims [Claim 3]",
             quote: "the positive electrode active material contains LiNi0.8Co0.1Mn0.1O2 coated with lithium niobium oxide",
-            support: "DIRECTLY_SUPPORTED",
+            support: "STRONG_MATCH",
             charStart: 890,
             charEnd: 994,
           },
           "1.2": {
             paragraph: "Detailed Description [0028]",
             quote: "anode composition comprising 20% by weight silicon nanoparticles combined with exfoliated graphite flakes",
-            support: "DIRECTLY_SUPPORTED",
+            support: "STRONG_MATCH",
             charStart: 1120,
             charEnd: 1228,
           },
@@ -116,8 +116,8 @@ const DEMO_MATTERS: Record<string, DemoMatter> = {
     ],
     candidates: [
       {
-        docId: "US11205128B2",
-        jurisdiction: "US",
+        docId: "SYNTH-D103",
+        jurisdiction: "ZZ (synthetic)",
         title: "Neuromorphic attention computing engine with analog memristive crossbar array and pipelined ADC",
         score: 0.924,
         date: "2022-03-29",
@@ -126,22 +126,22 @@ const DEMO_MATTERS: Record<string, DemoMatter> = {
           "1.1": {
             paragraph: "Detailed Description [0088]",
             quote: "a 64x64 memristive crossbar array executing analog vector-matrix multiplication connected to flash ADCs",
-            support: "DIRECTLY_SUPPORTED",
+            support: "STRONG_MATCH",
             charStart: 2100,
             charEnd: 2210,
           },
           "1.2": {
             paragraph: "Detailed Description [0094]",
             quote: "the digital outputs of the ADC array feed directly into the edge inputs of a 2D systolic array processor",
-            support: "DIRECTLY_SUPPORTED",
+            support: "STRONG_MATCH",
             charStart: 2450,
             charEnd: 2562,
           },
         },
       },
       {
-        docId: "EP3748520A1",
-        jurisdiction: "EP",
+        docId: "SYNTH-D108",
+        jurisdiction: "ZZ (synthetic)",
         title: "Optical and analog matrix-vector multiplier for deep transformer networks",
         score: 0.88,
         date: "2022-01-19",
@@ -150,7 +150,7 @@ const DEMO_MATTERS: Record<string, DemoMatter> = {
           "1.3": {
             paragraph: "Claims [Claim 4]",
             quote: "hardware softmax accelerator computing row-wise exponential normalization in local SRAM buffer",
-            support: "DIRECTLY_SUPPORTED",
+            support: "STRONG_MATCH",
             charStart: 1300,
             charEnd: 1402,
           },
@@ -171,8 +171,8 @@ const DEMO_MATTERS: Record<string, DemoMatter> = {
     ],
     candidates: [
       {
-        docId: "US10925910B2",
-        jurisdiction: "US",
+        docId: "SYNTH-D105",
+        jurisdiction: "ZZ (synthetic)",
         title: "Lipid nanoparticle compositions for targeted mRNA delivery and cellular uptake",
         score: 0.938,
         date: "2021-06-22",
@@ -181,14 +181,14 @@ const DEMO_MATTERS: Record<string, DemoMatter> = {
           "1.1": {
             paragraph: "Detailed Description [0064]",
             quote: "ionizable amino-lipids featuring tertiary amine headgroups exhibiting an apparent pKa ranging from 6.3 to 6.7",
-            support: "DIRECTLY_SUPPORTED",
+            support: "STRONG_MATCH",
             charStart: 1640,
             charEnd: 1754,
           },
           "1.2": {
             paragraph: "Detailed Description [0070]",
             quote: "lipid nanoparticles comprising 50 mol% ionizable lipid, 10 mol% DSPC, 38.5 mol% cholesterol, and 1.5 mol% PEG-lipid",
-            support: "DIRECTLY_SUPPORTED",
+            support: "STRONG_MATCH",
             charStart: 1920,
             charEnd: 2040,
           },
@@ -201,9 +201,9 @@ const DEMO_MATTERS: Record<string, DemoMatter> = {
 export function InteractiveWorkbenchDemo() {
   const [activeMatterKey, setActiveMatterKey] = useState<"battery" | "ai" | "therapeutics">("battery");
   const [activeLimitationId, setActiveLimitationId] = useState<string>("1.2");
-  const [selectedCandidateId, setSelectedCandidateId] = useState<string>("US10892482B2");
+  const [selectedCandidateId, setSelectedCandidateId] = useState<string>("SYNTH-D101");
   const [reviewStatus, setReviewStatus] = useState<Record<string, string>>({
-    "1.2-US10892482B2": "ACCEPTED",
+    "1.2-SYNTH-D101": "ACCEPTED",
   });
 
   const matter = DEMO_MATTERS[activeMatterKey];
@@ -223,10 +223,10 @@ export function InteractiveWorkbenchDemo() {
       <div className="border-b border-[#161412] bg-[#172030] px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-[#FAF7F0]">
         <div className="flex items-center gap-3">
           <span className="font-mono text-[10px] font-bold text-[#172030] bg-[#FCEEC7] px-2.5 py-1 rounded-[4px]">
-            SAMPLE BENCHMARK
+            SYNTHETIC ILLUSTRATION
           </span>
           <span className="text-xs font-mono text-[#EDE5D5]">
-            Inspect limitation coverage &amp; record practitioner sign-off
+            Fabricated records (SYNTH-…), not real patents · inspect coverage &amp; record sign-off
           </span>
         </div>
 
@@ -310,7 +310,7 @@ export function InteractiveWorkbenchDemo() {
                         <Check className="h-3 w-3 text-[#147D55]" aria-hidden="true" /> MAPPED
                       </span>
                     ) : (
-                      <span className="text-[#847B6D]">NO MATCH</span>
+                      <span className="text-[#625B50]">NO MATCH</span>
                     )}
                   </div>
                   <p className="text-xs text-[#161412] leading-relaxed line-clamp-2">{elem.text}</p>
@@ -321,7 +321,7 @@ export function InteractiveWorkbenchDemo() {
 
           <div className="pt-2 border-t border-[#D8CCB6] text-[10px] font-mono text-[#524B42] flex items-center justify-between">
             <span>{matter.cpc}</span>
-            <span className="text-[#D64928] font-bold">{matter.domain}</span>
+            <span className="text-[#A83A1F] font-bold">{matter.domain}</span>
           </div>
         </div>
 
@@ -349,7 +349,7 @@ export function InteractiveWorkbenchDemo() {
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-mono font-bold text-[#161412]">{cand.docId}</span>
                     <span className="font-mono text-[10px] text-[#1D4ED8] bg-[#E8EFFC] border border-[#B3C6F5] px-2 py-0.5 rounded-[3px] font-bold tabular-nums">
-                      SCORE {(cand.score * 100).toFixed(1)}%
+                      RANK #{matter.candidates.indexOf(cand) + 1}
                     </span>
                   </div>
                   <h5 className="text-xs font-semibold text-[#161412] leading-snug line-clamp-2">
@@ -445,7 +445,7 @@ export function InteractiveWorkbenchDemo() {
                   <p className="text-xs text-[#524B42]">
                     No direct passage mapped for limitation [{activeLimitationId}] in {activeCandidate.docId}.
                   </p>
-                  <span className="font-mono text-[10px] text-[#D64928] block">
+                  <span className="font-mono text-[10px] text-[#A83A1F] block">
                     Try limitation [1.1] or [1.2] above
                   </span>
                 </motion.div>

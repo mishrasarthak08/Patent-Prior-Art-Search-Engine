@@ -1,0 +1,49 @@
+{
+  "generated_at": "2027-01-01T11:20:40.298696+00:00",
+  "base": "http://127.0.0.1:8010",
+  "queries": 30,
+  "top_k": 10,
+  "machine": "Darwin arm64, Python 3.12.5",
+  "dense": "ready",
+  "reranker": "none",
+  "search_types": {
+    "STANDARD": 30
+  },
+  "client_wall": {
+    "median_ms": 1754.1,
+    "p95_ms": 8546.7,
+    "n": 30
+  },
+  "server_total": {
+    "median_ms": 1713.9,
+    "p95_ms": 8499.9,
+    "n": 30
+  },
+  "stages": {
+    "decomposition": {
+      "median_ms": 1.1,
+      "p95_ms": 4.4,
+      "n": 30
+    },
+    "lexical": {
+      "median_ms": 243.2,
+      "p95_ms": 420.9,
+      "n": 30
+    },
+    "dense": {
+      "median_ms": 880.6,
+      "p95_ms": 4676.1,
+      "n": 30
+    },
+    "fusion": {
+      "median_ms": 0.7,
+      "p95_ms": 1.8,
+      "n": 30
+    },
+    "evidence": {
+      "median_ms": 720.2,
+      "p95_ms": 3809.9,
+      "n": 30
+    }
+  }
+}

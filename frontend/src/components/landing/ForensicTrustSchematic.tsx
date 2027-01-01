@@ -14,7 +14,7 @@ export function ForensicTrustSchematic() {
             EVIDENCE VERIFICATION &amp; PROVENANCE
           </span>
           <h3 className="text-base font-semibold mt-0.5">
-            Zero-Hallucination Substring Concordance &amp; Volatile Confidentiality
+            Verbatim Quote Checks &amp; Request-Scoped Confidentiality
           </h3>
         </div>
         <div className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#0E583B] bg-[#E5F5EE] px-3 py-1 rounded-[4px] border border-[#A0DAC1] font-semibold">
@@ -34,7 +34,7 @@ export function ForensicTrustSchematic() {
               </div>
               <h4 className="font-semibold text-sm text-[#161412]">Coordinate-Anchored Clauses</h4>
               <p className="text-xs text-[#524B42] leading-relaxed">
-                Claim decompositions and passages store zero-indexed bounds so quotations never drift out of statutory context.
+                Claim decompositions and passages store zero-indexed bounds so every quotation can be located in the source.
               </p>
               <div className="p-2.5 rounded-[4px] bg-[#FFFDF9] border border-[#D8CCB6] font-mono text-[11px] text-[#161412] tabular-nums">
                 char_start: 1420 | char_end: 1534
@@ -45,12 +45,12 @@ export function ForensicTrustSchematic() {
           <StaggerCard>
             <div className="p-5 rounded-[6px] border border-[#CBBFA7] border-l-4 border-l-[#D64928] bg-[#F6F1E7] space-y-3 h-full">
               <div className="flex items-center justify-between font-mono text-xs">
-                <span className="font-bold text-[#D64928]">02. PARAGRAPH PROVENANCE</span>
+                <span className="font-bold text-[#A83A1F]">02. PARAGRAPH PROVENANCE</span>
                 <span className="text-[#6E6659]">USPTO / EPO</span>
               </div>
               <h4 className="font-semibold text-sm text-[#161412]">Bracketed Delimiter Parsing</h4>
               <p className="text-xs text-[#524B42] leading-relaxed">
-                Extracts formal paragraph markers <code className="text-[#D64928] font-mono font-bold">[0042]</code> and claim numbers for office-action citation.
+                Extracts formal paragraph markers <code className="text-[#A83A1F] font-mono font-bold">[0042]</code> and claim numbers for office-action citation.
               </p>
               <div className="p-2.5 rounded-[4px] bg-[#FFFDF9] border border-[#D8CCB6] font-mono text-[11px] text-[#161412]">
                 section: Detailed Description [0042]
@@ -86,7 +86,7 @@ export function ForensicTrustSchematic() {
 
           <div className="p-4 rounded-[5px] bg-[#FFFDF9] border border-[#D8CCB6] space-y-2.5">
             <div className="flex items-center justify-between text-xs font-mono text-[#524B42]">
-              <span>PUBLICATION: <strong className="text-[#161412]">US10892482B2</strong></span>
+              <span>PUBLICATION: <strong className="text-[#161412]">SYNTH-D101</strong></span>
               <span>LOCATOR: <strong className="text-[#1D4ED8]">[0042]</strong></span>
             </div>
             <HighlightQuote quote="incorporating 15 wt% nano-silicon dispersed within a mesoporous graphite matrix in conjunction with 5 wt% fluoroethylene carbonate" />

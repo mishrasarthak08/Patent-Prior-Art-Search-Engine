@@ -1,0 +1,4302 @@
+{
+ "warning": "SYNTHETIC FIXTURES. Every record below is fabricated test data. Identifiers use the SYNTH- prefix and country code ZZ so they cannot be mistaken for real publications. Never use as evidence or evaluation ground truth.",
+ "origin": "Converted from the legacy backend/app/corpus/expanded_corpus.py and battery_expansion.py, which attached this fabricated text to real publication numbers (removed).",
+ "records": [
+  {
+   "id": "SYNTH-0001",
+   "publication_number": "SYNTH-0001",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Lithium-ion secondary battery with silicon-graphite composite anode and fluoroethylene carbonate electrolyte additive",
+   "abstract": "A high-capacity lithium-ion secondary battery comprising a cathode comprising lithium nickel cobalt manganese oxide (NMC), an anode comprising composite particles of nanostructured silicon dispersed within a pyrolytic carbon matrix, a porous separator, and a non-aqueous liquid electrolyte containing lithium hexafluorophosphate dissolved in a mixture of ethylene carbonate, dimethyl carbonate, and 2 wt% to 8 wt% fluoroethylene carbonate (FEC) as an SEI-forming additive.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A high-capacity lithium-ion secondary battery comprising a cathode comprising lithium nickel cobalt manganese oxide (NMC), an anode comprising composite particles of nanostructured silicon dispersed within a pyrolytic carbon matrix, a porous separator, and a non-aqueous liquid electrolyte containing lithium hexafluorophosphate dissolved in a mixture of ethylene carbonate, dimethyl carbonate, and 2 wt% to 8 wt% fluoroethylene carbonate (FEC) as an SEI-forming additive.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A lithium-ion secondary battery comprising: a cathode comprising a current collector and a cathode active material layer comprising lithium nickel cobalt manganese oxide; an anode comprising an anode current collector and an anode active material layer comprising silicon-graphite composite nanoparticles wherein nanostructured silicon particles having an average particle diameter of 20 nm to 80 nm are dispersed in an amorphous carbonaceous graphite matrix; a microporous polyolefin separator interposed between the cathode and the anode; and a non-aqueous liquid electrolyte comprising an organic solvent, a lithium salt, and fluoroethylene carbonate present in an amount of 2.0 wt% to 8.0 wt% based on the total weight of the electrolyte.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The lithium-ion secondary battery of claim 1, wherein the lithium nickel cobalt manganese oxide has the general formula LiNi0.8Co0.1Mn0.1O2.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "3",
+     "text": "The lithium-ion secondary battery of claim 1, wherein the silicon-graphite composite nanoparticles have an electrical conductivity greater than 10 S/m and a tap density of at least 1.1 g/cm3.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "4",
+     "text": "The lithium-ion secondary battery of claim 1, wherein the electrolyte further comprises vinylene carbonate in an amount between 0.5 wt% and 2.0 wt%.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "The present disclosure relates to electrochemical energy storage systems, and more particularly to lithium-ion secondary batteries having silicon-based composite negative electrodes and electrolyte formulations adapted to suppress solid electrolyte interphase (SEI) degradation during cyclic expansion.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0002",
+     "text": "Silicon has an extremely high theoretical specific capacity of approximately 4200 mAh/g, making it an attractive candidate for high energy density anodes. However, silicon undergoes volumetric expansion exceeding 300% during lithiation, resulting in mechanical pulverization, loss of electrical contact, and continuous breakdown and regeneration of the solid electrolyte interphase (SEI) layer.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0015",
+     "text": "In accordance with an embodiment of the present invention, the positive electrode comprises a lithium transition metal oxide represented by the general formula LiNixCoyMnzO2 where x+y+z=1, specifically LiNi0.8Co0.1Mn0.1O2 (NMC 811).",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0022",
+     "text": "The negative electrode comprises composite particles of nanostructured silicon particles having a primary particle diameter between 20 nm and 80 nm dispersed uniformly within a graphitic amorphous carbon matrix. The graphite matrix provides an electrically conductive percolation network and buffers the mechanical stresses induced by silicon expansion during cycling.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0035",
+     "text": "The non-aqueous liquid electrolyte comprises 1.0 M to 1.2 M LiPF6 dissolved in an organic carbonate solvent such as ethylene carbonate (EC) and dimethyl carbonate (DMC) in a 1:1 volume ratio. Fluoroethylene carbonate (FEC) is incorporated as a sacrificial SEI-forming additive in an amount of 2.0 wt% to 8.0 wt%, preferably 5.0 wt%. The FEC decomposes prior to the main solvent components during initial formation cycling, generating a flexible, passivating LiF-rich SEI layer on the silicon-graphite anode that prevents continuous electrolyte consumption.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01M4/386",
+    "H01M4/364",
+    "H01M10/0525",
+    "H01M10/0567"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-01-19",
+   "first_publication_date": "2021-01-19",
+   "filing_date": null,
+   "priority_date": "2018-04-12",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "QuantumVolt Technologies Inc."
+   ],
+   "inventors": [
+    "David Chen",
+    "Elena Rostova",
+    "Marcus Vance"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0002",
+     "raw": "SYNTH-0002",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    },
+    {
+     "id": "SYNTH-0003",
+     "raw": "SYNTH-0003",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-BAT-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0002",
+   "publication_number": "SYNTH-0002",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Solid-state electrolyte composition with sulfide-based lithium argyrodite and polymer binder",
+   "abstract": "A solid-state composite electrolyte membrane comprising a sulfide-based lithium argyrodite solid electrolyte having the formula Li6PS5Cl, a polymeric binder comprising poly(vinylidene fluoride-co-hexafluoropropylene) (PVDF-HFP), and a non-polar solvent residue, wherein the membrane exhibits an ionic conductivity of at least 1.5 x 10^-3 S/cm at 25 degrees C.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A solid-state composite electrolyte membrane comprising a sulfide-based lithium argyrodite solid electrolyte having the formula Li6PS5Cl, a polymeric binder comprising poly(vinylidene fluoride-co-hexafluoropropylene) (PVDF-HFP), and a non-polar solvent residue, wherein the membrane exhibits an ionic conductivity of at least 1.5 x 10^-3 S/cm at 25 degrees C.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A solid-state composite electrolyte membrane for an all-solid-state lithium battery comprising: an inorganic sulfide-based solid electrolyte represented by Li6-xPS5-xCl1+x wherein 0 <= x <= 0.5; and a fluorinated copolymer binder comprising vinylidene fluoride and hexafluoropropylene units present in an amount of 1.0 wt% to 5.0 wt% relative to the total weight of the composite electrolyte membrane, wherein the composite electrolyte membrane has an average thickness of 15 micrometers to 40 micrometers and a room temperature lithium ion conductivity of at least 1.5 mS/cm.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The composite electrolyte membrane of claim 1, further comprising a cross-linked polyether network.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "The invention relates to all-solid-state secondary batteries and solid electrolyte separator membranes utilizing lithium argyrodite crystalline powders.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0018",
+     "text": "Argyrodite-type crystals belonging to the space group F-43m, particularly Li6PS5Cl, demonstrate high ionic conductivities above 1 mS/cm at ambient temperature. When slurried with 1.0 to 5.0 wt% PVDF-HFP copolymer in anhydrous xylene and cast onto a release film, a thin, ductile solid electrolyte membrane is obtained having a thickness between 15 and 40 microns.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0031",
+     "text": "The mechanical compliance of the PVDF-HFP binder prevents microcracking during the volume fluctuations of high-capacity lithium metal or silicon-based anodes, thereby preventing dendritic lithium short-circuits.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01M10/0562",
+    "H01M10/0525",
+    "C01B25/14"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2019-10-22",
+   "first_publication_date": "2019-10-22",
+   "filing_date": null,
+   "priority_date": "2017-06-15",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "SolidEnergy Materials Corp."
+   ],
+   "inventors": [
+    "Hiroshi Tanaka",
+    "Sarah Jenkins"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0001",
+     "raw": "SYNTH-0001",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-BAT-002",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0003",
+   "publication_number": "SYNTH-0003",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Electrochemical cell with hybrid silicon-nanocarbon negative electrode and fluorinated ether co-solvents",
+   "abstract": "An electrochemical cell comprising a nickel-rich cathode active material, a high-capacity silicon-nanocarbon core-shell anode, and an electrolyte formulation comprising a fluorinated acyclic ether co-solvent configured to improve high-voltage oxidation stability.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "An electrochemical cell comprising a nickel-rich cathode active material, a high-capacity silicon-nanocarbon core-shell anode, and an electrolyte formulation comprising a fluorinated acyclic ether co-solvent configured to improve high-voltage oxidation stability.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "An electrochemical energy storage cell comprising: a positive electrode comprising LiNiaCobMncO2 where a >= 0.8, b <= 0.1, c <= 0.1; a negative electrode comprising silicon nanoparticles coated with an amorphous carbon shell; and an electrolyte solution comprising a lithium salt, an organic carbonate solvent, and a fluorinated acyclic ether co-solvent represented by Rf-O-Rh wherein Rf is a perfluorinated alkyl group having 1 to 4 carbon atoms and Rh is a partially fluorinated alkyl group.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The cell of claim 1, wherein the fluorinated acyclic ether is 1,1,2,2-tetrafluoroethyl-2,2,3,3-tetrafluoropropyl ether (TTE).",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "The invention relates to automotive traction lithium-ion batteries operating at cell voltages up to 4.45 V.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0014",
+     "text": "Fluorinated acyclic ethers such as TTE exhibit low dielectric constants but extraordinary anodic stability up to 5.0 V vs. Li/Li+. When blended with cyclic carbonates, they facilitate desolvation and suppress transition metal dissolution from nickel-rich cathodes.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01M10/0567",
+    "H01M10/0525",
+    "H01M4/386"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-10-13",
+   "first_publication_date": "2021-10-13",
+   "filing_date": null,
+   "priority_date": "2018-04-12",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "QuantumVolt Technologies Inc."
+   ],
+   "inventors": [
+    "David Chen",
+    "Marcus Vance"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0001",
+     "raw": "SYNTH-0001",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    },
+    {
+     "id": "SYNTH-0002",
+     "raw": "SYNTH-0002",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-BAT-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0004",
+   "publication_number": "SYNTH-0004",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Bipolar all-solid-state lithium battery stack with halogen-doped sulfide electrolyte layers",
+   "abstract": "A bipolar stack of all-solid-state secondary cells wherein each unit cell comprises a cathode layer, an anode layer, and a dense halogen-rich sulfide argyrodite separator layer configured to operate under uniaxial pressure below 5 MPa.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A bipolar stack of all-solid-state secondary cells wherein each unit cell comprises a cathode layer, an anode layer, and a dense halogen-rich sulfide argyrodite separator layer configured to operate under uniaxial pressure below 5 MPa.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A bipolar all-solid-state lithium battery stack comprising: a plurality of stacked unit cells connected in series, each unit cell comprising: a cathode layer comprising an active material coated with lithium niobium oxide (LiNbO3); an anode layer comprising lithium metal or an alloy thereof; and a solid electrolyte layer comprising a halogen-doped sulfide glass-ceramic of formula Li5.5PS4.5Cl1.5 interposed between the cathode layer and the anode layer.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The battery stack of claim 1, wherein the stack is compressed under an external uniaxial pressure of 1.0 MPa to 4.5 MPa.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "All-solid-state batteries eliminating volatile flammable organic solvents present exceptional safety. However, high external stack pressures (e.g. >20 MPa) have traditionally been required to maintain interparticle contact during lithium stripping and plating.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0020",
+     "text": "By incorporating halogen-rich Li5.5PS4.5Cl1.5 argyrodite with high room-temperature deformability, intimate interfacial contact is preserved even at low stack pressures under 5 MPa.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01M10/0562",
+    "H01M10/0585",
+    "H01M50/463"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-03-10",
+   "first_publication_date": "2022-03-10",
+   "filing_date": null,
+   "priority_date": "2020-09-04",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "SolidEnergy Materials Corp."
+   ],
+   "inventors": [
+    "Hiroshi Tanaka",
+    "Klaus Fischer"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0002",
+     "raw": "SYNTH-0002",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-BAT-003",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0005",
+   "publication_number": "SYNTH-0005",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Sodium-ion secondary battery with Prussian blue cathode and hard carbon anode",
+   "abstract": "A rechargeable sodium-ion battery incorporating a defect-free sodium manganese ferrocyanide cathode, an engineered non-graphitizable hard carbon anode derived from bio-waste lignin, and a non-aqueous electrolyte with sodium hexafluorophosphate.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A rechargeable sodium-ion battery incorporating a defect-free sodium manganese ferrocyanide cathode, an engineered non-graphitizable hard carbon anode derived from bio-waste lignin, and a non-aqueous electrolyte with sodium hexafluorophosphate.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A sodium-ion secondary battery comprising: a cathode active material comprising a Prussian blue analogue having the chemical formula Na2-xMn[Fe(CN)6] where 0 <= x <= 0.2, wherein the vacancy rate of [Fe(CN)6] coordination units is less than 3%; an anode comprising hard carbon particles having an interlayer spacing d002 between 0.37 nm and 0.40 nm; and an electrolyte comprising 1.0 M NaPF6 dissolved in propylene carbonate with 2.0 wt% fluoroethylene carbonate additive.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The sodium-ion battery of claim 1, wherein the reversible specific capacity is greater than 140 mAh/g at a 0.2C rate.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "The invention relates to grid-scale energy storage systems employing abundant, low-cost sodium-ion chemistries.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0012",
+     "text": "Prussian blue frameworks with minimal interstitial water and coordination vacancies achieve long cyclic lifespan exceeding 2,000 cycles without crystal phase collapse.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01M4/58",
+    "H01M4/587",
+    "H01M10/054"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2023-01-31",
+   "first_publication_date": "2023-01-31",
+   "filing_date": null,
+   "priority_date": "2020-02-18",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "TerraVolt Power Systems"
+   ],
+   "inventors": [
+    "Arjun Rao",
+    "Camille Dupont"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0001",
+     "raw": "SYNTH-0001",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-BAT-004",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0006",
+   "publication_number": "SYNTH-0006",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Lithium-sulfur battery cathode with carbon nanotube matrix and sulfur-polyacrylonitrile composite",
+   "abstract": "A lithium-sulfur battery comprising a sulfur-polyacrylonitrile (SPAN) cathode encapsulated within a three-dimensional vertically aligned carbon nanotube forest, and a localized high-concentration electrolyte mitigating polysulfide shuttle.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A lithium-sulfur battery comprising a sulfur-polyacrylonitrile (SPAN) cathode encapsulated within a three-dimensional vertically aligned carbon nanotube forest, and a localized high-concentration electrolyte mitigating polysulfide shuttle.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "An electrochemical cell comprising: a cathode comprising sulfur covalently bonded to a cyclized polyacrylonitrile backbone (SPAN) disposed within an entangled network of multi-walled carbon nanotubes; a lithium metal anode; and an electrolyte comprising lithium bis(fluorosulfonyl)imide (LiFSI) in a fluorinated solvent mixture, wherein polysulfide dissolution is below 0.05 mg/mL.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The electrochemical cell of claim 1, wherein the sulfur loading is at least 4.5 mg/cm2.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Lithium-sulfur chemistries offer high theoretical capacity (1675 mAh/g) but suffer from soluble polysulfide shuttle and short cycle lives.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0018",
+     "text": "Covalent SPAN architectures eliminate polysulfide dissolution while the CNT forest maintains rapid electronic conduction channels.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01M4/60",
+    "H01M10/052",
+    "H01M4/38"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-02-09",
+   "first_publication_date": "2022-02-09",
+   "filing_date": null,
+   "priority_date": "2020-07-30",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "AeroCell Technologies Ltd."
+   ],
+   "inventors": [
+    "Greta Bergmann",
+    "Lars Holst"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0001",
+     "raw": "SYNTH-0001",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    },
+    {
+     "id": "SYNTH-0003",
+     "raw": "SYNTH-0003",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-BAT-005",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0007",
+   "publication_number": "SYNTH-0007",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Neuromorphic computing architecture with crossbar resistive memory arrays and in-memory analog matrix acceleration",
+   "abstract": "An integrated neuromorphic coprocessor comprising a crossbar array of non-volatile resistive random-access memory (ReRAM) cells, analog-to-digital converter (ADC) circuits, and digital accumulation units, wherein matrix-vector multiplication is performed in the analog domain via Ohm's law and Kirchhoff's current law.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "An integrated neuromorphic coprocessor comprising a crossbar array of non-volatile resistive random-access memory (ReRAM) cells, analog-to-digital converter (ADC) circuits, and digital accumulation units, wherein matrix-vector multiplication is performed in the analog domain via Ohm's law and Kirchhoff's current law.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A neuromorphic computing device comprising: a crossbar array comprising a plurality of wordlines, a plurality of bitlines perpendicular to the wordlines, and a plurality of analog resistive random-access memory (ReRAM) cells positioned at intersections of the wordlines and bitlines, each ReRAM cell having an adjustable conductance state; a digital-to-analog converter (DAC) array coupled to the wordlines and configured to convert an input feature vector into analog input voltage pulses; a current-sensing analog-to-digital converter (ADC) array coupled to the bitlines and configured to digitize column summation currents resulting from matrix-vector multiplication across the crossbar array; and a shift-and-add accumulator configured to produce a multi-bit output activation vector.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The neuromorphic computing device of claim 1, wherein each ReRAM cell comprises a transition metal oxide switching layer disposed between a top titanium nitride electrode and a bottom platinum electrode.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "3",
+     "text": "The device of claim 1, wherein the ADC array operates with a reconfigurable resolution between 4 bits and 8 bits.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Traditional Von Neumann computing architectures experience a memory wall bottleneck when running deep neural network inference due to constant data shuttle between processor and memory.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0012",
+     "text": "The presently disclosed hardware coprocessor incorporates a ReRAM crossbar array where neural network synaptic weights are programmed as electrical conductances G_ij. When analog voltage pulses V_i are applied along wordlines, the current emerging on each bitline is the dot product sum I_j = Sum(V_i * G_ij). This computes matrix multiplication directly within memory at sub-picosecond latency.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0025",
+     "text": "High-speed flash ADCs digitize the bitline currents, and an on-chip shift-and-add arithmetic unit aggregates multi-bit fixed-point activations.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "G06N3/063",
+    "G11C13/0002",
+    "G06F17/16"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-12-21",
+   "first_publication_date": "2021-12-21",
+   "filing_date": null,
+   "priority_date": "2019-03-08",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "Synapse Cognitive Systems LLC"
+   ],
+   "inventors": [
+    "Arun Krishnamurthy",
+    "Li Wei"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0008",
+     "raw": "SYNTH-0008",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    },
+    {
+     "id": "SYNTH-0009",
+     "raw": "SYNTH-0009",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-AI-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0008",
+   "publication_number": "SYNTH-0008",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Sparse transformer neural network acceleration using dynamic token pruning and block-circulant weight matrices",
+   "abstract": "A machine learning inference system for large transformer models that reduces memory bandwidth by dynamically pruning attention heads and using block-circulant weight compression with fast Fourier transform (FFT) multiplication.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A machine learning inference system for large transformer models that reduces memory bandwidth by dynamically pruning attention heads and using block-circulant weight compression with fast Fourier transform (FFT) multiplication.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A hardware accelerator for transformer neural networks comprising: a token sparsity engine configured to calculate token significance scores and prune tokens whose significance score falls below a dynamically updated threshold; a self-attention compute unit configured to compute query-key-value projections on remaining non-pruned tokens; a block-circulant matrix multiplier configured to execute feed-forward layer multiplications using 2D FFT kernels; and an on-chip SRAM buffer configured to store intermediate KV-cache states in a quantized 4-bit floating point format.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The hardware accelerator of claim 1, wherein the token significance score is determined based on the L1-norm of the multi-head attention weights.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "The invention relates to deep learning acceleration, specifically reducing quadratic computational complexity in attention layers of generative pre-trained transformers.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0025",
+     "text": "By pruning tokens with attention weights below threshold tau, token length N is reduced to effective length K << N, accelerating matrix multiplication by up to 4.2x while preserving perplexity within 0.1%.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "G06N3/08",
+    "G06F9/30036",
+    "G06N3/0455"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2023-12-26",
+   "first_publication_date": "2023-12-26",
+   "filing_date": null,
+   "priority_date": "2021-08-14",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "Aether AI Platforms"
+   ],
+   "inventors": [
+    "Jordan Hayes",
+    "Priya Nair"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0007",
+     "raw": "SYNTH-0007",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-AI-002",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0009",
+   "publication_number": "SYNTH-0009",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Analog compute-in-memory tile array for deep convolutional neural networks",
+   "abstract": "A silicon coprocessor comprising tiled in-memory computing cores using non-volatile phase-change memory elements, with local ADC/DAC circuitry and pipeline registers for low-power edge classification.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A silicon coprocessor comprising tiled in-memory computing cores using non-volatile phase-change memory elements, with local ADC/DAC circuitry and pipeline registers for low-power edge classification.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "An analog compute-in-memory integrated circuit comprising: a plurality of tiled computation macro cells, each macro cell comprising: a matrix array of phase-change memory (PCM) cells arranged in rows and columns; row driver circuits configured to apply pulse-width modulated input voltages; column integrate-and-fire sensing amplifiers; and an inter-tile digital routing network configured to route quantized activations between adjacent macro cells.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The circuit of claim 1, wherein the phase-change memory cells utilize Ge2Sb2Te5 (GST) alloys.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Edge artificial intelligence demands high energy efficiency in inference tasks without power-hungry DRAM access.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0016",
+     "text": "Phase-change memory cells provide multi-level conductance states configured to store weights for over ten years without refresh cycles.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "G06N3/063",
+    "G11C13/0004",
+    "G06F17/16"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2020-12-09",
+   "first_publication_date": "2020-12-09",
+   "filing_date": null,
+   "priority_date": "2019-03-08",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "Synapse Cognitive Systems LLC"
+   ],
+   "inventors": [
+    "Arun Krishnamurthy",
+    "Jean-Paul Sartre"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0007",
+     "raw": "SYNTH-0007",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-AI-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0010",
+   "publication_number": "SYNTH-0010",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Mixture-of-experts neural network dispatching unit with dynamic load-balanced router",
+   "abstract": "A distributed accelerator system for mixture-of-experts (MoE) neural models featuring dynamic token load balancing across heterogeneous expert processing clusters to prevent cluster starvation and memory overflow.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A distributed accelerator system for mixture-of-experts (MoE) neural models featuring dynamic token load balancing across heterogeneous expert processing clusters to prevent cluster starvation and memory overflow.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A neural processing apparatus for mixture-of-experts models comprising: a top-k routing dispatcher configured to calculate routing probabilities for incoming tokens across E expert modules; an auxiliary load-balancing loss accelerator; a token queue manager configured to drop or reroute overflow tokens exceeding an expert buffer capacity limit; and high-bandwidth optical interconnects linking the expert modules.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The apparatus of claim 1, wherein the dispatcher employs capacity factors between 1.05 and 1.25.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Large language models exceeding 1 trillion parameters utilize sparse mixture-of-experts routing to decouple compute footprint from model capacity.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0030",
+     "text": "Load imbalance across expert processors causes latency tail degradation. The disclosed router dynamically adjusts auxiliary load penalties during training and inference.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "G06N3/0455",
+    "G06F9/50",
+    "G06N3/08"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2023-10-05",
+   "first_publication_date": "2023-10-05",
+   "filing_date": null,
+   "priority_date": "2022-03-30",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "Aether AI Platforms"
+   ],
+   "inventors": [
+    "Jordan Hayes",
+    "Carlos Silva"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0008",
+     "raw": "SYNTH-0008",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-AI-003",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0011",
+   "publication_number": "SYNTH-0011",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Systolic matrix tensor processing unit with fused quantized activation pipeline",
+   "abstract": "A two-dimensional systolic array processor for accelerating quantized integer (INT8/INT4) matrix multiply-accumulate operations with zero-overhead ReLU and GELU activation engines.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A two-dimensional systolic array processor for accelerating quantized integer (INT8/INT4) matrix multiply-accumulate operations with zero-overhead ReLU and GELU activation engines.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A tensor processing unit comprising: a two-dimensional grid of multiply-accumulate (MAC) processing elements configured as a systolic array; an input weight buffer configured to preload weight tiles; an activation register FIFO advancing activations along rows of the systolic array; and a post-processing vector unit coupled to column outputs of the systolic array, the post-processing vector unit configured to execute fused bias addition, batch normalization, and nonlinear activation quantization in a single pipeline clock cycle.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The tensor processing unit of claim 1, wherein each MAC element supports mixed-precision FP8 and INT8 dot products.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "The disclosure relates to digital signal processors and matrix accelerator ASICs for deep neural network training and inference.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0015",
+     "text": "Fusing the activation calculation into the column drainage path avoids intermediate writebacks to local scratchpad SRAM, saving up to 38% energy per inference pass.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "G06F17/16",
+    "G06N3/063",
+    "G06F9/38"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2023-08-08",
+   "first_publication_date": "2023-08-08",
+   "filing_date": null,
+   "priority_date": "2021-04-19",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "DeepTensor Silicon Corp."
+   ],
+   "inventors": [
+    "Nathaniel Cross",
+    "Zheng Chen"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0007",
+     "raw": "SYNTH-0007",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-AI-004",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0012",
+   "publication_number": "SYNTH-0012",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Spiking neural network processor with event-driven synaptic plasticity logic",
+   "abstract": "An asynchronous event-driven neuromorphic processor implementing spike-timing-dependent plasticity (STDP) for unsupervised online learning on low-power robotics.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "An asynchronous event-driven neuromorphic processor implementing spike-timing-dependent plasticity (STDP) for unsupervised online learning on low-power robotics.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "An asynchronous spiking neural processor comprising: a plurality of digital leaky integrate-and-fire (LIF) neuron circuits; an address-event representation (AER) routing bus configured to transmit action potential spikes as packetized addresses; and an on-chip synaptic memory storing synaptic weights and timestamp registers, wherein the processor modifies synaptic weights according to a spike-timing-dependent plasticity (STDP) learning rule upon arrival of an AER packet.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The processor of claim 1, consuming less than 15 microwatts during quiescent standby.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Spiking neural networks emulate biological brain efficiency by transmitting information solely through discrete temporal spikes rather than continuous dense matrices.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "G06N3/049",
+    "G06N3/063"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-06-15",
+   "first_publication_date": "2022-06-15",
+   "filing_date": null,
+   "priority_date": "2020-12-10",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "NeuroVance Microelectronics"
+   ],
+   "inventors": [
+    "Fabian Weber",
+    "Ursula Schneider"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0007",
+     "raw": "SYNTH-0007",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-AI-005",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0013",
+   "publication_number": "SYNTH-0013",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Gate-all-around (GAA) nanosheet field effect transistor with inner spacer and selective isotropic channel release",
+   "abstract": "A semiconductor transistor architecture comprising vertically stacked silicon nanosheet channels surrounded by a high-k metal gate stack, featuring inner dielectric spacers between source/drain regions and the gate to minimize parasitic capacitance.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A semiconductor transistor architecture comprising vertically stacked silicon nanosheet channels surrounded by a high-k metal gate stack, featuring inner dielectric spacers between source/drain regions and the gate to minimize parasitic capacitance.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A semiconductor device comprising: a substrate; a vertical stack of vertically spaced-apart horizontal silicon nanosheet channels suspended above the substrate; a gate dielectric layer and a metal gate electrode conformally wrapping around each of the horizontal silicon nanosheet channels; source/drain epitaxial regions disposed at opposing ends of the horizontal silicon nanosheet channels; and inner dielectric spacers disposed vertically between adjacent nanosheet channels and laterally between the metal gate electrode and the source/drain epitaxial regions, wherein the inner dielectric spacers have a low-k dielectric constant of less than 4.5.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The semiconductor device of claim 1, wherein the inner dielectric spacers comprise silicon oxycarbonitride (SiOCN).",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "The disclosure relates to advanced sub-3nm semiconductor fabrication, specifically gate-all-around (GAA) nanosheet field-effect transistors.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0030",
+     "text": "Alternating layers of Si and SiGe are epitaxially grown on a silicon substrate. The SiGe sacrificial layers are selectively etched using a vapor-phase HCl or dry isotropic etch to release the suspended Si nanosheet channels. Inner dielectric spacers consisting of low-k SiOCN are formed by selective indentation and atomic layer deposition (ALD) prior to source/drain epitaxy, dramatically lowering parasitic Miller capacitance.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01L29/775",
+    "H01L29/0673",
+    "H01L21/8238"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2020-05-12",
+   "first_publication_date": "2020-05-12",
+   "filing_date": null,
+   "priority_date": "2018-09-20",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "Global Foundry Nanotech"
+   ],
+   "inventors": [
+    "Markus Weber",
+    "Kwan-Woo Park"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0014",
+     "raw": "SYNTH-0014",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-SEMI-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0014",
+   "publication_number": "SYNTH-0014",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Method of fabricating vertically stacked nanosheet transistors with self-aligned gate contact",
+   "abstract": "A process flow for manufacturing gate-all-around field effect transistors utilizing sacrificial SiGe superlattices, self-aligned inner spacers, and high-aspect-ratio direct gate contact vias.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A process flow for manufacturing gate-all-around field effect transistors utilizing sacrificial SiGe superlattices, self-aligned inner spacers, and high-aspect-ratio direct gate contact vias.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A method of manufacturing a semiconductor transistor structure comprising: forming a superlattice of alternating Si and SiGe epitaxial nanosheets on a semiconductor substrate; forming a dummy gate over the superlattice; etching source/drain trenches to expose ends of the superlattice; selectively recessing the SiGe nanosheets laterally; depositing a low-k dielectric inner spacer material into the lateral recesses; epitaxially growing source/drain stressor regions; removing the dummy gate; selectively etching away the remaining SiGe nanosheets; and forming a replacement metal gate stack surrounding the released Si nanosheets.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The method of claim 1, wherein the selective recessing is conducted using vapor-phase etching with gaseous HF and NH3.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Extreme scaling of CMOS transistors past FinFET architectures requires nanosheet gate-all-around topologies for electrostatic gate controllability.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01L21/8238",
+    "H01L29/775",
+    "H01L29/0673"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2020-05-20",
+   "first_publication_date": "2020-05-20",
+   "filing_date": null,
+   "priority_date": "2018-09-20",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "Global Foundry Nanotech"
+   ],
+   "inventors": [
+    "Markus Weber",
+    "Etienne Lambert"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0013",
+     "raw": "SYNTH-0013",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-SEMI-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0015",
+   "publication_number": "SYNTH-0015",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Carbon nanotube pellicle membrane for extreme ultraviolet (EUV) photolithography",
+   "abstract": "An ultra-thin freestanding pellicle membrane for EUV lithography consisting of aligned multi-walled carbon nanotube films with silicon carbide protective capping, demonstrating EUV transmission greater than 90% and thermal tolerance above 1000 W/cm2.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "An ultra-thin freestanding pellicle membrane for EUV lithography consisting of aligned multi-walled carbon nanotube films with silicon carbide protective capping, demonstrating EUV transmission greater than 90% and thermal tolerance above 1000 W/cm2.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A pellicle assembly for extreme ultraviolet (EUV) lithography comprising: a freestanding membrane having a thickness between 10 nm and 30 nm comprising an entangled network of multi-walled carbon nanotubes (MWCNTs); an oxidation-barrier protective coating comprising silicon carbide (SiC) or boron carbide (B4C) encapsulating the MWCNTs; and a perimeter mounting frame, wherein the pellicle membrane exhibits an extreme ultraviolet transmission of at least 88% at a wavelength of 13.5 nm.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The pellicle assembly of claim 1, wherein the thermal emissivity is greater than 0.6 at 800 degrees C.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "High-power EUV scanner sources operating at 300 W to 500 W induce catastrophic thermomechanical stress and hydrogen radical etching on traditional polysilicon or SiNx pellicles.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0022",
+     "text": "Carbon nanotube membranes exhibit superior thermal conductivity (>1500 W/mK) and mechanical toughness, permitting debris mitigation without EUV absorption penalties.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "G03F1/62",
+    "G03F1/64",
+    "B82Y40/00"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-09-16",
+   "first_publication_date": "2021-09-16",
+   "filing_date": null,
+   "priority_date": "2020-03-12",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "LithoOptics AG"
+   ],
+   "inventors": [
+    "Maarten van der Berg",
+    "Stefan Mueller"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0013",
+     "raw": "SYNTH-0013",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-SEMI-002",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0016",
+   "publication_number": "SYNTH-0016",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Backside power delivery network (BS-PDN) with buried power rails and through-silicon via interconnects",
+   "abstract": "A 3D integrated circuit structure having power delivery rails routed on the backside of a thinned semiconductor wafer, connected to frontside transistor source/drain terminals through nano-scale through-silicon vias (TSVs).",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A 3D integrated circuit structure having power delivery rails routed on the backside of a thinned semiconductor wafer, connected to frontside transistor source/drain terminals through nano-scale through-silicon vias (TSVs).",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A semiconductor device comprising: a semiconductor substrate having a front surface and a thinned back surface; a plurality of transistors fabricated on the front surface; a frontside interconnect metallization structure comprising signal wiring layers; a backside power distribution network disposed on the thinned back surface comprising power and ground metal lines; and a plurality of nano-through-silicon vias extending from the backside power distribution network through the substrate to contact source/drain diffusion regions of the plurality of transistors.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The device of claim 1, wherein the nano-TSVs have a critical diameter of less than 40 nm.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "As semiconductor technology nodes scale below 2 nm, IR drop and RC delay in frontside power supply grids degrade clock frequency and energy efficiency.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0015",
+     "text": "Routing power exclusively through the backside frees 100% of frontside metal layers for signal tracks and reduces IR drop by up to 30%.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01L23/481",
+    "H01L27/02",
+    "H01L21/768"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-11-08",
+   "first_publication_date": "2022-11-08",
+   "filing_date": null,
+   "priority_date": "2020-05-14",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "Global Foundry Nanotech"
+   ],
+   "inventors": [
+    "Markus Weber",
+    "Hye-Jin Choi"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0013",
+     "raw": "SYNTH-0013",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    },
+    {
+     "id": "SYNTH-0014",
+     "raw": "SYNTH-0014",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-SEMI-003",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0017",
+   "publication_number": "SYNTH-0017",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Monolithic 3D integrated SRAM cell using complementary FET (CFET) stacking",
+   "abstract": "A 6-transistor SRAM memory cell configured with NMOS nanosheet transistors vertically stacked directly above PMOS nanosheet transistors to reduce bitcell area by 50% relative to lateral FinFET layouts.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A 6-transistor SRAM memory cell configured with NMOS nanosheet transistors vertically stacked directly above PMOS nanosheet transistors to reduce bitcell area by 50% relative to lateral FinFET layouts.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A monolithic three-dimensional SRAM bitcell comprising: a lower tier comprising two pull-up PMOS nanosheet transistors; an upper tier comprising two pull-down NMOS nanosheet transistors vertically stacked over the lower tier; a dielectric isolation layer vertically separating the upper tier from the lower tier; and middle-of-line contact plugs interconnecting gate and drain electrodes of the upper tier and lower tier.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The SRAM bitcell of claim 1, wherein the bitcell area is less than 0.018 square micrometers.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Complementary FET (CFET) stacking represents the ultimate evolution of nanosheet CMOS by placing n-FETs over p-FETs in the same footprint.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01L27/11",
+    "H01L29/775",
+    "H01L27/092"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-05-18",
+   "first_publication_date": "2022-05-18",
+   "filing_date": null,
+   "priority_date": "2020-11-12",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "EuroSilicon Research IMEC"
+   ],
+   "inventors": [
+    "Dirk De Becker",
+    "Luc Van den Bosch"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0013",
+     "raw": "SYNTH-0013",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    },
+    {
+     "id": "SYNTH-0016",
+     "raw": "SYNTH-0016",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-SEMI-004",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0018",
+   "publication_number": "SYNTH-0018",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Lipid nanoparticle formulation for mRNA delivery comprising ionizable amino lipids and phospholipid stabilizers",
+   "abstract": "A lipid nanoparticle (LNP) composition for targeted in vivo delivery of therapeutic messenger RNA, comprising an ionizable cationic lipid having a tertiary amine core and biodegradable ester bonds, a neutral helper phospholipid, cholesterol, and a PEGylated lipid conjugate.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A lipid nanoparticle (LNP) composition for targeted in vivo delivery of therapeutic messenger RNA, comprising an ionizable cationic lipid having a tertiary amine core and biodegradable ester bonds, a neutral helper phospholipid, cholesterol, and a PEGylated lipid conjugate.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A pharmaceutical composition comprising a plurality of lipid nanoparticles encapsulating a messenger RNA (mRNA) molecule encoding an antigenic protein, wherein each lipid nanoparticle comprises: an ionizable amino lipid having a pKa between 6.2 and 6.8 and containing at least two hydrolyzable ester linkages in its hydrophobic lipid tail; a neutral phospholipid selected from distearoylphosphatidylcholine (DSPC); cholesterol present in an amount of 35 mol% to 45 mol%; and a poly(ethylene glycol)-lipid (PEG-lipid) conjugate present in an amount of 1.0 mol% to 2.5 mol% of total lipids, wherein the nanoparticles have an average diameter between 60 nm and 120 nm and an encapsulation efficiency of greater than 90%.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The composition of claim 1, wherein the ionizable amino lipid is present in an amount of 45 mol% to 55 mol% relative to total lipids.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "3",
+     "text": "The composition of claim 1, wherein the mRNA comprises 1-methylpseudouridine modifications replacing all uridine nucleotides.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "The present invention relates to delivery platforms for nucleic acids, specifically lipid nanoparticles for mRNA vaccines and gene therapy.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0022",
+     "text": "The ionizable lipid remains electrically neutral at physiological pH 7.4, preventing non-specific cytotoxicity and immune clearance, but becomes protonated inside acidic endosomes (pH < 6.0), destabilizing the endosomal membrane to release functional mRNA into the cytoplasm for ribosomal translation.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0034",
+     "text": "Ester linkages embedded in the lipid alkyl tails enable rapid clearance by hepatic esterases, preventing systemic accumulation during multi-dose regimens.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "A61K9/5123",
+    "A61K39/39",
+    "A61K48/00"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-02-23",
+   "first_publication_date": "2021-02-23",
+   "filing_date": null,
+   "priority_date": "2019-01-10",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "NanoGene Therapeutics"
+   ],
+   "inventors": [
+    "Claire Beauchamp",
+    "Michael O'Connor"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0019",
+     "raw": "SYNTH-0019",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    },
+    {
+     "id": "SYNTH-0020",
+     "raw": "SYNTH-0020",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-BIO-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0019",
+   "publication_number": "SYNTH-0019",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Biodegradable cationic lipids for nucleic acid delivery and vaccine compositions",
+   "abstract": "Synthetic ionizable amino-lipids featuring branched hydrophobic tails with bio-cleavable carbamate and disulfide linkages for liver-targeted and spleen-targeted mRNA delivery.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "Synthetic ionizable amino-lipids featuring branched hydrophobic tails with bio-cleavable carbamate and disulfide linkages for liver-targeted and spleen-targeted mRNA delivery.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "An ionizable cationic lipid compound comprising a tertiary amino head group and two branched hydrocarbon chains, wherein at least one hydrocarbon chain comprises an internal ester or carbamate group hydrolyzable by endogenous carboxylesterases under in vivo physiological conditions, and wherein the apparent acid dissociation constant (pKa) of the compound is from 6.0 to 6.9.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "A lipid nanoparticle comprising the ionizable lipid of claim 1, cholesterol, DSPC, and DMG-PEG2000 encapsulating an mRNA molecule.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Modern genetic therapeutics require carrier systems capable of protecting fragile synthetic RNA from ribonuclease degradation in circulation.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "A61K9/5123",
+    "C07C229/12",
+    "A61K48/00"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-05-12",
+   "first_publication_date": "2021-05-12",
+   "filing_date": null,
+   "priority_date": "2019-01-10",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "NanoGene Therapeutics"
+   ],
+   "inventors": [
+    "Claire Beauchamp",
+    "Henri Rousseau"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0018",
+     "raw": "SYNTH-0018",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-BIO-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0020",
+   "publication_number": "SYNTH-0020",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Targeted lipid nanoparticles with organ-tropic peptide ligands for pulmonary mRNA delivery",
+   "abstract": "Formulations comprising lipid nanoparticles functionalized with alveolar-targeting cyclic peptides for inhalation aerosol administration, directing mRNA translation specifically to pulmonary epithelial cells.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "Formulations comprising lipid nanoparticles functionalized with alveolar-targeting cyclic peptides for inhalation aerosol administration, directing mRNA translation specifically to pulmonary epithelial cells.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A lipid nanoparticle formulation for pulmonary delivery comprising: an ionizable amino lipid; a helper lipid; cholesterol; and a targeting lipid conjugate comprising a PEGylated phospholipid linked to a cyclic peptide having high binding affinity for the integrin alpha-v-beta-6 receptor expressed on alveolar epithelial cells, wherein the nanoparticles encapsulate mRNA encoding cystic fibrosis transmembrane conductance regulator (CFTR).",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The formulation of claim 1, formulated as a nebulizable liquid suspension.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Systemic intravenous injection of conventional LNPs preferentially transfects hepatocytes in the liver via ApoE apolipoprotein binding.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0019",
+     "text": "By conjugating specific cyclic peptide motifs to the outer PEG corona, hepatic tropism is bypassed, achieving greater than 85% selective expression in pulmonary airway tissues.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "A61K9/5123",
+    "A61K48/00",
+    "A61K38/00"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-04-22",
+   "first_publication_date": "2021-04-22",
+   "filing_date": null,
+   "priority_date": "2019-10-18",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "PulmoGene Biosystems"
+   ],
+   "inventors": [
+    "Rachel Adams",
+    "David S. Thorne"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0018",
+     "raw": "SYNTH-0018",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-BIO-002",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0021",
+   "publication_number": "SYNTH-0021",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Self-amplifying RNA (saRNA) lipid nanoparticle replicon constructs with engineered alphavirus replicase",
+   "abstract": "An mRNA therapeutic platform utilizing Venezuelan equine encephalitis alphavirus replicon RNA encapsidated in lipid nanoparticles, generating sustained in vivo protein expression at 10-fold lower doses than conventional mRNA.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "An mRNA therapeutic platform utilizing Venezuelan equine encephalitis alphavirus replicon RNA encapsidated in lipid nanoparticles, generating sustained in vivo protein expression at 10-fold lower doses than conventional mRNA.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A self-amplifying ribonucleic acid (saRNA) vector comprising: a 5' cap; a 5' untranslated region; an open reading frame encoding an alphavirus non-structural replicase complex (nsP1-4); a subgenomic promoter; a transgene sequence encoding a therapeutic antibody; and a 3' poly(A) tail; wherein the saRNA is encapsulated in a lipid nanoparticle comprising an ionizable lipid, cholesterol, and PEG-DMG.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The vector of claim 1, wherein the dose per patient is between 1 microgram and 10 micrograms.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Self-amplifying RNA constructs replicate their own template inside host cytoplasm, multiplying antigen or therapeutic protein yields over weeks.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "C12N15/86",
+    "A61K9/5123",
+    "A61K48/00"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-04-19",
+   "first_publication_date": "2022-04-19",
+   "filing_date": null,
+   "priority_date": "2019-12-05",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "VaxAmplify Pharmaceuticals"
+   ],
+   "inventors": [
+    "Eleanor Vance",
+    "Simon Wright"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0018",
+     "raw": "SYNTH-0018",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-BIO-003",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0022",
+   "publication_number": "SYNTH-0022",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "N-acetylgalactosamine (GalNAc) conjugated siRNA oligonucleotides with enhanced metabolic stability",
+   "abstract": "Chemically modified double-stranded small interfering RNA (siRNA) having triantennary GalNAc targeting moieties linked via phosphorothioate linkages to the 3' sense strand terminus, conferring targeted asialoglycoprotein receptor mediated uptake.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "Chemically modified double-stranded small interfering RNA (siRNA) having triantennary GalNAc targeting moieties linked via phosphorothioate linkages to the 3' sense strand terminus, conferring targeted asialoglycoprotein receptor mediated uptake.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A double-stranded ribonucleic acid agent for inhibiting target gene expression comprising: a sense strand of 19 to 25 nucleotides; an antisense strand complementary to target mRNA; and a trivalent N-acetylgalactosamine (GalNAc) conjugate covalently attached to the 3' end of the sense strand, wherein all 2'-hydroxyl positions of the ribose rings in both strands are substituted with 2'-fluoro or 2'-O-methyl modifications.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The agent of claim 1, exhibiting a serum stability half-life in human plasma greater than 72 hours.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Subcutaneous administration of GalNAc-conjugated oligonucleotides achieves targeted hepatocyte delivery without requiring lipid nanoparticle encapsulation.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "C12N15/113",
+    "A61K47/54",
+    "A61K31/713"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-12-01",
+   "first_publication_date": "2021-12-01",
+   "filing_date": null,
+   "priority_date": "2020-05-28",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "HepatoGene Europe SAS"
+   ],
+   "inventors": [
+    "Mathieu Bernard",
+    "Sophie Fontaine"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0018",
+     "raw": "SYNTH-0018",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-BIO-004",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0023",
+   "publication_number": "SYNTH-0023",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Zero-trust distributed consensus protocol with cryptographic threshold signatures and verifiable random functions",
+   "abstract": "A distributed network consensus mechanism providing asynchronous Byzantine fault tolerance using BLS threshold signatures and verifiable random functions (VRF) to elect leader committees without revealing committee membership prior to block proposal.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A distributed network consensus mechanism providing asynchronous Byzantine fault tolerance using BLS threshold signatures and verifiable random functions (VRF) to elect leader committees without revealing committee membership prior to block proposal.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A computer-implemented method for achieving consensus in a distributed network comprising: receiving, by a validator node, a block proposal containing a batch of cryptographic transactions; validating the block proposal against a state transition function; computing a cryptographic verifiable random function (VRF) proof using a private key of the validator node and an epoch seed; determining whether the validator node is selected for a threshold signature committee based on the VRF proof; upon determining committee membership, generating a Boneh-Lynn-Shacham (BLS) threshold signature share; and broadcasting the signature share across a peer-to-peer gossip network.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The method of claim 1, wherein signature shares from at least 2f+1 validators out of 3f+1 total validators are aggregated into a single aggregate BLS signature verifying block finality.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "The present disclosure relates to cryptographic distributed ledgers and asynchronous consensus protocols resistant to adaptive denial-of-service attacks.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0014",
+     "text": "By employing a VRF to privately evaluate leader selection, an attacker cannot predict which node will generate the next block until the block and accompanying cryptographic VRF proof are broadcast, completely neutralizing targeted DDoS attacks.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H04L9/3247",
+    "H04L9/085",
+    "G06F21/64"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-07-19",
+   "first_publication_date": "2022-07-19",
+   "filing_date": null,
+   "priority_date": "2020-11-05",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "ChainMatrix Protocols Inc."
+   ],
+   "inventors": [
+    "Dr. Alexander Thorne",
+    "Zhi-Hao Song"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0024",
+     "raw": "SYNTH-0024",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-NET-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0024",
+   "publication_number": "SYNTH-0024",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Scalable sharded blockchain network with asynchronous cross-shard atomic commit protocol",
+   "abstract": "A sharded distributed database architecture executing cross-shard smart contract transactions via cryptographic two-phase commit receipts verified using Merkle-Mountain-Range proofs.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A sharded distributed database architecture executing cross-shard smart contract transactions via cryptographic two-phase commit receipts verified using Merkle-Mountain-Range proofs.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A distributed sharded database system comprising: a plurality of shard networks, each executing state machine transactions independently; and an atomic cross-shard coordinator configured to execute transactions spanning two or more shards by issuing receipt proofs generated via Merkle-Mountain-Ranges (MMR) and validating state locks using threshold BLS signatures.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The system of claim 1, achieving cross-shard finality within two block confirmation rounds.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "As distributed ledger throughput requirements scale to tens of thousands of transactions per second, horizontal sharding is mandatory.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H04L9/3247",
+    "G06F16/27",
+    "H04L9/085"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-07-14",
+   "first_publication_date": "2021-07-14",
+   "filing_date": null,
+   "priority_date": "2020-11-05",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "ChainMatrix Protocols Inc."
+   ],
+   "inventors": [
+    "Dr. Alexander Thorne",
+    "Olaf Lindqvist"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0023",
+     "raw": "SYNTH-0023",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-NET-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0025",
+   "publication_number": "SYNTH-0025",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Post-quantum lattice-based secure key exchange protocol for wireless ad-hoc networks",
+   "abstract": "A cryptographic key encapsulation mechanism (KEM) utilizing Ring Learning With Errors (R-LWE) hardness, optimized for energy-constrained edge sensors operating in hostile RF environments.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A cryptographic key encapsulation mechanism (KEM) utilizing Ring Learning With Errors (R-LWE) hardness, optimized for energy-constrained edge sensors operating in hostile RF environments.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A method for establishing a post-quantum shared secret between network nodes comprising: generating a public polynomial matrix A and a private error vector s; computing a lattice public key b = As + e over a cyclotomic polynomial ring; transmitting b across an unencrypted wireless link; computing a ciphertext c using Module-LWE encryption; and recovering the shared secret using NTT (Number Theoretic Transform) polynomial multiplication.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The method of claim 1, resistant to quantum Shor and Grover algorithm attacks up to 256-bit security level.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Impending quantum computer architectures threaten traditional RSA and elliptic curve Diffie-Hellman algorithms.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H04L9/085",
+    "H04L9/30",
+    "G06F21/60"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-06-02",
+   "first_publication_date": "2022-06-02",
+   "filing_date": null,
+   "priority_date": "2020-11-25",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "QuantumShield Crypto Labs"
+   ],
+   "inventors": [
+    "Dr. Rebecca Stone",
+    "Viktor Novak"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0023",
+     "raw": "SYNTH-0023",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-NET-002",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0026",
+   "publication_number": "SYNTH-0026",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Zero-knowledge succinct non-interactive argument of knowledge (zk-SNARK) verification accelerator",
+   "abstract": "A hardware cryptographic coprocessor executing multi-scalar multiplication (MSM) and number theoretic transforms (NTT) for fast generation and verification of Plonk and Groth16 zk-SNARK proofs.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A hardware cryptographic coprocessor executing multi-scalar multiplication (MSM) and number theoretic transforms (NTT) for fast generation and verification of Plonk and Groth16 zk-SNARK proofs.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A hardware accelerator for zero-knowledge proofs comprising: a dedicated pipelined multi-scalar multiplication (MSM) engine configured to perform elliptic curve point additions over BN254 or BLS12-381 curves using Pippenger's bucket algorithm; a parallel Number Theoretic Transform (NTT) butterfly arithmetic core; and a DMA interface streaming polynomial constraint matrices directly from host memory.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The accelerator of claim 1, generating a zk-SNARK proof for a circuit with 2^20 constraints in under 250 milliseconds.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Zero-knowledge proofs preserve privacy in decentralized finance and verifiable off-chain computation but require intensive arithmetic overhead on elliptic curves.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H04L9/3218",
+    "G06F21/64",
+    "H04L9/085"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2023-06-06",
+   "first_publication_date": "2023-06-06",
+   "filing_date": null,
+   "priority_date": "2021-08-05",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "ZkCore Microprocessors Inc."
+   ],
+   "inventors": [
+    "Dmitri Romanov",
+    "Alicia Chang"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0023",
+     "raw": "SYNTH-0023",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-NET-003",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0027",
+   "publication_number": "SYNTH-0027",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Self-healing mesh networking protocol for low-Earth orbit satellite constellations",
+   "abstract": "An inter-satellite optical laser link routing protocol computing dynamic shortest path trees across rapidly moving LEO orbital planes using predictive ephemeris tables.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "An inter-satellite optical laser link routing protocol computing dynamic shortest path trees across rapidly moving LEO orbital planes using predictive ephemeris tables.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A routing protocol for a satellite communications constellation comprising: maintaining in a local memory aboard each satellite a precomputed ephemeris table defining relative inter-satellite positions over orbital periods; detecting loss of an optical laser inter-satellite link (ISL); dynamically rerouting traffic packets through an alternative intra-plane or inter-plane satellite node based on Dijkstra's algorithm weighted by Doppler shift delays.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The protocol of claim 1, achieving route convergence in less than 5 milliseconds.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Constellations of thousands of satellites in low-Earth orbit require real-time mesh routing to transmit low-latency internet without terrestrial ground hops.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H04B7/185",
+    "H04L45/02",
+    "H04B10/118"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-06-29",
+   "first_publication_date": "2022-06-29",
+   "filing_date": null,
+   "priority_date": "2020-12-22",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "AeroSpace Mesh Networks GmbH"
+   ],
+   "inventors": [
+    "Henrik Sorensen",
+    "Pia Lindgren"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0023",
+     "raw": "SYNTH-0023",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-NET-004",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0028",
+   "publication_number": "SYNTH-0028",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Fluxonium superconducting qubit device with high-kinetic-inductance granular aluminum superinductance",
+   "abstract": "A quantum computing circuit having a fluxonium qubit architecture wherein the superinductor comprises a strip of granular aluminum (grAl) having kinetic inductance greater than 1 nH/sq, decoupled from dielectric loss mechanisms.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A quantum computing circuit having a fluxonium qubit architecture wherein the superinductor comprises a strip of granular aluminum (grAl) having kinetic inductance greater than 1 nH/sq, decoupled from dielectric loss mechanisms.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A superconducting quantum computing device comprising: a cryogenic substrate; a small-area Josephson tunnel junction; a capacitive shunt electrode; and a superinductor element connected in parallel with the Josephson tunnel junction and capacitive shunt electrode to form a fluxonium qubit loop, wherein the superinductor element comprises a high-kinetic-inductance thin film of granular aluminum having a sheet kinetic inductance exceeding 1.2 nH per square and a self-resonance frequency above 8 GHz.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The device of claim 1, demonstrating an energy relaxation time T1 greater than 300 microseconds at the external flux sweet spot Phi = 0.5 Phi0.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "The disclosure relates to superconducting quantum hardware, specifically fluxonium qubits which provide strong anharmonicity and insensitivity to 1/f charge noise.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0018",
+     "text": "Conventional fluxonium qubits utilize arrays of dozens of Josephson junctions to realize superinductance, introducing phase-slip defects and unwanted junction resonances. Granular aluminum films replace junction arrays with a smooth disordered superconductor displaying pristine kinetic inductance.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "G06N10/20",
+    "H01L39/22",
+    "H01L39/02"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-09-20",
+   "first_publication_date": "2022-09-20",
+   "filing_date": null,
+   "priority_date": "2020-04-15",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "Apex Quantum Systems Corp."
+   ],
+   "inventors": [
+    "Dr. Julian Frost",
+    "Maria Santos-Vidal"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0029",
+     "raw": "SYNTH-0029",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-QUANT-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0029",
+   "publication_number": "SYNTH-0029",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Cryogenic CMOS readout and control chip for superconducting qubit arrays",
+   "abstract": "An integrated silicon CMOS controller chip operable at deep cryogenic temperatures (4 Kelvin and 20 milliKelvin) generating microwave control pulses for multi-qubit gates and reading out qubit states via multiplexed dispersive resonators.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "An integrated silicon CMOS controller chip operable at deep cryogenic temperatures (4 Kelvin and 20 milliKelvin) generating microwave control pulses for multi-qubit gates and reading out qubit states via multiplexed dispersive resonators.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A cryogenic control apparatus for a quantum processor comprising: a silicon-on-insulator (SOI) CMOS integrated circuit operating at a temperature of less than 4.2 Kelvin, the circuit comprising: a digital direct synthesis (DDS) waveform generator configured to output microwave pulse envelopes with intermediate frequencies up to 1 GHz; an up-conversion mixer; a local oscillator; and a low-noise cryogenic reflectometry readout amplifier.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The apparatus of claim 1, exhibiting a total thermal power dissipation of less than 2.5 milliwatts per qubit channel.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Scaling quantum processors to millions of qubits is constrained by the heat load of individual coaxial cables routed from room-temperature electronics into dilution refrigerators.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0012",
+     "text": "Placing monolithic SOI CMOS control circuits directly at the 4 Kelvin and 20 mK cryostat stages eliminates coaxial cabling bottlenecks.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "G06N10/40",
+    "G06N10/20",
+    "H03K19/003"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-09-29",
+   "first_publication_date": "2021-09-29",
+   "filing_date": null,
+   "priority_date": "2020-04-15",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "Apex Quantum Systems Corp."
+   ],
+   "inventors": [
+    "Dr. Julian Frost",
+    "Hans Van Rijn"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0028",
+     "raw": "SYNTH-0028",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-QUANT-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0030",
+   "publication_number": "SYNTH-0030",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Surface code quantum error correction decoder with real-time FPGA systolic minimum-weight perfect matching",
+   "abstract": "An ultra-low latency hardware decoder for rotated surface codes implementing parallel systolic Blossom minimum-weight perfect matching (MWPM) to decode syndrome detection events within the qubit coherence time.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "An ultra-low latency hardware decoder for rotated surface codes implementing parallel systolic Blossom minimum-weight perfect matching (MWPM) to decode syndrome detection events within the qubit coherence time.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A hardware system for real-time quantum error correction comprising: an interface receiving syndrome measurement bits from an array of ancilla qubits of a surface code at intervals of less than 1 microsecond; a parallel systolic processor array computing defect graph edge weights; a minimum-weight perfect matching (MWPM) execution unit configured to pair syndrome defects; and a Pauli correction generator applying corrective X and Z bit flips to data qubits.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The system of claim 1, sustaining decoding throughput for surface codes up to distance d=7 without exponential queue backlog.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Fault-tolerant quantum computing requires continuous syndrome measurement and decoding faster than error propagation cascades through data qubits.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "G06N10/70",
+    "H03M13/11",
+    "G06F11/10"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2023-02-23",
+   "first_publication_date": "2023-02-23",
+   "filing_date": null,
+   "priority_date": "2021-08-18",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "Q-Decode Technologies Inc."
+   ],
+   "inventors": [
+    "Leonhard Euler-Gross",
+    "Ananya Banerjee"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0028",
+     "raw": "SYNTH-0028",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-QUANT-002",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0031",
+   "publication_number": "SYNTH-0031",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Tunable superconducting coupler with zero-idle crosstalk for multi-qubit transmon processors",
+   "abstract": "A frequency-tunable inductive and capacitive coupling element linking adjacent superconducting transmon qubits, providing continuous adjustment between positive and negative exchange coupling to null residual ZZ crosstalk.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A frequency-tunable inductive and capacitive coupling element linking adjacent superconducting transmon qubits, providing continuous adjustment between positive and negative exchange coupling to null residual ZZ crosstalk.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A quantum circuit comprising: a first transmon qubit; a second transmon qubit; and a tunable coupler circuit interconnected between the first transmon qubit and the second transmon qubit, the tunable coupler comprising a third transmon qubit having a SQUID loop controlled by an external flux line, wherein the effective exchange interaction coupling J is dynamically tunable through zero to cancel parasitic residual ZZ interaction during idle states.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The quantum circuit of claim 1, achieving a two-qubit CZ gate fidelity exceeding 99.8% in a gate time of under 35 nanoseconds.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Parasitic static ZZ interactions between coupled qubits cause unwanted entanglement during single-qubit operations, limiting quantum circuit depth.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "G06N10/20",
+    "H01L39/22",
+    "H03H7/01"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2023-10-10",
+   "first_publication_date": "2023-10-10",
+   "filing_date": null,
+   "priority_date": "2021-03-04",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "Apex Quantum Systems Corp."
+   ],
+   "inventors": [
+    "Dr. Julian Frost",
+    "Liam O'Flaherty"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0028",
+     "raw": "SYNTH-0028",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    },
+    {
+     "id": "SYNTH-0029",
+     "raw": "SYNTH-0029",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-QUANT-003",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0032",
+   "publication_number": "SYNTH-0032",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Neutral atom quantum register using dynamic optical tweezer arrays in a vacuum cryogenic cell",
+   "abstract": "A quantum computing apparatus utilizing rubidium or cesium neutral atoms trapped in two-dimensional optical tweezers and excited into Rydberg states via two-photon laser pulses for executing entangling multi-qubit gates.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A quantum computing apparatus utilizing rubidium or cesium neutral atoms trapped in two-dimensional optical tweezers and excited into Rydberg states via two-photon laser pulses for executing entangling multi-qubit gates.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A neutral atom quantum processing system comprising: an ultra-high vacuum chamber; a spatial light modulator (SLM) and acousto-optic deflector (AOD) configured to generate an array of optical dipole traps holding individual neutral alkali atoms; a cooling laser system driving atoms to microkelvin temperatures; and an ultraviolet laser pulse system tuned to excite trapped atoms into Rydberg states with principal quantum number n >= 50 to induce Rydberg blockade interactions.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The system of claim 1, wherein trapped atom arrays are dynamically rearranged in real time to assemble defect-free qubit grids.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Neutral atom architectures combine long atomic coherence times with scalable reconfigurable arrays containing hundreds of identical atomic qubits.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "G06N10/20",
+    "H01S3/13",
+    "B82Y10/00"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-08-10",
+   "first_publication_date": "2022-08-10",
+   "filing_date": null,
+   "priority_date": "2021-02-05",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "ColdQuantum Systems SAS"
+   ],
+   "inventors": [
+    "Thierry Moreau",
+    "Astrid Lindau"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0028",
+     "raw": "SYNTH-0028",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-QUANT-004",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0033",
+   "publication_number": "SYNTH-0033",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Monolithic perovskite-silicon tandem solar cell with self-assembled monolayer hole transport layer",
+   "abstract": "A high-efficiency tandem photovoltaic device comprising a bottom crystalline silicon heterojunction subcell, an atomic-layer-deposited recombination tunnel junction, and a top wide-bandgap metal-halide perovskite subcell utilizing a carbazole-based self-assembled monolayer (SAM) hole selective layer.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A high-efficiency tandem photovoltaic device comprising a bottom crystalline silicon heterojunction subcell, an atomic-layer-deposited recombination tunnel junction, and a top wide-bandgap metal-halide perovskite subcell utilizing a carbazole-based self-assembled monolayer (SAM) hole selective layer.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A monolithic tandem photovoltaic cell comprising: a bottom crystalline silicon subcell comprising a p-n junction; an intermediate recombination layer disposed on the bottom subcell; a top perovskite subcell comprising: a hole-selective contact layer comprising a self-assembled monolayer of carbazole-phosphonic acid molecules chemisorbed on the intermediate recombination layer; a wide-bandgap metal halide perovskite absorber layer of formula FA1-xCsxPb(I1-yBry)3 where 0.1 <= x <= 0.25 and 0.15 <= y <= 0.30; an electron-selective buckminsterfullerene (C60) layer; and a transparent conductive top electrode, wherein the tandem cell exhibits a power conversion efficiency of greater than 29.5% under AM1.5G illumination.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The cell of claim 1, wherein the carbazole-phosphonic acid molecule is [2-(9H-carbazol-9-yl)ethyl]phosphonic acid (2PACz).",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "The disclosure relates to tandem solar cells combining crystalline silicon with wide-bandgap perovskite absorbers to overcome the single-junction Shockley-Queisser efficiency limit of 29.4%.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0024",
+     "text": "Conventional organic polymer hole transport layers (such as PTAA) introduce parasitic optical absorption and parasitic non-radiative recombination. Substituting PTAA with conformally chemisorbed 2PACz monolayers reduces optical parasitic loss to near zero while pinning the perovskite valence band for efficient hole extraction.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01L31/0725",
+    "H01L31/0547",
+    "H01L51/42",
+    "H01L51/00"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-09-14",
+   "first_publication_date": "2021-09-14",
+   "filing_date": null,
+   "priority_date": "2019-06-25",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "HelioVolt Energy Corp."
+   ],
+   "inventors": [
+    "Dr. Steve Albrecht",
+    "Markus Becker"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0034",
+     "raw": "SYNTH-0034",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-SOLAR-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0034",
+   "publication_number": "SYNTH-0034",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Method of fabricating perovskite-silicon tandem cells with texture-conformal atomic layer deposition",
+   "abstract": "A deposition technique for coating standard rough textured silicon wafers with conformal metal-oxide interconnects and uniform perovskite absorber crystals without planarizing wafer pyramids.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A deposition technique for coating standard rough textured silicon wafers with conformal metal-oxide interconnects and uniform perovskite absorber crystals without planarizing wafer pyramids.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A method of manufacturing a tandem solar cell comprising: providing a textured silicon bottom cell having microscopic random pyramids of 1 to 5 microns height; depositing a conformal tin oxide (SnO2) recombination layer via atomic layer deposition (ALD) replicating the pyramid contours; spin-coating a self-assembled hole transport monolayer; and depositing a perovskite active layer via hybrid thermal evaporation and vapor-assisted solution crystallization.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The method of claim 1, wherein the light-trapping reflection loss is less than 3%.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Commercial silicon solar cells employ random chemical texturing to maximize optical path length and minimize reflection.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01L31/0725",
+    "H01L31/18",
+    "H01L51/42"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-03-24",
+   "first_publication_date": "2021-03-24",
+   "filing_date": null,
+   "priority_date": "2019-06-25",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "HelioVolt Energy Corp."
+   ],
+   "inventors": [
+    "Dr. Steve Albrecht",
+    "Jonas Franke"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0033",
+     "raw": "SYNTH-0033",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-SOLAR-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0035",
+   "publication_number": "SYNTH-0035",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Passivation of perovskite films using 2D fluorinated phenylethylammonium bilayer capping",
+   "abstract": "A molecular passivation method for metal halide perovskite solar modules utilizing two-dimensional layered Ruddlesden-Popper capping layers to inhibit moisture ingress and halide phase segregation.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A molecular passivation method for metal halide perovskite solar modules utilizing two-dimensional layered Ruddlesden-Popper capping layers to inhibit moisture ingress and halide phase segregation.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A photovoltaic device comprising: a 3D perovskite active layer; and a 2D perovskite passivation capping layer formed on a surface of the 3D perovskite active layer, wherein the 2D layer comprises 4-fluorophenylethylammonium lead iodide ((F-PEA)2PbI4), conferring moisture barrier resilience and suppressing iodine ion migration.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The device of claim 1, retaining >95% initial efficiency after 1000 hours of continuous ISOS-L-1 light soaking at 65 degrees C.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Commercialization of perovskite photovoltaics has been impeded by phase instability and accelerated degradation under heat and humidity.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01L51/42",
+    "H01L51/00",
+    "H01L31/0725"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-09-01",
+   "first_publication_date": "2022-09-01",
+   "filing_date": null,
+   "priority_date": "2021-02-26",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "SolarNano Innovate BV"
+   ],
+   "inventors": [
+    "Wouter Van Doren",
+    "Liang Zhang"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0033",
+     "raw": "SYNTH-0033",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-SOLAR-002",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0036",
+   "publication_number": "SYNTH-0036",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Flexible roll-to-roll organic photovoltaic module with non-fullerene acceptor blend",
+   "abstract": "An organic solar cell printed on flexible polyethylene terephthalate (PET) substrate using slot-die coating of a PM6 donor polymer and Y6 non-fullerene acceptor bulk heterojunction layer.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "An organic solar cell printed on flexible polyethylene terephthalate (PET) substrate using slot-die coating of a PM6 donor polymer and Y6 non-fullerene acceptor bulk heterojunction layer.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A flexible roll-to-roll organic solar cell comprising: a flexible plastic substrate; a transparent conductive silver nanowire mesh electrode; an electron transport layer comprising zinc oxide nanoparticles; a photoactive bulk heterojunction layer comprising a ternary blend of PM6 polymer donor, Y6-BO acceptor, and PC71BM fullerene; and a printable PEDOT:PSS hole transport layer.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The cell of claim 1, maintaining mechanical flexibility under 10,000 bending cycles at a 5 mm radius.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Flexible organic photovoltaics provide lightweight, conformable solar harvesting for wearables, building-integrated photovoltaics (BIPV), and indoor IoT devices.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01L51/42",
+    "H01L51/00",
+    "B05D1/26"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2023-05-16",
+   "first_publication_date": "2023-05-16",
+   "filing_date": null,
+   "priority_date": "2020-08-11",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "FlexSolar Materials Inc."
+   ],
+   "inventors": [
+    "Bradley Jenkins",
+    "Sun-Hwa Kim"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0033",
+     "raw": "SYNTH-0033",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-SOLAR-003",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0037",
+   "publication_number": "SYNTH-0037",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Bifacial silicon heterojunction photovoltaic cell with catalytic transparent conductive oxide films",
+   "abstract": "A double-sided photovoltaic device comprising an n-type crystalline silicon wafer with intrinsic and doped amorphous silicon passivation layers and hydrogenated indium oxide (In2O3:H) transparent electrodes.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A double-sided photovoltaic device comprising an n-type crystalline silicon wafer with intrinsic and doped amorphous silicon passivation layers and hydrogenated indium oxide (In2O3:H) transparent electrodes.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A bifacial silicon heterojunction solar cell comprising: an n-type crystalline silicon wafer; intrinsic amorphous silicon passivation layers disposed on front and rear surfaces; an emitter p-type amorphous silicon layer on the front surface; a back surface field n-type layer on the rear surface; and hydrogenated indium oxide (In2O3:H) transparent conductive oxide layers on both sides exhibiting a carrier mobility greater than 100 cm2/Vs.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The bifacial cell of claim 1, exhibiting a bifaciality factor of at least 97%.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Silicon heterojunction (HJT) cells yield exceptional open-circuit voltages (>740 mV) when amorphous silicon layers atomically passivate crystalline wafer defects.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01L31/0747",
+    "H01L31/0224",
+    "H01L31/0547"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-05-25",
+   "first_publication_date": "2022-05-25",
+   "filing_date": null,
+   "priority_date": "2020-11-20",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "EuroSolar Research Institute"
+   ],
+   "inventors": [
+    "Christophe Ballif",
+    "Valeria Rossi"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0033",
+     "raw": "SYNTH-0033",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-SOLAR-004",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0038",
+   "publication_number": "SYNTH-0038",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Solid-state frequency-modulated continuous-wave (FMCW) LiDAR with silicon photonics optical phased array",
+   "abstract": "A solid-state LiDAR perception system for autonomous vehicles integrating a frequency-chirped laser, a silicon photonics optical phased array (OPA) beam steering chip, and coherent balanced heterodyne photodetection to simultaneously measure range and instantaneous radial velocity via Doppler shifts.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A solid-state LiDAR perception system for autonomous vehicles integrating a frequency-chirped laser, a silicon photonics optical phased array (OPA) beam steering chip, and coherent balanced heterodyne photodetection to simultaneously measure range and instantaneous radial velocity via Doppler shifts.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A solid-state LiDAR sensor system comprising: a tunable laser source configured to generate a frequency-modulated continuous-wave (FMCW) optical beam with a linear frequency chirp; a silicon photonics optical phased array (OPA) chip comprising an array of optical antenna emitters and phase shifters configured to steer the optical beam in two angular dimensions without moving parts; an optical receive aperture; a local oscillator optical tap; a balanced photodetector configured to heterodyne mix return signals with the local oscillator tap; and a digital signal processor configured to extract simultaneous range and Doppler radial velocity from beat frequency spectra.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The LiDAR sensor system of claim 1, wherein the laser operates at an eye-safe wavelength of 1550 nm.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "The disclosure relates to autonomous driving perception, particularly optical radar systems that avoid mechanical spinning assemblies.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0022",
+     "text": "FMCW coherent detection eliminates ambient sunlight blindness and mutual sensor interference while providing instantaneous per-point velocity, resolving dynamic obstacles and pedestrian kinematics at ranges exceeding 250 meters.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "G01S7/481",
+    "G01S17/34",
+    "G01S17/89",
+    "G01S17/931"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-03-29",
+   "first_publication_date": "2022-03-29",
+   "filing_date": null,
+   "priority_date": "2019-11-14",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "AetherPhotonics Autonomous Inc."
+   ],
+   "inventors": [
+    "Dr. Christopher Ward",
+    "Mei-Ling Zhou"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0039",
+     "raw": "SYNTH-0039",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-AUTO-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0039",
+   "publication_number": "SYNTH-0039",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Optical phased array silicon transceiver with thermal phase shifter calibration and sidelobe suppression",
+   "abstract": "A chip-scale optical beam steering device incorporating resistive heaters, Mach-Zehnder interferometer calibration monitors, and non-uniform optical antenna pitch for low-crosstalk automotive LiDAR.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A chip-scale optical beam steering device incorporating resistive heaters, Mach-Zehnder interferometer calibration monitors, and non-uniform optical antenna pitch for low-crosstalk automotive LiDAR.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A silicon photonics beam-forming device comprising: an optical splitter receiving laser light; a plurality of waveguide channels each comprising a thermo-optic phase shifter; a linear array of sub-wavelength optical grating couplers spaced with an aperiodic pitch distribution to suppress grating lobe radiation; and an on-chip photodiode feedback circuit monitoring phase calibration drifts across operating temperatures.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The device of claim 1, steering beams over a field of view of at least 80 degrees horizontally.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Silicon photonics integration enables LiDAR transceivers to be manufactured at automotive semiconductor scale and reliability.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "G01S7/481",
+    "G02F1/01",
+    "G01S17/89"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-05-19",
+   "first_publication_date": "2021-05-19",
+   "filing_date": null,
+   "priority_date": "2019-11-14",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "AetherPhotonics Autonomous Inc."
+   ],
+   "inventors": [
+    "Dr. Christopher Ward",
+    "Klaus Reimann"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0038",
+     "raw": "SYNTH-0038",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-AUTO-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0040",
+   "publication_number": "SYNTH-0040",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Multi-modal sensor fusion perception system combining 4D imaging radar and vision-transformer embeddings",
+   "abstract": "A real-time perception pipeline for autonomous driving that fuses sparse 4D radar point clouds with high-resolution camera feature maps using cross-attention transformers for robust object tracking in fog and rain.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A real-time perception pipeline for autonomous driving that fuses sparse 4D radar point clouds with high-resolution camera feature maps using cross-attention transformers for robust object tracking in fog and rain.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A vehicle perception method comprising: capturing synchronized image frames from cameras and 4D radar point clouds having elevation and Doppler velocity measurements; extracting 2D visual feature tokens and 3D radar feature tokens; fusing the visual and radar tokens in a spatial cross-attention transformer layer; and predicting 3D bounding boxes, velocities, and semantic classes for surrounding objects, wherein tracking accuracy is sustained in degraded atmospheric conditions.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The method of claim 1, executed on an automotive safety ASIL-D qualified embedded SoC.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Optical cameras and standard time-of-flight LiDAR fail under heavy fog, spray, or blinding direct sunrise glare. 4D radar penetrates inclement weather while cross-attention restores spatial detail.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "G06V20/58",
+    "G01S13/931",
+    "G06F18/25"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-09-29",
+   "first_publication_date": "2022-09-29",
+   "filing_date": null,
+   "priority_date": "2021-03-25",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "CogniDrive Systems Ltd."
+   ],
+   "inventors": [
+    "Tariq Mansour",
+    "Elena Geller"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0038",
+     "raw": "SYNTH-0038",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-AUTO-002",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0041",
+   "publication_number": "SYNTH-0041",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "High-definition map-free autonomous trajectory planner using end-to-end vision-language action policy",
+   "abstract": "A robot vehicle control system generating dynamically feasible collision-free steering and throttle trajectories directly from sensor embeddings and natural language driving prompts without relying on pre-surveyed HD maps.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A robot vehicle control system generating dynamically feasible collision-free steering and throttle trajectories directly from sensor embeddings and natural language driving prompts without relying on pre-surveyed HD maps.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A computer-implemented autonomous vehicle motion planning method comprising: receiving real-time multi-camera video streams; generating bird's-eye-view (BEV) temporal feature embeddings; receiving a natural language navigation instruction; processing the BEV embeddings and instruction through a foundation vision-language-action (VLA) neural network; generating probabilistic occupancy heatmaps for future timesteps; and selecting an optimal jerk-minimized vehicle trajectory via quadratic programming optimization.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The method of claim 1, operating safely in unmapped rural and detour zones.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Traditional autonomous driving stacks require costly centimetric HD map surveys that fail when construction zones alter lane demarcations.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "B60W60/00",
+    "G05D1/02",
+    "G06N3/08"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2023-08-22",
+   "first_publication_date": "2023-08-22",
+   "filing_date": null,
+   "priority_date": "2021-06-17",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "AetherPhotonics Autonomous Inc."
+   ],
+   "inventors": [
+    "Dr. Christopher Ward",
+    "Siddharth Verma"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0038",
+     "raw": "SYNTH-0038",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-AUTO-003",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0042",
+   "publication_number": "SYNTH-0042",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Ultrasonic and radar sensor fusion system for automated low-speed valet parking",
+   "abstract": "An automotive parking assistance module that combines close-range ultrasonic transducers with millimeter-wave radar to detect curb edges, low-lying obstacles, and tight parking bay boundaries.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "An automotive parking assistance module that combines close-range ultrasonic transducers with millimeter-wave radar to detect curb edges, low-lying obstacles, and tight parking bay boundaries.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "An automated parking system for a motor vehicle comprising: a ring of ultrasonic sensors disposed along front and rear vehicle bumpers; four corner 77 GHz radar sensors; an electronic control unit executing an occupancy grid mapping algorithm based on Dempster-Shafer evidential reasoning; and an automatic steering actuator executing parallel and perpendicular parking maneuvers into tight spaces.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The system of claim 1, detecting obstacles as small as 5 cm height at parking speeds up to 10 km/h.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Automated valet parking requires millimeter-precision proximity sensing around the complete vehicle perimeter.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "B60W30/06",
+    "G01S15/931",
+    "G01S13/931"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-03-16",
+   "first_publication_date": "2022-03-16",
+   "filing_date": null,
+   "priority_date": "2020-09-11",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "EuroAuto Electronics SAS"
+   ],
+   "inventors": [
+    "Jacques Mercier",
+    "Simone Dubois"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0038",
+     "raw": "SYNTH-0038",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-AUTO-004",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0043",
+   "publication_number": "SYNTH-0043",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Engineered Cas12a (Cpf1) endonuclease variants with broadened PAM recognition and reduced off-target activity",
+   "abstract": "Engineered Cas12a nucleases with mutated amino acid residues in the protospacer adjacent motif (PAM) interacting domain, enabling high-fidelity genome editing at non-canonical TYCV and CCC PAM sites in mammalian cells.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "Engineered Cas12a nucleases with mutated amino acid residues in the protospacer adjacent motif (PAM) interacting domain, enabling high-fidelity genome editing at non-canonical TYCV and CCC PAM sites in mammalian cells.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "An engineered Cas12a nuclease comprising an amino acid sequence having at least 95% identity to Acidaminococcus sp. BV3L6 Cas12a, wherein the nuclease comprises amino acid substitutions at positions S542R, K607R, and N552R, wherein the engineered nuclease recognizes a protospacer adjacent motif (PAM) sequence comprising 5'-TYCV-3' or 5'-CCCC-3' and exhibits at least a 5-fold reduction in cleavage at off-target genomic loci relative to wild-type Cas12a.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "A recombinant nucleic acid molecule encoding the engineered Cas12a nuclease of claim 1 operably linked to a promoter functional in human eukaryotic cells.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "The disclosure relates to precision synthetic biology and CRISPR-based gene editing tools for therapeutic correction of monogenic genetic disorders.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0016",
+     "text": "Wild-type Cas12a nucleases strictly mandate a 5'-TTTV-3' PAM motif, drastically restricting the density of targetable genomic loci. The engineered variants loosen PAM rigidity without sacrificing target-specific fidelity or causing indiscriminate bystander single-stranded DNA cleavage.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "C12N9/22",
+    "C12N15/90",
+    "C12N15/11"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-06-07",
+   "first_publication_date": "2022-06-07",
+   "filing_date": null,
+   "priority_date": "2019-08-14",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "SyntheGene Therapeutics Inc."
+   ],
+   "inventors": [
+    "Dr. Kenneth Liu",
+    "Rachel Sternberg"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0044",
+     "raw": "SYNTH-0044",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-CRISPR-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0044",
+   "publication_number": "SYNTH-0044",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Adenine base editors with evolved deoxyadenosine deaminase domains for in vivo transition mutagenesis",
+   "abstract": "Precision base editing fusion proteins comprising a catalytically impaired CRISPR nickase and a laboratory-evolved TadA deoxyadenosine deaminase converting targeted A-T base pairs to G-C base pairs without creating double-strand DNA breaks.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "Precision base editing fusion proteins comprising a catalytically impaired CRISPR nickase and a laboratory-evolved TadA deoxyadenosine deaminase converting targeted A-T base pairs to G-C base pairs without creating double-strand DNA breaks.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A base editor fusion protein comprising: a Cas9 nickase that cleaves only one strand of a target DNA duplex; and an evolved TadA-8e adenosine deaminase domain comprising mutations that catalyze deamination of adenine to inosine within a single-stranded target loop, wherein the base editor mediates A-to-G transitions with an on-target editing efficiency of greater than 60% and indel formation below 1%.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The base editor of claim 1, further comprising a nuclear localization sequence.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Base editing corrects point mutations directly without requiring homologous recombination or inducing toxic chromosomal translocations.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "C12N9/22",
+    "C12N15/10",
+    "A61K48/00"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-06-09",
+   "first_publication_date": "2021-06-09",
+   "filing_date": null,
+   "priority_date": "2019-08-14",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "SyntheGene Therapeutics Inc."
+   ],
+   "inventors": [
+    "Dr. Kenneth Liu",
+    "Francois Lefevre"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0043",
+     "raw": "SYNTH-0043",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-CRISPR-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0045",
+   "publication_number": "SYNTH-0045",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Prime editing guide RNA (pegRNA) stabilization with structured 3' RNA pseudoknots",
+   "abstract": "Prime editing systems incorporating engineered pegRNAs containing 3' terminal evopreQ1 or tev-pseudoknot RNA structural motifs that prevent exonucleolytic trimming inside human cells.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "Prime editing systems incorporating engineered pegRNAs containing 3' terminal evopreQ1 or tev-pseudoknot RNA structural motifs that prevent exonucleolytic trimming inside human cells.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "An engineered prime editing guide RNA (pegRNA) comprising: a spacer sequence targeting a genomic site; a Cas9 scaffold sequence; an extension sequence comprising a primer binding site (PBS) and a reverse transcriptase template; and a structured 3' terminal RNA pseudoknot motif conferring resistance to cellular 3'-to-5' exoribonucleases.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The pegRNA of claim 1, enhancing prime editing efficiency by 3-fold to 5-fold relative to unmodified pegRNAs.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Prime editing writes new genetic information into specified genomic sites without double-strand breaks or donor templates, but unprotected 3' pegRNA tails degrade rapidly in vivo.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "C12N15/113",
+    "C12N9/22",
+    "A61K48/00"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-11-25",
+   "first_publication_date": "2021-11-25",
+   "filing_date": null,
+   "priority_date": "2020-05-20",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "PrecisionEdit Biosystems"
+   ],
+   "inventors": [
+    "Samantha Wu",
+    "Benjamin Miller"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0043",
+     "raw": "SYNTH-0043",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-CRISPR-002",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0046",
+   "publication_number": "SYNTH-0046",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Epigenetic gene silencing system using dCas9 conjugated with DNA methyltransferase and KRAB repressor",
+   "abstract": "A targeted epigenetic repression tool comprising a catalytically inactive dCas9 tethered to a mammalian DNMT3A/DNMT3L catalytic domain and a Kruppel-associated box (KRAB) domain, conferring heritable transcriptional silencing without altering primary DNA sequence.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A targeted epigenetic repression tool comprising a catalytically inactive dCas9 tethered to a mammalian DNMT3A/DNMT3L catalytic domain and a Kruppel-associated box (KRAB) domain, conferring heritable transcriptional silencing without altering primary DNA sequence.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A molecular complex for durable epigenetic gene silencing comprising: a catalytically inactive CRISPR protein (dCas); a single guide RNA; a KRAB transcriptional repressor domain; and a DNA methyltransferase complex comprising catalytic domains of DNMT3A and DNMT3L, wherein the complex induces cytosine CpG methylation across a targeted promoter to repress transcription for over 50 cell divisions.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The complex of claim 1, targeted to oncogene promoters in cancer cells.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Epigenetic editing turns off disease-causing genes permanently without modifying genomic sequence, bypassing mutagenesis and DNA breakage risks.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "C12N15/11",
+    "C12N9/22",
+    "A61K48/00"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2023-10-24",
+   "first_publication_date": "2023-10-24",
+   "filing_date": null,
+   "priority_date": "2021-07-09",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "SyntheGene Therapeutics Inc."
+   ],
+   "inventors": [
+    "Dr. Kenneth Liu",
+    "Hannah Arendt-Lee"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0043",
+     "raw": "SYNTH-0043",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    },
+    {
+     "id": "SYNTH-0044",
+     "raw": "SYNTH-0044",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-CRISPR-003",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0047",
+   "publication_number": "SYNTH-0047",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Ribonucleoprotein delivery vehicle comprising virus-like particles for transient in vivo genome editing",
+   "abstract": "Engineered non-integrating retroviral-like particles (VLPs) packaging Cas9-sgRNA ribonucleoprotein complexes for single-shot, zero-transgene in vivo gene knockout in skeletal muscle and cardiac tissues.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "Engineered non-integrating retroviral-like particles (VLPs) packaging Cas9-sgRNA ribonucleoprotein complexes for single-shot, zero-transgene in vivo gene knockout in skeletal muscle and cardiac tissues.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "An engineered virus-like particle (VLP) delivery vehicle comprising: a retroviral Gag capsid core; a vesicular stomatitis virus glycoprotein (VSV-G) envelope; and a Cas9-gRNA ribonucleoprotein (RNP) cargo packaged within the capsid core, wherein the VLP is devoid of retroviral genomic RNA, providing transient editing activity and undetectable off-target insertion.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The VLP of claim 1, delivering RNP cargo to muscular tissues in vivo.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Transient delivery of Cas9 as protein-RNA complexes prevents sustained expression that triggers cytotoxic T-lymphocyte immune responses against the Cas protein.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "C12N15/86",
+    "A61K48/00",
+    "C12N9/22"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-04-20",
+   "first_publication_date": "2022-04-20",
+   "filing_date": null,
+   "priority_date": "2020-10-15",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "BioVessel Delivery Technologies"
+   ],
+   "inventors": [
+    "Marcella Rossi",
+    "Kurt Ziegler"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0043",
+     "raw": "SYNTH-0043",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-CRISPR-004",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0048",
+   "publication_number": "SYNTH-0048",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Fluidic self-assembly mass transfer process for inorganic micro-LED display integration",
+   "abstract": "A high-yield method for transferring millions of microscopic GaN light-emitting diodes from a growth wafer onto a display backplane using fluidic self-assembly directed by magnetic pinning and capillary surface tension.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A high-yield method for transferring millions of microscopic GaN light-emitting diodes from a growth wafer onto a display backplane using fluidic self-assembly directed by magnetic pinning and capillary surface tension.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A method of manufacturing a micro-LED display panel comprising: providing a display backplane substrate having a plurality of recessed receptor sites each comprising electrical contact pads and a ferromagnetic anchor layer; suspending a plurality of inorganic gallium nitride (GaN) micro-LEDs having lateral dimensions between 2 micrometers and 15 micrometers in a non-corrosive fluid carrier; applying an external magnetic field gradient to guide the micro-LEDs across the backplane; and self-assembling the micro-LEDs into the receptor sites via capillary meniscus action, achieving a transfer yield exceeding 99.99%.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The method of claim 1, wherein the transfer rate exceeds 1,000,000 micro-LEDs per minute.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Inorganic micro-LEDs provide peak luminances over 100,000 nits and immune resistance to burn-in, making them optimal for augmented reality smartglasses and ultra-bright automotive displays.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0025",
+     "text": "Mechanical pick-and-place tools cannot handle sub-10 micron dies without mechanical damage and impractically low throughput. Fluidic self-assembly exploits interfacial physics to seat millions of dies simultaneously.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01L25/075",
+    "H01L33/00",
+    "H01L21/683"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-12-07",
+   "first_publication_date": "2021-12-07",
+   "filing_date": null,
+   "priority_date": "2019-07-16",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "LuminoVision MicroOptics Corp."
+   ],
+   "inventors": [
+    "Dr. Sean Gallagher",
+    "Yuki Takahashi"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0049",
+     "raw": "SYNTH-0049",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-DISP-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0049",
+   "publication_number": "SYNTH-0049",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Micro-LED display pixel circuit with pulse-width modulation and threshold voltage compensation",
+   "abstract": "An active-matrix backplane pixel driving circuit utilizing low-temperature polycrystalline silicon oxide (LTPO) thin-film transistors for driving micro-LEDs with accurate low-grayscale color balance.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "An active-matrix backplane pixel driving circuit utilizing low-temperature polycrystalline silicon oxide (LTPO) thin-film transistors for driving micro-LEDs with accurate low-grayscale color balance.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A pixel driving circuit for a micro-LED display comprising: a driving thin-film transistor (TFT); a storage capacitor; an internal threshold voltage compensation circuit; and a pulse-width modulation (PWM) control gate configured to drive a micro-LED with constant current pulses whose duration modulates optical brightness without shifting the micro-LED emission wavelength.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The circuit of claim 1, wherein the driving TFT comprises an indium gallium zinc oxide (IGZO) active channel.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Unlike OLEDs, inorganic micro-LEDs exhibit non-linear chromaticity wavelength shifts when their analog drive current varies at low brightness levels.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "G09G3/32",
+    "H01L27/12",
+    "H01L33/00"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-01-27",
+   "first_publication_date": "2021-01-27",
+   "filing_date": null,
+   "priority_date": "2019-07-16",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "LuminoVision MicroOptics Corp."
+   ],
+   "inventors": [
+    "Dr. Sean Gallagher",
+    "Gerhard Weber"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0048",
+     "raw": "SYNTH-0048",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-DISP-001",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0050",
+   "publication_number": "SYNTH-0050",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Quantum dot color conversion layer with high optical density and anti-crosstalk black matrix",
+   "abstract": "A color conversion sheet for blue micro-LED displays comprising inkjet-printed red and green perovskite quantum dots embedded in an optical scattering matrix surrounded by high-aspect-ratio black photoresist banks.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A color conversion sheet for blue micro-LED displays comprising inkjet-printed red and green perovskite quantum dots embedded in an optical scattering matrix surrounded by high-aspect-ratio black photoresist banks.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A color conversion display panel comprising: an array of blue micro-LED emitters; and a patterned color conversion filter comprising: a red subpixel area comprising red-emitting cesium lead halide perovskite quantum dots (CsPb(Br/I)3); a green subpixel area comprising green-emitting cadmium-free InP quantum dots; and a light-absorbing black matrix bank separating adjacent subpixels to prevent lateral light crosstalk, wherein the blue-to-red conversion efficiency is greater than 92%.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The panel of claim 1, achieving greater than 98% Rec. 2020 color gamut.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Monolithic blue micro-LED arrays coupled to quantum dot color conversion layers eliminate the need to mass-transfer three separate RGB emitter dies.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01L33/50",
+    "H01L25/075",
+    "G02F1/1335"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-07-07",
+   "first_publication_date": "2022-07-07",
+   "filing_date": null,
+   "priority_date": "2020-12-30",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "DotMatrix Displays NV"
+   ],
+   "inventors": [
+    "Bram Vandekerckhove",
+    "Xiaowei Sun"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0048",
+     "raw": "SYNTH-0048",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-DISP-002",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0051",
+   "publication_number": "SYNTH-0051",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Thermally activated delayed fluorescence (TADF) emitter molecules for deep-blue organic light-emitting diodes",
+   "abstract": "An organic electroluminescent compound featuring donor-acceptor spiro-conjugation, exhibiting a small singlet-triplet energy splitting Delta-EST below 0.05 eV and external quantum efficiency exceeding 25% with deep blue CIEy coordinates below 0.12.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "An organic electroluminescent compound featuring donor-acceptor spiro-conjugation, exhibiting a small singlet-triplet energy splitting Delta-EST below 0.05 eV and external quantum efficiency exceeding 25% with deep blue CIEy coordinates below 0.12.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "An organic electroluminescent device comprising: an anode; a cathode; and an organic light-emitting layer disposed between the anode and the cathode, wherein the organic light-emitting layer comprises a host material and a thermally activated delayed fluorescence (TADF) emitter having a donor-acceptor architecture comprising a phenoxazine donor group linked to a triazine acceptor core, wherein the singlet-triplet energy gap Delta-EST of the TADF emitter is less than 0.08 eV and the photoluminescence emission peak is between 455 nm and 468 nm.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The device of claim 1, exhibiting an operational LT95 device lifetime of greater than 500 hours at 1000 cd/m2.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Deep blue OLED emitters with both high quantum efficiency and long operational stability remain the bottleneck in commercializing heavy-metal-free organic displays.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01L51/00",
+    "H01L51/50",
+    "C09K11/06"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2023-05-09",
+   "first_publication_date": "2023-05-09",
+   "filing_date": null,
+   "priority_date": "2021-04-08",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "LuminoVision MicroOptics Corp."
+   ],
+   "inventors": [
+    "Dr. Sean Gallagher",
+    "Hiroki Matsubara"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0048",
+     "raw": "SYNTH-0048",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-DISP-003",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0052",
+   "publication_number": "SYNTH-0052",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Ultra-thin encapsulation stack for flexible organic electronic displays",
+   "abstract": "A thin-film barrier encapsulation (TFE) for flexible OLED and micro-LED devices comprising alternating nanolayers of inorganic aluminum oxide deposited via atomic layer deposition and UV-cured acrylic polymer smoothing layers.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A thin-film barrier encapsulation (TFE) for flexible OLED and micro-LED devices comprising alternating nanolayers of inorganic aluminum oxide deposited via atomic layer deposition and UV-cured acrylic polymer smoothing layers.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "An encapsulated flexible display device comprising: a flexible polyimide substrate; an active matrix display layer; and a multi-layer thin-film encapsulation (TFE) covering the display layer, the TFE comprising: a first atomic layer deposited aluminum oxide (Al2O3) layer; an organic printed acrylic decoupling layer planarizing surface particulates; and a second atomic layer deposited Al2O3 moisture barrier layer, wherein the water vapor transmission rate (WVTR) is less than 10^-5 g/m2/day.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The device of claim 1, withstanding 200,000 fold cycles at a 1.5 mm bend radius.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0001",
+     "text": "Organic display materials degrade instantly upon atmospheric moisture contact; multi-layer thin film encapsulation decouples pinhole defects to ensure 10-year device integrity.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01L51/52",
+    "H01L51/00",
+    "B32B9/00"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-07-27",
+   "first_publication_date": "2022-07-27",
+   "filing_date": null,
+   "priority_date": "2021-01-15",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "EuroDisplay Barrier Technologies"
+   ],
+   "inventors": [
+    "Jan-Willem De Vries",
+    "Anke Scholten"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0048",
+     "raw": "SYNTH-0048",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    },
+    {
+     "id": "SYNTH-0049",
+     "raw": "SYNTH-0049",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-DISP-004",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0053",
+   "publication_number": "SYNTH-0053",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "High-nickel lithium nickel manganese cobalt composite oxide cathode active material and lithium secondary battery comprising same",
+   "abstract": "A positive electrode active material for a lithium secondary battery comprises single-crystal particles of lithium nickel manganese cobalt oxide having a nickel molar ratio greater than 80 mol%. The single-crystal particles have an average particle diameter D50 of 2.0 to 5.5 μm and a surface coating layer comprising zirconium oxide and boron oxide. The secondary battery provides high energy density and superior cycle life at elevated temperatures.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A positive electrode active material for a lithium secondary battery comprises single-crystal particles of lithium nickel manganese cobalt oxide having a nickel molar ratio greater than 80 mol%. The single-crystal particles have an average particle diameter D50 of 2.0 to 5.5 μm and a surface coating layer comprising zirconium oxide and boron oxide. The secondary battery provides high energy density and superior cycle life at elevated temperatures.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A lithium secondary battery comprising: a positive electrode comprising a positive electrode active material comprising single-crystal particles of a lithium transition metal oxide represented by Li1+a(NixMnyCozM1-x-y-z)O2, wherein -0.05 ≤ a ≤ 0.15, 0.80 ≤ x ≤ 0.95, 0.02 ≤ y ≤ 0.10, 0.02 ≤ z ≤ 0.10, and M comprises at least one element selected from Al, Zr, B, Ti, and Mg; a negative electrode comprising graphite; a separator; and an electrolyte.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The lithium secondary battery of claim 1, wherein the single-crystal particles have an average particle diameter D50 of 2.5 μm to 5.0 μm.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "3",
+     "text": "The lithium secondary battery of claim 1, wherein the surface coating layer comprises ZrO2 and B2O3 in an amount of 0.05 wt% to 0.40 wt% based on the total weight of the cathode active material.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0015",
+     "text": "In recent years, high-capacity secondary batteries for electric vehicles require positive electrode active materials having high nickel content (Ni ≥ 80 mol%). However, conventional polycrystalline high-nickel cathodes suffer from particle microcracking during repetitive charge-discharge cycles due to anisotropic volume expansion, leading to rapid capacity fade.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0028",
+     "text": "The present disclosure resolves this degradation mechanism by providing monolithic single-crystal particles having D50 between 2.0 and 5.5 μm. The single-crystal morphology eliminates internal grain boundaries where mechanical stress concentrates.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0035",
+     "text": "In an embodiment, the surface of the single-crystal particle is modified with a composite nanolayer of zirconium oxide (ZrO2) and boron oxide (B2O3). The Zr atoms dope into the surface transition metal sites to stabilize the surface rock-salt structure, while the boron-rich phase scavenges residual lithium hydroxide (LiOH) and lithium carbonate (Li2CO3), thereby dramatically reducing gas evolution during high-voltage operation up to 4.35 V.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01M4/525",
+    "H01M4/505",
+    "H01M10/0525",
+    "Y02E60/10"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-02-23",
+   "first_publication_date": "2021-02-23",
+   "filing_date": null,
+   "priority_date": "2018-06-12",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "Ampere Volt Materials Corp."
+   ],
+   "inventors": [
+    "Dae-Sung Kim",
+    "Elena Rostova",
+    "Marcus Thorne"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0001",
+     "raw": "SYNTH-0001",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-BAT-2021-01",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0054",
+   "publication_number": "SYNTH-0054",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Dry electrode manufacturing process using fibrillized polytetrafluoroethylene binder for electrochemical energy storage devices",
+   "abstract": "A solvent-free dry process for manufacturing battery electrode films comprises blending active materials, conductive additives, and a fibrillizable fluoropolymer binder such as polytetrafluoroethylene (PTFE) under high shear conditions. The shear forces fibrillize the PTFE into an interconnected three-dimensional fibril web that mechanically binds the active particles into a free-standing cohesive electrode film without solvent casting or drying ovens.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A solvent-free dry process for manufacturing battery electrode films comprises blending active materials, conductive additives, and a fibrillizable fluoropolymer binder such as polytetrafluoroethylene (PTFE) under high shear conditions. The shear forces fibrillize the PTFE into an interconnected three-dimensional fibril web that mechanically binds the active particles into a free-standing cohesive electrode film without solvent casting or drying ovens.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A solvent-free dry electrode film for an electrochemical cell comprising: an active material in an amount between 85% and 98% by weight; an electrically conductive carbon additive in an amount between 0.5% and 5.0% by weight; and a fibrillized polytetrafluoroethylene (PTFE) binder matrix in an amount between 0.5% and 4.0% by weight, wherein the fibrillized PTFE forms a three-dimensional network of interconnected polymeric microfibrils encapsulating the active material.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The electrode film of claim 1, wherein the electrode film has a tensile strength greater than 0.2 MPa and an areal loading of at least 25 mg/cm2.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "3",
+     "text": "The electrode film of claim 1, wherein the active material comprises a silicon-graphite composite.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0010",
+     "text": "Conventional wet-slurry electrode fabrication involves dissolving binders in organic solvents like N-methyl-2-pyrrolidone (NMP), coating slurries onto metallic current collectors, and evaporating solvents in extensive drying ovens. This process represents over 40% of battery manufacturing energy consumption.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0022",
+     "text": "The present invention provides a dry process wherein particulate PTFE polymer is subjected to intensive shear jet-milling. Under shear stresses exceeding the yield point, PTFE undergoes solid-state transformation into microfibrils with diameters between 10 nm and 100 nm.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0031",
+     "text": "These fibrils form a non-woven mechanical scaffold that entraps cathode active materials (such as NMC811) or anode active materials (such as silicon-carbon nanoparticles) with superior mechanical cohesion and electrical percolation. Calendering the fibrillized compound through heated compression rollers yields a uniform free-standing electrode film having zero residual solvent porosity.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01M4/04",
+    "H01M4/62",
+    "H01M10/0525",
+    "Y02E60/10"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-09-14",
+   "first_publication_date": "2021-09-14",
+   "filing_date": null,
+   "priority_date": "2019-01-15",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "DryVolt Power Technologies Inc."
+   ],
+   "inventors": [
+    "Robert K. Sterling",
+    "Hiroshi Takahashi"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0001",
+     "raw": "SYNTH-0001",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    },
+    {
+     "id": "SYNTH-0002",
+     "raw": "SYNTH-0002",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-BAT-2021-02",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0055",
+   "publication_number": "SYNTH-0055",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Garnet-type solid electrolyte membrane with grain boundary modifier for all-solid-state lithium metal battery",
+   "abstract": "An inorganic solid electrolyte ceramic membrane has a cubic garnet crystal structure represented by Li7-xLa3Zr2-xTaxO12 (LLZTO), wherein 0.2 ≤ x ≤ 0.6. The ceramic membrane further comprises an amorphous lithium borosilicate grain-boundary passivating phase distributed at grain junctions. The membrane exhibits an ionic conductivity of at least 1.0 × 10^-3 S/cm at 25°C and suppresses lithium dendrite penetration at current densities exceeding 5 mA/cm2.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "An inorganic solid electrolyte ceramic membrane has a cubic garnet crystal structure represented by Li7-xLa3Zr2-xTaxO12 (LLZTO), wherein 0.2 ≤ x ≤ 0.6. The ceramic membrane further comprises an amorphous lithium borosilicate grain-boundary passivating phase distributed at grain junctions. The membrane exhibits an ionic conductivity of at least 1.0 × 10^-3 S/cm at 25°C and suppresses lithium dendrite penetration at current densities exceeding 5 mA/cm2.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A solid electrolyte membrane for an all-solid-state lithium battery comprising: a polycrystalline ceramic body having a garnet crystal structure of formula Li7-xLa3Zr2-xTaxO12, where 0.2 ≤ x ≤ 0.6; and a grain boundary phase comprising lithium borosilicate glass present at grain boundaries of the polycrystalline ceramic body in an amount of 0.5% to 3.0% by volume.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The solid electrolyte membrane of claim 1, wherein the total lithium-ion conductivity at 25°C is at least 1.2 × 10^-3 S/cm and the critical current density is greater than 3.0 mA/cm2.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "3",
+     "text": "An electrochemical battery comprising the solid electrolyte membrane of claim 1 and a lithium metal negative electrode.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0018",
+     "text": "All-solid-state lithium metal batteries represent the frontier of high-energy-density storage. Garnet-type lithium lanthanum zirconium oxide (LLZO) ceramics offer high thermal stability and wide electrochemical stability windows up to 5 V vs Li/Li+. However, polycrystalline LLZO suffers from low critical current densities (CCD < 1 mA/cm2) because lithium dendrites preferentially propagate along void-rich grain boundaries.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0032",
+     "text": "According to the present invention, a trace liquid-phase sintering additive comprising lithium borosilicate (Li2O-B2O3-SiO2) is infiltrated during high-temperature sintering at 1050°C. The resulting amorphous intergranular layer wets the garnet grains, eliminating internal voids and increasing the grain boundary fracture toughness. Consequently, local electronic current leakage is suppressed, preventing lithium filament nucleation even at operating current densities of 5.5 mA/cm2.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01M10/0562",
+    "H01M10/052",
+    "C04B35/48",
+    "Y02E60/10"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2021-03-03",
+   "first_publication_date": "2021-03-03",
+   "filing_date": null,
+   "priority_date": "2019-08-28",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "CeramiVolt AG"
+   ],
+   "inventors": [
+    "Christoph Mueller",
+    "Astrid Lindholm"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0002",
+     "raw": "SYNTH-0002",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    },
+    {
+     "id": "SYNTH-0004",
+     "raw": "SYNTH-0004",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-BAT-2021-03",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0056",
+   "publication_number": "SYNTH-0056",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Fluorinated silane artificial solid-electrolyte interphase for lithium metal anodes and manufacturing method thereof",
+   "abstract": "An artificial solid-electrolyte interphase (SEI) layer disposed on a metallic lithium anode comprises a self-assembled organosilicon monolayer chemically bonded to the lithium surface. The monolayer is formed by contacting the lithium metal with 1H,1H,2H,2H-perfluorooctyltriethoxysilane. The fluorinated surface layer provides high mechanical elasticity, promotes uniform 2D lithium electrodeposition, and prevents parasitic electrolyte consumption during extended cycling.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "An artificial solid-electrolyte interphase (SEI) layer disposed on a metallic lithium anode comprises a self-assembled organosilicon monolayer chemically bonded to the lithium surface. The monolayer is formed by contacting the lithium metal with 1H,1H,2H,2H-perfluorooctyltriethoxysilane. The fluorinated surface layer provides high mechanical elasticity, promotes uniform 2D lithium electrodeposition, and prevents parasitic electrolyte consumption during extended cycling.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A protected negative electrode for a lithium secondary battery comprising: a lithium metal layer; and an artificial solid-electrolyte interphase (SEI) layer formed on a surface of the lithium metal layer, wherein the artificial SEI layer comprises a cross-linked network of fluorinated siloxane oligomers having fluoroalkyl side chains of formula -(CH2)2(CF2)nCF3 wherein n is an integer from 3 to 7.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The protected negative electrode of claim 1, wherein the artificial SEI layer has a thickness between 2 nm and 20 nm and a Young's modulus of at least 15 GPa.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "3",
+     "text": "A secondary battery comprising the protected negative electrode of claim 1, a positive electrode, and a non-aqueous liquid electrolyte.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0014",
+     "text": "The commercial adoption of pure lithium metal anodes is severely impeded by non-uniform lithium plating, dendrite short-circuits, and continuous electrolyte decomposition on fresh metallic surfaces.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0026",
+     "text": "The present disclosure provides an ex-situ chemical passivation technique. Liquid lithium ribbon is immersed in a dry hexane solution containing 0.5 vol% perfluorooctyltriethoxysilane under an argon atmosphere. The ethoxy groups react spontaneously with surface lithium hydroxide and native oxide to form covalent Li-O-Si linkages, while the perfluoroalkyl tails orient outward away from the electrode.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0039",
+     "text": "This hydrophobic, fluorinated barrier repels solvent molecules while allowing solvated lithium ions to desolvate and migrate smoothly through the nanostructured siloxane channels. Lithium stripping/plating overpotentials remain below 35 mV after 1,000 hours of continuous cycling at 2 mA/cm2.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01M4/134",
+    "H01M4/62",
+    "H01M10/052",
+    "Y02E60/10"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2023-09-28",
+   "first_publication_date": "2023-09-28",
+   "filing_date": null,
+   "priority_date": "2022-03-24",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "NanoShield Battery Corp."
+   ],
+   "inventors": [
+    "Wei-Cheng Zhang",
+    "Laura Bennett"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0001",
+     "raw": "SYNTH-0001",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    },
+    {
+     "id": "SYNTH-0003",
+     "raw": "SYNTH-0003",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-BAT-2023-01",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0057",
+   "publication_number": "SYNTH-0057",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Cobalt-free lithium manganese iron phosphate (LMFP) olivine cathode active material with graphene conductive coating",
+   "abstract": "A positive electrode active material for lithium-ion batteries comprises olivine-structured LiMnxFe1-xPO4 (LMFP) nanoparticles, wherein 0.55 ≤ x ≤ 0.75. The nanoparticles are encapsulated in a continuous dual-carbon shell consisting of an inner pyrolytic carbon layer and an outer network of few-layer graphene nanosheets. The material delivers a high operating voltage plateau of 4.1 V vs Li/Li+ while exhibiting excellent electrical conductivity and rate performance.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "A positive electrode active material for lithium-ion batteries comprises olivine-structured LiMnxFe1-xPO4 (LMFP) nanoparticles, wherein 0.55 ≤ x ≤ 0.75. The nanoparticles are encapsulated in a continuous dual-carbon shell consisting of an inner pyrolytic carbon layer and an outer network of few-layer graphene nanosheets. The material delivers a high operating voltage plateau of 4.1 V vs Li/Li+ while exhibiting excellent electrical conductivity and rate performance.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "A positive electrode active material for a secondary battery comprising: olivine particles represented by the formula Li1+aMnxFe1-x-yMyPO4, wherein -0.05 ≤ a ≤ 0.05, 0.55 ≤ x ≤ 0.80, 0 ≤ y ≤ 0.05, and M is at least one element selected from Mg, Ti, V, and Al; an inner amorphous carbon coating layer having a thickness of 1 nm to 5 nm covering the olivine particles; and an outer conductive matrix comprising graphene sheets interconnecting the olivine particles into secondary clusters.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The positive electrode active material of claim 1, wherein the total carbon content is between 1.2% and 2.8% by weight and the tap density is greater than 1.3 g/cm3.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "3",
+     "text": "The positive electrode active material of claim 1, wherein the material provides a discharge capacity of at least 155 mAh/g at 0.2 C rate.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0012",
+     "text": "Standard lithium iron phosphate (LiFePO4) offers excellent thermal stability and cost advantages over cobalt-containing cathodes, but its low voltage plateau (3.45 V) limits energy density. Substituting manganese into the iron sites to form LiMn0.7Fe0.3PO4 elevates the voltage to 4.1 V, increasing energy density by over 20%. However, pristine LMFP exhibits poor electronic conductivity (< 10^-9 S/cm) and Jahn-Teller distortion during manganese redox.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0025",
+     "text": "The present active material overcomes these bottlenecks through a hydrothermal co-crystallization process in the presence of water-soluble graphene oxide and sucrose. In-situ thermal reduction produces an intimate core-shell morphology where each LMFP nanoparticle is wrapped in a defect-free graphitic skin. The electrical conductivity rises to 2.4 × 10^-2 S/cm, enabling high discharge rates up to 10 C with 92% capacity retention.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01M4/58",
+    "H01M4/36",
+    "H01M10/0525",
+    "Y02E60/10"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-07-19",
+   "first_publication_date": "2022-07-19",
+   "filing_date": null,
+   "priority_date": "2019-11-05",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "SinoVolt Advanced Energy Corp."
+   ],
+   "inventors": [
+    "Jun-Wei Chen",
+    "Mei-Ling Zhou",
+    "Patrick O'Connor"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0001",
+     "raw": "SYNTH-0001",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    },
+    {
+     "id": "SYNTH-0053",
+     "raw": "SYNTH-0053",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-BAT-2022-01",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  },
+  {
+   "id": "SYNTH-0058",
+   "publication_number": "SYNTH-0058",
+   "country": "ZZ",
+   "kind": "SYN",
+   "language": "en",
+   "title": "Porous silicon-carbon composite anode material having internal void buffer space and method of producing same",
+   "abstract": "An anode active material for a lithium-ion secondary battery comprises composite particles of submicron porous silicon cores surrounded by a conformal carbon shell. The porous silicon cores have an internal interconnected pore volume between 0.35 cm3/g and 0.85 cm3/g with pore diameters between 10 nm and 50 nm. The internal void buffer space accommodates the 300% volumetric expansion of silicon during lithiation without particle pulverization or electrode delamination.",
+   "passages": [
+    {
+     "section": "ABSTRACT",
+     "number": null,
+     "text": "An anode active material for a lithium-ion secondary battery comprises composite particles of submicron porous silicon cores surrounded by a conformal carbon shell. The porous silicon cores have an internal interconnected pore volume between 0.35 cm3/g and 0.85 cm3/g with pore diameters between 10 nm and 50 nm. The internal void buffer space accommodates the 300% volumetric expansion of silicon during lithiation without particle pulverization or electrode delamination.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "1",
+     "text": "An anode active material for a lithium secondary battery comprising: composite particles comprising a porous silicon core and a carbon coating layer disposed on the porous silicon core, wherein the porous silicon core has an internal pore volume of 0.35 cm3/g to 0.80 cm3/g and an average pore diameter of 15 nm to 45 nm, and wherein the carbon coating layer has an average thickness of 5 nm to 25 nm.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "2",
+     "text": "The anode active material of claim 1, wherein the composite particles have a specific surface area (BET) of 2.0 m2/g to 8.5 m2/g and an initial coulombic efficiency greater than 88%.",
+     "heading": null
+    },
+    {
+     "section": "CLAIM",
+     "number": "3",
+     "text": "A lithium secondary battery comprising a negative electrode containing the anode active material of claim 1, wherein the negative electrode has a specific reversible capacity of at least 1,200 mAh/g.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0016",
+     "text": "Silicon possesses a theoretical gravimetric capacity of 4,200 mAh/g, ten times higher than commercial graphite (372 mAh/g). However, huge volume expansion (> 300%) during full lithiation induces colossal hoop stresses, shattering solid silicon microparticles into powder and continually rupturing the SEI layer.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0030",
+     "text": "In the present invention, porous silicon is fabricated via scalable magnesiothermic reduction of mesoporous silica nanoparticles at 650°C under hydrogen/argon purge. The resulting mesoporous silicon framework possesses uniform internal void space calibrated to exactly buffer silicon expansion into the interior pores rather than outward into the electrolyte.",
+     "heading": null
+    },
+    {
+     "section": "DESCRIPTION",
+     "number": "0044",
+     "text": "A chemical vapor deposition (CVD) acetylene treatment coats a 12 nm amorphous carbon skin over the outer perimeter, sealing the mesopores against electrolyte liquid infiltration while permitting rapid lithium ion desolvation. Batteries assembled with this anode maintain 85.5% capacity after 800 full cycles.",
+     "heading": null
+    }
+   ],
+   "classification_codes": [
+    "H01M4/38",
+    "H01M4/36",
+    "H01M4/134",
+    "Y02E60/10"
+   ],
+   "classification_scheme": "SYNTHETIC",
+   "publication_date": "2022-11-01",
+   "first_publication_date": "2022-11-01",
+   "filing_date": null,
+   "priority_date": "2020-04-16",
+   "priority_claims": [],
+   "application_number": null,
+   "applicants": [
+    "SilaVolt Nano Materials Inc."
+   ],
+   "inventors": [
+    "Gleb Y. Berdichevsky",
+    "Taras Shevchenko"
+   ],
+   "citations": [
+    {
+     "id": "SYNTH-0001",
+     "raw": "SYNTH-0001",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    },
+    {
+     "id": "SYNTH-0003",
+     "raw": "SYNTH-0003",
+     "category": null,
+     "source": "examiner",
+     "passages": null
+    }
+   ],
+   "family_key": "SYNFAM:FAM-BAT-2022-02",
+   "source_name": "Synthetic fixture — fabricated text for tests and UI demos; not a real publication",
+   "source_url": null,
+   "retrieved_at": null
+  }
+ ]
+}

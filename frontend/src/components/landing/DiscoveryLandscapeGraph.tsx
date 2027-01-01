@@ -56,18 +56,18 @@ const NODES: GraphNode[] = [
   },
   {
     id: "us-482",
-    label: "US10892482B2",
+    label: "SYNTH-D101",
     type: "PATENT",
-    jurisdiction: "US",
+    jurisdiction: "ZZ (synthetic)",
     x: 432,
     y: 122,
-    details: "Primary anticipating reference — Direct support mapped to paragraph [0042].",
+    details: "Top-ranked reference in this illustration: strong match at paragraph [0042].",
   },
   {
     id: "ep-123",
-    label: "EP3890123A1",
+    label: "SYNTH-D102",
     type: "PATENT",
-    jurisdiction: "EP",
+    jurisdiction: "ZZ (synthetic)",
     x: 432,
     y: 272,
     details: "European counterpart application disclosing sulfide argyrodite separator.",
@@ -78,7 +78,7 @@ const NODES: GraphNode[] = [
     type: "FAMILY",
     x: 590,
     y: 195,
-    details: "Cross-border global patent family linking US, EP, and WO counterpart specifications.",
+    details: "Illustrative patent family grouping (synthetic).",
   },
 ];
 
@@ -118,7 +118,7 @@ export function DiscoveryLandscapeGraph() {
       <div className="border-b border-[#161412] bg-[#172030] px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-[#FAF7F0]">
         <div>
           <span className="font-mono text-[10px] font-bold text-[#CBB9F2] uppercase tracking-wider">
-            RELATIONAL KNOWLEDGE TOPOLOGY
+            CITATION TOPOLOGY · SYNTHETIC ILLUSTRATION
           </span>
           <h3 className="text-base font-semibold mt-0.5">
             Mapping Claims, Disclosures, CPC Taxonomies &amp; Patent Families
@@ -317,7 +317,7 @@ export function DiscoveryLandscapeGraph() {
           <div className="pt-3 border-t border-[#E1D7C4] flex items-center justify-between">
             <span className="font-mono text-[10px] text-[#625B50]">Integrated in Explorer</span>
             <Link
-              href="/app/explorer?id=US10892482B2&tab=graph"
+              href="/app/explorer?id=SYNTH-D101&tab=graph"
               className="inline-flex items-center min-h-[28px] px-1 text-xs font-semibold text-[#1D4ED8] hover:text-[#D64928] transition-colors"
             >
               Open Citation Studio &rarr;

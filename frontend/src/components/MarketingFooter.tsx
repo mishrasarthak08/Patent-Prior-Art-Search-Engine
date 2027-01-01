@@ -20,7 +20,7 @@ export function MarketingFooter() {
             </p>
             <div className="inline-flex items-center gap-2 rounded-[4px] bg-[#E5F5EE] border border-[#A0DAC1] px-2.5 py-1.5 text-[11px] font-mono font-semibold text-[#0E583B]">
               <CheckCircle2 className="h-3.5 w-3.5 text-[#147D55]" aria-hidden="true" />
-              <span>Zero-Retention Confidential Mode Available</span>
+              <span>Confidential mode: no external AI calls</span>
             </div>
           </div>
 
@@ -32,9 +32,8 @@ export function MarketingFooter() {
               {[
                 { label: "Discovery Problem", href: "/#vocabulary" },
                 { label: "6-Stage Pipeline", href: "/#pipeline" },
-                { label: "Interactive Benchmark", href: "/#workbench" },
+                { label: "Illustrated Walkthrough", href: "/#workbench" },
                 { label: "Citation Topology", href: "/#topology" },
-                { label: "Pilot Plans", href: "/pricing" },
               ].map((link) => (
                 <li key={link.href}>
                   <Link
@@ -57,7 +56,7 @@ export function MarketingFooter() {
                 { label: "Investigation Workbench", href: "/app/search" },
                 { label: "Claim Charts Matrix", href: "/app/claim-charts" },
                 { label: "Patent Explorer", href: "/app/explorer" },
-                { label: "Research Reports", href: "/app/dossier" },
+                { label: "Search History & Exports", href: "/app/searches" },
                 { label: "Practitioner Sign In", href: "/login" },
               ].map((link) => (
                 <li key={link.href}>

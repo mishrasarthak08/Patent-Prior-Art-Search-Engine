@@ -1,314 +1,265 @@
-import concurrent.futures
-import contextvars
-import json
+"""
+Claim decomposition into atomic limitations with exact source offsets.
+
+Rule-based decomposition (default, local, deterministic) derives every element as a slice of
+the submitted claim, so ``raw_claim[start_char:end_char] == element.text`` always holds.
+
+An optional LLM decomposition is accepted only if *every* limitation it returns can be located
+verbatim in the claim (after whitespace/Unicode normalisation); otherwise it is discarded and
+the rule-based result is used. This keeps offsets exact regardless of provider behaviour.
+"""
+
+from __future__ import annotations
+
 import logging
 import re
-from typing import Literal
 
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_google_genai import ChatGoogleGenerativeAI
-
-from backend.app.config import settings
-from backend.app.privacy.confidentiality import is_confidential_active
-from backend.app.schemas import ClaimElement, DecomposedClaim
-from backend.app.utils.key_manager import get_all_keys, get_current_api_key, rotate_api_key
+from backend.app.privacy.policy import ExternalAIBlocked, PrivacyPolicy
+from backend.app.providers.external import DECOMPOSE_PROMPT, HYDE_PROMPT, GeminiClient, ProviderError, parse_json_object
+from backend.app.retrieval.models import ClaimElement, DecomposedClaim
+from backend.app.retrieval.text import content_terms, normalize_with_map
 
 logger = logging.getLogger(__name__)
 
-DECOMPOSITION_SYSTEM_PROMPT = """You are a senior patent attorney and claim analysis specialist.
-Your task is to decompose an invention claim into its preamble, transition phrase, and individual technical limitations.
-
-GUIDELINES:
-1. Identify the preamble (the statement of the technical field or device being claimed).
-2. Identify the transition phrase (typically "comprising", "consisting of", "consisting essentially of", or "characterized in that").
-3. Break the body into discrete, atomic limitations.
-4. Categorize each limitation: "structural", "functional", "chemical", "numeric", "method_step", or "condition".
-5. Extract key technical terms from each limitation.
-6. Return strictly valid JSON matching this structure:
-{{
-    "preamble": "A lithium-ion battery",
-    "transition": "comprising",
-    "elements": [
-        {{
-            "element_id": "el-1",
-            "text": "verbatim text of limitation 1",
-            "element_type": "structural",
-            "technical_terms": ["silicon nanoparticles", "carbon matrix"],
-            "normalized_concept": "Silicon-carbon composite negative electrode active material"
-        }}
-    ]
-}}
-"""
-
-HYDE_PROMPT = """You are a patent examiner and technical literature author.
-Write a realistic 2-3 sentence technical passage from a prior-art patent specification or engineering paper that would disclose the following claim limitation:
-
-Limitation: {element_text}
-Type: {element_type}
-
-Write solely the hypothetical prior-art passage describing the physical or operational implementation:"""
+_TRANSITIONS = [
+    r"characteri[sz]ed\s+in\s+that",
+    r"consisting\s+essentially\s+of",
+    r"consisting\s+of",
+    r"comprising",
+    r"which\s+comprises",
+    r"comprises",
+    r"including",
+    r"having",
+]
+_TRANSITION_RE = re.compile(r"\b(" + "|".join(_TRANSITIONS) + r")\b\s*:?", re.I)
+_CLAIM_NUMBER_RE = re.compile(r"^\s*(?:claim\s*)?\d+\s*[.)]\s*", re.I)
+_UNIT_RE = re.compile(
+    r"\d(?:[\d.,]*)\s*(?:wt\s*%|mol\s*%|vol\s*%|%|nm|µm|um|μm|mm|cm|m2/g|m²/g|g/cm3|mah/g|ma/cm2|ms/cm|s/cm|v|mv|°c|k|mpa|gpa|ppm|hz|khz|mhz|ghz|°|å|g|kg|mg|ml|l|h|min|s)(?![a-z0-9])",
+    re.I,
+)
+_COMPOSITION_HINTS = re.compile(
+    r"\b(oxide|sulfide|carbonate|fluoride|phosphate|polymer|copolymer|binder|electrolyte|salt|solvent|alloy|"
+    r"lithium|sodium|nickel|cobalt|manganese|silicon|graphite|carbon|li[A-Z0-9]|formula)\b",
+    re.I,
+)
+_FUNCTIONAL_HINTS = re.compile(
+    r"\b(configured to|adapted to|operable to|arranged to|so as to|capable of|for \w+ing)\b", re.I
+)
+_ENUM_RE = re.compile(r"(?:(?<=\s)|(?<=,)|^)\(\s*(?:[A-Za-z]|[ivx]{1,4}|\d{1,2})\s*\)\s*")
 
 
-class QueryUnderstandingPipeline:
-    def __init__(self):
-        self.api_key = get_current_api_key()
-        self.llm = None
-        self.hyde_llm = None
-        if self.api_key:
-            self._init_llms()
+def _trim_span(text: str, start: int, end: int) -> tuple[int, int]:
+    strip = " \t\r\n,;:."
+    while start < end and text[start] in strip:
+        start += 1
+    while end > start and text[end - 1] in strip:
+        end -= 1
+    # drop leading conjunctions
+    m = re.match(r"(?:and|or|wherein|whereby|further)\b[\s,]*", text[start:end], re.I)
+    if m and end - start - m.end() > 8 and m.group(0).strip().lower() in {"and", "or"}:
+        start += m.end()
+    return start, end
 
-    def _init_llms(self):
-        current_key = get_current_api_key()
-        if not current_key:
-            return
+
+def _split_top_level(text: str, start: int, end: int, method_claim: bool = False) -> list[tuple[int, int]]:
+    """Splits text[start:end] at top-level separators (outside parentheses/brackets)."""
+    spans: list[tuple[int, int]] = []
+    depth = 0
+    seg_start = start
+    i = start
+    while i < end:
+        ch = text[i]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth = max(0, depth - 1)
+        elif depth == 0:
+            cut_len = 0
+            if ch in ";\n":
+                cut_len = 1
+            elif ch == ",":
+                rest = text[i + 1 : end]
+                m = re.match(r"\s*(?:and\s+)?(?:wherein|whereby|such that)\b", rest, re.I) or re.match(
+                    r"\s*and\s+(?:a|an|the|at least|one or more)\b", rest, re.I
+                )
+                if not m and method_claim:
+                    m = re.match(r"\s*(?:and\s+|then\s+)?[a-z]+ing\b", rest, re.I)
+                if m:
+                    cut_len = 1
+            if cut_len:
+                spans.append((seg_start, i))
+                seg_start = i + cut_len
+        i += 1
+    spans.append((seg_start, end))
+    return spans
+
+
+def _split_enumerations(text: str, start: int, end: int) -> list[tuple[int, int]]:
+    """Splits '(A) ..., (B) ..., (C) ...' style enumerations when at least two markers are present."""
+    segment = text[start:end]
+    markers = [m for m in _ENUM_RE.finditer(segment)]
+    if len(markers) < 2:
+        return [(start, end)]
+    spans = []
+    first = markers[0].start()
+    if segment[:first].strip(" ,;:"):
+        spans.append((start, start + first))
+    for idx, m in enumerate(markers):
+        s = start + m.end()
+        e = start + (markers[idx + 1].start() if idx + 1 < len(markers) else len(segment))
+        spans.append((s, e))
+    return spans
+
+
+def _element_type(text: str, method_claim: bool) -> str:
+    if _UNIT_RE.search(text):
+        return "numeric"
+    if method_claim and re.match(r"^\s*[a-z]+ing\b", text, re.I):
+        return "method_step"
+    if _FUNCTIONAL_HINTS.search(text):
+        return "functional"
+    if _COMPOSITION_HINTS.search(text):
+        return "compositional"
+    return "structural"
+
+
+def rule_based_decompose(raw_claim: str) -> DecomposedClaim:
+    text = raw_claim
+    m_num = _CLAIM_NUMBER_RE.match(text)
+    body_start = m_num.end() if m_num else 0
+
+    preamble = None
+    pre_s = pre_e = None
+    transition = None
+    m = _TRANSITION_RE.search(text, body_start)
+    if m and m.start() - body_start <= 400:
+        pre_s, pre_e = _trim_span(text, body_start, m.start())
+        preamble = text[pre_s:pre_e] or None
+        transition = re.sub(r"\s+", " ", m.group(1)).lower()
+        body_start = m.end()
+
+    method_claim = bool(preamble and re.search(r"\b(method|process|use)\b", preamble, re.I))
+    raw_spans: list[tuple[int, int]] = []
+    for s, e in _split_top_level(text, body_start, len(text), method_claim):
+        raw_spans.extend(_split_enumerations(text, s, e))
+
+    elements: list[ClaimElement] = []
+    for s, e in raw_spans:
+        s, e = _trim_span(text, s, e)
+        if e - s < 4 or not re.search(r"[A-Za-z]{3}", text[s:e]):
+            continue
+        if re.fullmatch(r"(?:and|or|wherein|whereby|such that|further)", text[s:e].strip(), re.I):
+            continue
+        seg = text[s:e]
+        elements.append(
+            ClaimElement(
+                element_id=f"E{len(elements) + 1}",
+                text=seg,
+                element_type=_element_type(seg, method_claim),  # type: ignore[arg-type]
+                start_char=s,
+                end_char=e,
+                offsets_verified=text[s:e] == seg,
+                key_terms=content_terms(seg)[:12],
+            )
+        )
+    if not elements:
+        s, e = _trim_span(text, body_start if body_start < len(text) else 0, len(text))
+        elements.append(
+            ClaimElement(
+                element_id="E1",
+                text=text[s:e],
+                start_char=s,
+                end_char=e,
+                offsets_verified=True,
+                key_terms=content_terms(text[s:e])[:12],
+            )
+        )
+    return DecomposedClaim(
+        raw_claim=raw_claim,
+        preamble=preamble,
+        preamble_start=pre_s,
+        preamble_end=pre_e,
+        transition=transition,
+        elements=elements,
+        method="rule_based",
+    )
+
+
+def locate_verbatim(haystack: str, needle: str, start_hint: int = 0) -> tuple[int, int] | None:
+    """Finds needle in haystack tolerant to whitespace/Unicode differences; returns source offsets."""
+    nh, hmap = normalize_with_map(haystack)
+    nn, _ = normalize_with_map(needle)
+    if not nn:
+        return None
+    hint_norm = next((i for i, src in enumerate(hmap) if src >= start_hint), 0)
+    idx = nh.find(nn, hint_norm)
+    if idx < 0:
+        idx = nh.find(nn)
+    if idx < 0:
+        return None
+    return hmap[idx], hmap[idx + len(nn) - 1] + 1
+
+
+class ClaimAnalyzer:
+    def __init__(self, gemini: GeminiClient | None) -> None:
+        self.gemini = gemini
+
+    def decompose(self, raw_claim: str, policy: PrivacyPolicy) -> tuple[DecomposedClaim, str, str | None]:
+        """Returns (claim, provider_label, note)."""
+        if self.gemini is None:
+            return rule_based_decompose(raw_claim), "rule_based", "LLM decomposition not configured"
+        if not policy.allow_external_ai:
+            return rule_based_decompose(raw_claim), "rule_based", "external AI blocked by privacy policy"
         try:
-            self.llm = ChatGoogleGenerativeAI(
-                google_api_key=current_key,  # type: ignore
-                model="gemini-flash-latest",
-                temperature=0.0,
-                request_timeout=15.0,
-                max_retries=0,
-            )
-            self.hyde_llm = ChatGoogleGenerativeAI(
-                google_api_key=current_key,  # type: ignore
-                model="gemini-flash-latest",
-                temperature=0.7,
-                request_timeout=10.0,
-                max_retries=0,
-            )
-        except Exception as e:
-            logger.warning(f"Could not initialize Google GenAI LLMs: {e}")
-            self.llm = None
-            self.hyde_llm = None
-
-    def heuristic_decompose(self, raw_claim: str) -> DecomposedClaim:
-        """
-        Deterministic, high-fidelity patent parser fallback when LLM is unavailable or times out.
-        Identifies preamble, transition, and splits by semicolons, numbered clauses, or conjunctions.
-        Computes exact character offsets for each limitation.
-        """
-        text = raw_claim.strip()
-        transition_patterns = [
-            r"\bcomprising\b",
-            r"\bwhich comprises\b",
-            r"\bconsisting of\b",
-            r"\bconsisting essentially of\b",
-            r"\bincluding\b",
-            r"\bcharacterized in that\b",
-        ]
-
-        preamble = ""
-        transition = "comprising"
-        body = text
-
-        for pat in transition_patterns:
-            match = re.search(pat, text, re.IGNORECASE)
-            if match:
-                preamble = text[: match.start()].strip(": ,;.")
-                transition = match.group(0)
-                body = text[match.end() :].strip(": ,;.")
-                break
-
-        # Remove leading claim number if present (e.g. "1.", "Claim 1.")
-        claim_num_match = re.match(r"^(?:claim\s*)?(\d+)[\.\:]\s*", preamble, re.IGNORECASE)
-        claim_number = "1"
-        if claim_num_match:
-            claim_number = claim_num_match.group(1)
-            preamble = preamble[claim_num_match.end() :].strip()
-
-        # Split body into clauses by semicolon, or comma + 'and/wherein'
-        raw_clauses = re.split(r";\s*|\.\s+(?=[A-Z])|\band\s+a\b|\band\s+an\b", body)
-        elements: list[ClaimElement] = []
-        elem_idx = 1
-
-        for clause in raw_clauses:
-            clause = clause.strip(" ,;.")
-            if not clause or len(clause) < 5:
-                continue
-
-            # Compute character offsets if found in raw_claim
-            start_char = text.find(clause)
-            end_char = start_char + len(clause) if start_char != -1 else None
-
-            # Detect element type
-            clause_lower = clause.lower()
-            elem_type: Literal["structural", "functional", "chemical", "numeric", "method_step", "condition"] = (
-                "structural"
-            )
-            if any(
-                term in clause_lower
-                for term in ["method", "step of", "generating", "transmitting", "heating", "mixing", "applying"]
-            ):
-                elem_type = "method_step"
-            elif any(
-                term in clause_lower
-                for term in ["wt%", "mol%", "nm", "micrometer", "degree", "greater than", "less than", "ratio"]
-            ):
-                elem_type = "numeric"
-            elif any(
-                term in clause_lower
-                for term in ["oxide", "acid", "salt", "fluoride", "carbonate", "copolymer", "lipid", "formula", "li"]
-            ):
-                elem_type = "chemical"
-            elif any(
-                term in clause_lower
-                for term in ["configured to", "adapted to", "operable to", "causes", "functions to"]
-            ):
-                elem_type = "functional"
-            else:
-                elem_type = "structural"
-
-            # Extract basic technical terms
-            tech_terms = [
-                word
-                for word in re.findall(r"\b[A-Za-z0-9\-]{4,}\b", clause)
-                if word.lower() not in {"wherein", "comprising", "further", "having", "thereof"}
-            ]
-
-            elements.append(
-                ClaimElement(
-                    element_id=f"el-{elem_idx}",
-                    text=clause,
-                    element_type=elem_type,
-                    start_char=start_char if start_char != -1 else None,
-                    end_char=end_char if start_char != -1 else None,
-                    technical_terms=tech_terms[:5],
-                    hyde_passage=None,
-                    normalized_concept=clause[:80],
-                )
-            )
-            elem_idx += 1
-
-        if not elements:
-            elements.append(
-                ClaimElement(
-                    element_id="el-1",
-                    text=text,
-                    element_type="structural",
-                    start_char=0,
-                    end_char=len(text),
-                    technical_terms=[],
-                    normalized_concept=text[:100],
-                )
-            )
-
-        return DecomposedClaim(
-            raw_claim_text=text,
-            preamble=preamble or "A device or method",
-            transition=transition,
-            claim_number=claim_number,
-            elements=elements,
-        )
-
-    def decompose_claim(self, raw_claim: str, max_retries: int = 1) -> DecomposedClaim:
-        if is_confidential_active() or not self.llm:
-            logger.info(
-                "Executing zero-egress in-process heuristic decomposition (Confidential Mode active or LLM offline)."
-            )
-            return self.heuristic_decompose(raw_claim)
-
-        prompt = ChatPromptTemplate.from_messages(
-            [
-                ("system", DECOMPOSITION_SYSTEM_PROMPT),
-                ("user", "Claim Text:\n{raw_claim}\n\nRespond with strict JSON."),
-            ]
-        )
-        chain = prompt | self.llm
-        total_attempts = max(max_retries + 1, len(get_all_keys()) or 1)
-
-        for attempt in range(total_attempts):
-            try:
-                executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
-                future = executor.submit(chain.invoke, {"raw_claim": raw_claim})
-                try:
-                    response = future.result(timeout=25.0)
-                    content = response.content.strip()
-                    # Strip markdown code blocks if wrapped
-                    if content.startswith("```"):
-                        content = re.sub(r"^```(?:json)?\n?", "", content)
-                        content = re.sub(r"\n?```$", "", content)
-
-                    data = json.loads(content)
-                    raw_elements = data.get("elements", [])
-                    elements = []
-
-                    for i, elem in enumerate(raw_elements):
-                        elem_text = elem.get("text", "").strip()
-                        if not elem_text:
-                            continue
-                        # Calculate character spans
-                        start_char = raw_claim.find(elem_text)
-                        end_char = start_char + len(elem_text) if start_char != -1 else None
-
-                        elements.append(
-                            ClaimElement(
-                                element_id=elem.get("element_id") or f"el-{i + 1}",
-                                text=elem_text,
-                                element_type=elem.get("element_type", "structural"),
-                                start_char=start_char if start_char != -1 else None,
-                                end_char=end_char if start_char != -1 else None,
-                                technical_terms=elem.get("technical_terms", []),
-                                normalized_concept=elem.get("normalized_concept"),
-                            )
-                        )
-
-                    if elements:
-                        return DecomposedClaim(
-                            raw_claim_text=raw_claim,
-                            preamble=data.get("preamble"),
-                            transition=data.get("transition", "comprising"),
-                            elements=elements,
-                        )
-                finally:
-                    executor.shutdown(wait=False)
-            except Exception as e:
-                logger.warning(f"LLM decomposition failed on attempt {attempt}: {e}")
-                err_str = str(e).lower()
-                if "429" in err_str or "quota" in err_str or "resourceexhausted" in err_str:
-                    failed_key = (
-                        self.llm.google_api_key.get_secret_value()
-                        if hasattr(self.llm.google_api_key, "get_secret_value")
-                        else self.llm.google_api_key
+            data = parse_json_object(self.gemini.generate(policy, DECOMPOSE_PROMPT + raw_claim, json_mode=True))
+            limitations = [str(x) for x in data.get("limitations", []) if str(x).strip()]
+            if not limitations:
+                raise ValueError("no limitations returned")
+            elements: list[ClaimElement] = []
+            cursor = 0
+            for lim in limitations:
+                span = locate_verbatim(raw_claim, lim, cursor)
+                if span is None:
+                    raise ValueError("LLM limitation is not a verbatim span of the claim")
+                s, e = span
+                cursor = e
+                seg = raw_claim[s:e]
+                elements.append(
+                    ClaimElement(
+                        element_id=f"E{len(elements) + 1}",
+                        text=seg,
+                        element_type=_element_type(seg, False),  # type: ignore[arg-type]
+                        start_char=s,
+                        end_char=e,
+                        offsets_verified=True,
+                        key_terms=content_terms(seg)[:12],
                     )
-                    rotate_api_key(failed_key)
-                    self._init_llms()
-                    chain = prompt | self.llm
-                    continue
+                )
+            pre = str(data.get("preamble") or "") or None
+            pre_span = locate_verbatim(raw_claim, pre) if pre else None
+            return (
+                DecomposedClaim(
+                    raw_claim=raw_claim,
+                    preamble=raw_claim[pre_span[0] : pre_span[1]] if pre_span else None,
+                    preamble_start=pre_span[0] if pre_span else None,
+                    preamble_end=pre_span[1] if pre_span else None,
+                    transition=str(data.get("transition") or "") or None,
+                    elements=elements,
+                    method="llm",
+                ),
+                GeminiClient.provider,
+                None,
+            )
+        except ExternalAIBlocked:
+            raise
+        except (ProviderError, ValueError, KeyError) as exc:
+            logger.warning("LLM decomposition rejected; using rule-based", extra={"reason": str(exc)})
+            return rule_based_decompose(raw_claim), "rule_based", f"LLM decomposition rejected: {exc}"
 
-        logger.info("Using fallback claim decomposition via heuristic parser.")
-        fallback_res = self.heuristic_decompose(raw_claim)
-        if len(fallback_res.elements) == 1:
-            fallback_res.elements[0].element_id = "el-fallback"
-        return fallback_res
-
-    def generate_hyde_for_element(self, element: ClaimElement) -> str:
-        if is_confidential_active() or not self.hyde_llm:
-            return f"Technical disclosure of {element.text} with physical structural configuration."
-
-        prompt = ChatPromptTemplate.from_template(HYDE_PROMPT)
-        chain = prompt | self.hyde_llm
+    def hyde(self, element: ClaimElement, policy: PrivacyPolicy) -> str | None:
+        if self.gemini is None or not policy.allow_external_ai:
+            return None
         try:
-            response = chain.invoke({"element_text": element.text, "element_type": element.element_type})
-            return response.content.strip()
-        except Exception as e:
-            logger.debug(f"HyDE generation skipped for {element.element_id}: {e}")
-            return f"Prior art disclosing {element.text}"
-
-    def process_claim(self, raw_claim: str) -> DecomposedClaim:
-        decomposed = self.decompose_claim(raw_claim)
-        logger.info(f"Decomposed claim into {len(decomposed.elements)} elements.")
-
-        # Parallel HyDE generation across elements (propagating ContextVars cleanly)
-        def attach_hyde(elem: ClaimElement):
-            elem.hyde_passage = self.generate_hyde_for_element(elem)
-
-        executor = concurrent.futures.ThreadPoolExecutor(max_workers=min(len(decomposed.elements), 4))
-        futures = [
-            executor.submit(contextvars.copy_context().run, attach_hyde, elem) for elem in decomposed.elements
-        ]
-        try:
-            concurrent.futures.wait(futures, timeout=20.0)
-        finally:
-            executor.shutdown(wait=False)
-
-        return decomposed
+            return self.gemini.generate(policy, HYDE_PROMPT + element.text, temperature=0.0).strip() or None
+        except ProviderError:
+            return None

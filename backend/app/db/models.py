@@ -1,362 +1,350 @@
-import datetime
+"""
+Relational schema.
+
+Tenancy: organisations own ORGANIZATION workspaces; every user also has a private PERSONAL
+workspace. All research artefacts (matters, searches, evidence, annotations, saved documents)
+carry ``workspace_id`` and are protected by row-level security on PostgreSQL.
+
+Public reference data (patent documents and passages) is shared across tenants.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
 import uuid
 
 from sqlalchemy import (
     JSON,
     Boolean,
-    Column,
     DateTime,
     Float,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
     UniqueConstraint,
 )
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.db.session import Base
+
+
+def _uuid() -> str:
+    return str(uuid.uuid4())
+
+
+def utcnow() -> dt.datetime:
+    return dt.datetime.now(dt.UTC).replace(tzinfo=None)
 
 
 class Organization(Base):
     __tablename__ = "organizations"
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    name = Column(String(255), nullable=False)
-    slug = Column(String(100), unique=True, nullable=False, index=True)
-    plan = Column(String(50), default="PROFESSIONAL")  # STARTER, PROFESSIONAL, ENTERPRISE
-    max_seats = Column(Integer, default=10)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    name: Mapped[str] = mapped_column(String(255))
+    slug: Mapped[str] = mapped_column(String(100), unique=True, index=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
 
-    users = relationship("User", back_populates="organization", cascade="all, delete-orphan")
-    workspaces = relationship("Workspace", back_populates="organization", cascade="all, delete-orphan")
-    matters = relationship("Project", back_populates="organization")
-    audit_logs = relationship("AuditLog", back_populates="organization", cascade="all, delete-orphan")
+    users: Mapped[list[User]] = relationship(back_populates="organization")
+    workspaces: Mapped[list[Workspace]] = relationship(back_populates="organization")
 
 
 class User(Base):
     __tablename__ = "users"
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    org_id = Column(String(36), ForeignKey("organizations.id"), nullable=True, index=True)
-    email = Column(String(255), unique=True, nullable=False, index=True)
-    full_name = Column(String(255), nullable=False)
-    hashed_password = Column(String(255), nullable=False)
-    role = Column(String(50), default="ATTORNEY")  # OWNER, ADMIN, ATTORNEY, RESEARCHER, REVIEWER, VIEWER
-    is_platform_admin = Column(Boolean, default=False)  # Separate platform administration privilege
-    is_active = Column(Boolean, default=True)
-    is_verified = Column(Boolean, default=True)
-    status = Column(String(50), default="ACTIVE")  # ACTIVE, SUSPENDED, DELETED
-    verification_token = Column(String(255), nullable=True)
-    password_reset_token = Column(String(255), nullable=True)
-    password_reset_expires_at = Column(DateTime, nullable=True)
-    default_workspace_id = Column(String(36), nullable=True)
-    onboarding_completed = Column(Boolean, default=True)
-    preferences = Column(JSON, default=dict)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    org_id: Mapped[str | None] = mapped_column(ForeignKey("organizations.id"), index=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    full_name: Mapped[str] = mapped_column(String(255))
+    hashed_password: Mapped[str | None] = mapped_column(String(255))
+    # Organisation-level role: OWNER | ADMIN | MEMBER. Workspace permissions live on memberships.
+    org_role: Mapped[str] = mapped_column(String(20), default="MEMBER")
+    is_platform_admin: Mapped[bool] = mapped_column(Boolean, default=False)
+    status: Mapped[str] = mapped_column(String(20), default="ACTIVE")  # ACTIVE | INVITED | SUSPENDED | DELETED
+    session_version: Mapped[int] = mapped_column(Integer, default=1)
+    password_reset_token_hash: Mapped[str | None] = mapped_column(String(64), index=True)
+    password_reset_expires_at: Mapped[dt.datetime | None] = mapped_column(DateTime)
+    default_workspace_id: Mapped[str | None] = mapped_column(String(36))
+    onboarding_completed: Mapped[bool] = mapped_column(Boolean, default=False)
+    preferences: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
 
-    organization = relationship("Organization", back_populates="users")
-    workspace_memberships = relationship("WorkspaceMembership", back_populates="user", cascade="all, delete-orphan")
-    saved_documents = relationship("SavedDocument", back_populates="user", cascade="all, delete-orphan")
+    organization: Mapped[Organization | None] = relationship(back_populates="users")
+    memberships: Mapped[list[WorkspaceMembership]] = relationship(back_populates="user", cascade="all, delete-orphan")
+
+    @property
+    def is_enabled(self) -> bool:
+        return self.status == "ACTIVE"
 
 
 class Workspace(Base):
     __tablename__ = "workspaces"
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    org_id = Column(String(36), ForeignKey("organizations.id"), nullable=True, index=True)
-    name = Column(String(255), nullable=False)
-    description = Column(Text, nullable=True)
-    is_default = Column(Boolean, default=False)
-    workspace_type = Column(String(20), default="ORGANIZATION")  # PERSONAL, ORGANIZATION
-    owner_user_id = Column(String(36), ForeignKey("users.id"), nullable=True, index=True)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    org_id: Mapped[str | None] = mapped_column(ForeignKey("organizations.id"), index=True)
+    name: Mapped[str] = mapped_column(String(255))
+    description: Mapped[str | None] = mapped_column(Text)
+    workspace_type: Mapped[str] = mapped_column(String(20), default="ORGANIZATION")  # PERSONAL | ORGANIZATION
+    owner_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), index=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
 
-    organization = relationship("Organization", back_populates="workspaces")
-    owner = relationship("User", foreign_keys=[owner_user_id])
-    memberships = relationship("WorkspaceMembership", back_populates="workspace", cascade="all, delete-orphan")
-    matters = relationship("Project", back_populates="workspace", cascade="all, delete-orphan")
+    organization: Mapped[Organization | None] = relationship(back_populates="workspaces")
+    memberships: Mapped[list[WorkspaceMembership]] = relationship(
+        back_populates="workspace", cascade="all, delete-orphan"
+    )
 
 
 class WorkspaceMembership(Base):
     __tablename__ = "workspace_memberships"
     __table_args__ = (UniqueConstraint("workspace_id", "user_id", name="uq_workspace_user"),)
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    workspace_id = Column(String(36), ForeignKey("workspaces.id"), nullable=False, index=True)
-    user_id = Column(String(36), ForeignKey("users.id"), nullable=False, index=True)
-    role = Column(String(50), default="ATTORNEY")  # OWNER, ADMIN, ATTORNEY, RESEARCHER, REVIEWER, VIEWER
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    # OWNER | ADMIN | RESEARCHER | REVIEWER | VIEWER
+    role: Mapped[str] = mapped_column(String(20), default="RESEARCHER")
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
 
-    workspace = relationship("Workspace", back_populates="memberships")
-    user = relationship("User", back_populates="workspace_memberships")
+    workspace: Mapped[Workspace] = relationship(back_populates="memberships")
+    user: Mapped[User] = relationship(back_populates="memberships")
 
 
 class Project(Base):
-    """Represents a Legal Matter or Prior-Art Research Project scoped to a Workspace."""
+    """A matter: the unit of client work inside a workspace. Confidential matters are ethical-walled."""
 
     __tablename__ = "projects"
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()), index=True)
-    org_id = Column(String(36), ForeignKey("organizations.id"), nullable=True, index=True)
-    workspace_id = Column(String(36), ForeignKey("workspaces.id"), nullable=False, index=True)
-    name = Column(String(255), nullable=False)
-    matter_number = Column(String(100), nullable=True, index=True)
-    description = Column(Text, nullable=True)
-    client_name = Column(String(255), nullable=True)
-    status = Column(String(50), default="ACTIVE")  # DRAFT, ACTIVE, UNDER_REVIEW, COMPLETED, ARCHIVED
-    jurisdiction = Column(String(20), default="US")
-    technical_domain = Column(String(100), default="General")
-    assigned_to_user_id = Column(String(36), ForeignKey("users.id"), nullable=True)
-    created_by_user_id = Column(String(36), ForeignKey("users.id"), nullable=True)
-    is_confidential = Column(
-        Boolean, default=False
-    )  # When True, Ethical Wall is active: strictly restricted to assigned members
-    notes = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(255))
+    matter_number: Mapped[str | None] = mapped_column(String(100), index=True)
+    description: Mapped[str | None] = mapped_column(Text)
+    client_name: Mapped[str | None] = mapped_column(String(255))
+    status: Mapped[str] = mapped_column(String(20), default="ACTIVE")  # ACTIVE | ON_HOLD | CLOSED
+    technical_domain: Mapped[str | None] = mapped_column(String(100))
+    is_confidential: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_by_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
 
-    organization = relationship("Organization", back_populates="matters")
-    workspace = relationship("Workspace", back_populates="matters")
-    searches = relationship("SearchExecution", back_populates="project", cascade="all, delete-orphan")
-    saved_documents = relationship("SavedDocument", back_populates="project", cascade="all, delete-orphan")
-    members = relationship("ProjectMember", back_populates="project", cascade="all, delete-orphan")
+    members: Mapped[list[ProjectMember]] = relationship(back_populates="project", cascade="all, delete-orphan")
 
 
 class ProjectMember(Base):
-    """Enforces matter-level ethical walls and restricted access control within law firms."""
-
     __tablename__ = "project_members"
     __table_args__ = (UniqueConstraint("project_id", "user_id", name="uq_project_user"),)
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
-    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    role = Column(String(50), default="ATTORNEY")  # OWNER, ATTORNEY, REVIEWER, VIEWER
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    role: Mapped[str] = mapped_column(String(20), default="MEMBER")  # LEAD | MEMBER
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
 
-    project = relationship("Project", back_populates="members")
-    user = relationship("User")
+    project: Mapped[Project] = relationship(back_populates="members")
+    user: Mapped[User] = relationship()
 
 
 class PatentDocument(Base):
-    """Class 1: Public Reference Data (Shared across all tenants and workspaces)."""
+    """Public reference publication (shared by all tenants)."""
 
     __tablename__ = "patent_documents"
 
-    id = Column(String(64), primary_key=True, index=True)  # e.g., US10892482B2
-    publication_number = Column(String(64), nullable=False, index=True)
-    country = Column(String(10), default="US", index=True)
-    title = Column(String(500), nullable=False)
-    abstract = Column(Text, nullable=True)
-    claims_text = Column(Text, nullable=True)
-    claims_list = Column(JSON, default=list)  # list of claims
-    description_text = Column(Text, nullable=True)
-    cpc_codes = Column(JSON, default=list)  # list of CPC classification strings
-    publication_date = Column(String(20), nullable=True, index=True)
-    priority_date = Column(String(20), nullable=True, index=True)
-    family_id = Column(String(64), nullable=True, index=True)
-    assignee = Column(String(255), nullable=True, index=True)
-    inventors = Column(JSON, default=list)
-    citations = Column(JSON, default=list)  # list of publication numbers cited
-    source_url = Column(String(500), nullable=True)
-    verification_status = Column(String(32), default="QUARANTINED", nullable=False, index=True)  # VERIFIED, QUARANTINED, SYNTHETIC
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)  # e.g. EP3787077 (one row per EP number)
+    publication_number: Mapped[str] = mapped_column(String(64), index=True)  # e.g. EP3787077A1
+    country: Mapped[str] = mapped_column(String(4), index=True)
+    kind: Mapped[str | None] = mapped_column(String(4))
+    language: Mapped[str | None] = mapped_column(String(4))
+    title: Mapped[str] = mapped_column(String(1000))
+    abstract: Mapped[str | None] = mapped_column(Text)
+    classification_codes: Mapped[list] = mapped_column(JSON, default=list)
+    classification_scheme: Mapped[str] = mapped_column(String(10), default="IPC")
+    publication_date: Mapped[str | None] = mapped_column(String(10), index=True)
+    first_publication_date: Mapped[str | None] = mapped_column(String(10), index=True)
+    filing_date: Mapped[str | None] = mapped_column(String(10))
+    priority_date: Mapped[str | None] = mapped_column(String(10), index=True)
+    application_number: Mapped[str | None] = mapped_column(String(32))
+    family_id: Mapped[str | None] = mapped_column(String(255), index=True)
+    applicants: Mapped[list] = mapped_column(JSON, default=list)
+    inventors: Mapped[list] = mapped_column(JSON, default=list)
+    citations: Mapped[list] = mapped_column(JSON, default=list)  # [{id, raw, category, source, passages}]
+    # AUTHENTIC: parsed verbatim from an official source.  SYNTHETIC: fabricated fixture (tests/demos only).
+    # QUARANTINED: failed validation; never served.
+    verification_status: Mapped[str] = mapped_column(String(16), default="QUARANTINED", index=True)
+    source_name: Mapped[str | None] = mapped_column(String(255))
+    source_url: Mapped[str | None] = mapped_column(String(500))
+    retrieved_at: Mapped[str | None] = mapped_column(String(40))
+    content_sha256: Mapped[str] = mapped_column(String(64))  # hash of canonical normalised text (see corpus.store)
+    source_sha256: Mapped[str | None] = mapped_column(String(64))  # hash of the raw source payload
+    parser_version: Mapped[str | None] = mapped_column(String(32))
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    validation_issues: Mapped[list] = mapped_column(JSON, default=list)
+    ingested_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+    passages: Mapped[list[PatentPassage]] = relationship(
+        back_populates="document", cascade="all, delete-orphan", order_by="PatentPassage.seq"
+    )
+
+    @property
+    def primary_applicant(self) -> str | None:
+        return self.applicants[0] if self.applicants else None
+
+
+class PatentPassage(Base):
+    """Canonical citable text unit: abstract, one claim, or one numbered description paragraph."""
+
+    __tablename__ = "patent_passages"
+    __table_args__ = (Index("ix_passages_doc_seq", "doc_id", "seq", unique=True),)
+
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)  # f"{doc_id}:{seq}"
+    doc_id: Mapped[str] = mapped_column(ForeignKey("patent_documents.id", ondelete="CASCADE"), index=True)
+    seq: Mapped[int] = mapped_column(Integer)
+    section: Mapped[str] = mapped_column(String(16))  # ABSTRACT | CLAIM | DESCRIPTION
+    number: Mapped[str | None] = mapped_column(String(16))  # paragraph "0023" or claim "4" as printed
+    heading: Mapped[str | None] = mapped_column(String(500))
+    text: Mapped[str] = mapped_column(Text)
+
+    document: Mapped[PatentDocument] = relationship(back_populates="passages")
+
+    @property
+    def label(self) -> str:
+        if self.section == "ABSTRACT":
+            return "Abstract"
+        if self.section == "CLAIM":
+            return f"Claim {self.number}" if self.number else "Claim"
+        return f"[{self.number}]" if self.number else "Description (unnumbered)"
 
 
 class SearchExecution(Base):
-    """Search Execution strictly scoped to a Workspace and User."""
-
     __tablename__ = "search_executions"
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()), index=True)
-    workspace_id = Column(String(36), ForeignKey("workspaces.id"), nullable=True, index=True)
-    user_id = Column(String(36), ForeignKey("users.id"), nullable=True, index=True)
-    project_id = Column(String(36), ForeignKey("projects.id"), nullable=True, index=True)
-    raw_claim = Column(Text, nullable=False)
-    preamble = Column(Text, nullable=True)
-    transition_phrase = Column(String(100), nullable=True)  # e.g. "comprising", "consisting of"
-    decomposed_elements = Column(JSON, default=list)  # list of limitation dicts with offsets
-    parameters = Column(JSON, default=dict)  # CPC, date filters, jurisdiction, dedupe_family
-    stage_status = Column(JSON, default=dict)  # status of bm25, dense, rerank, explain
-    latency_ms = Column(JSON, default=dict)  # stage-level latency
-    candidate_count = Column(Integer, default=0)
-    result_count = Column(Integer, default=0)
-    results_cache = Column(JSON, default=list)  # serialized top candidate results
-    created_at = Column(DateTime, default=datetime.datetime.utcnow, index=True)
-
-    project = relationship("Project", back_populates="searches")
-    workspace = relationship("Workspace")
-    user = relationship("User")
-    evidence_mappings = relationship("EvidenceMapping", back_populates="search", cascade="all, delete-orphan")
-    annotations = relationship("Annotation", back_populates="search", cascade="all, delete-orphan")
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), index=True)
+    project_id: Mapped[str | None] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    search_type: Mapped[str] = mapped_column(String(16), default="STANDARD")  # STANDARD | ITERATIVE
+    status: Mapped[str] = mapped_column(String(16), default="COMPLETED")  # COMPLETED | PARTIAL | FAILED
+    execution_mode: Mapped[str] = mapped_column(String(32))  # LEXICAL_ONLY | HYBRID | HYBRID_RERANKED | ...
+    confidential: Mapped[bool] = mapped_column(Boolean, default=False)
+    raw_claim: Mapped[str] = mapped_column(Text)
+    claim_sha256: Mapped[str] = mapped_column(String(64))
+    decomposition: Mapped[dict] = mapped_column(JSON, default=dict)
+    parameters: Mapped[dict] = mapped_column(JSON, default=dict)
+    stage_status: Mapped[dict] = mapped_column(JSON, default=dict)
+    timings_ms: Mapped[dict] = mapped_column(JSON, default=dict)
+    candidate_count: Mapped[int] = mapped_column(Integer, default=0)
+    result_count: Mapped[int] = mapped_column(Integer, default=0)
+    results: Mapped[list] = mapped_column(JSON, default=list)
+    iterative_details: Mapped[dict | None] = mapped_column(JSON)
+    corpus_fingerprint: Mapped[str | None] = mapped_column(String(64))
+    engine_version: Mapped[str | None] = mapped_column(String(32))
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow, index=True)
 
 
 class EvidenceMapping(Base):
-    """Atomic Claim Limitation Evidence strictly scoped to a Workspace."""
+    """One claim limitation mapped against one candidate document within one search."""
 
     __tablename__ = "evidence_mappings"
+    __table_args__ = (UniqueConstraint("search_id", "doc_id", "element_id", name="uq_evidence_cell"),)
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()), index=True)
-    workspace_id = Column(String(36), ForeignKey("workspaces.id"), nullable=True, index=True)
-    user_id = Column(String(36), ForeignKey("users.id"), nullable=True, index=True)
-    search_id = Column(String(36), ForeignKey("search_executions.id"), nullable=False, index=True)
-    doc_id = Column(String(64), ForeignKey("patent_documents.id"), nullable=False, index=True)
-    element_id = Column(String(64), nullable=False, index=True)  # e.g. el-1
-    limitation_text = Column(Text, nullable=False)
-    support_level = Column(
-        String(50), nullable=False, default="NOT_FOUND"
-    )  # DIRECTLY_SUPPORTED, PARTIALLY_SUPPORTED, RELATED, NOT_FOUND
-    exact_quote = Column(Text, nullable=True)
-    passage_location = Column(String(100), nullable=True)  # e.g. "Claim 1", "Abstract", "Description [0024]"
-    verified = Column(Boolean, default=False)  # True if quote is verified substring in document text
-    confidence_score = Column(Float, default=0.0)
-    rationale = Column(Text, nullable=True)
-    char_start = Column(Integer, nullable=True, default=0)
-    char_end = Column(Integer, nullable=True, default=0)
-    section = Column(String(50), nullable=True, default="DESCRIPTION")
-    paragraph_number = Column(String(50), nullable=True, default="[0001]")
-    literal_match = Column(Boolean, default=True)
-    semantic_similarity = Column(Float, default=0.0)
-    document_hash = Column(String(64), nullable=True)
-    provenance = Column(JSON, default=dict)
-    reviewer_decision = Column(
-        String(50), default="UNREVIEWED"
-    )  # UNREVIEWED, DIRECTLY_SUPPORTING, PARTIALLY_SUPPORTING, CONTEXTUALLY_RELEVANT, INDIRECT_CITATION, HUMAN_VERIFIED, HUMAN_REJECTED
-    attorney_review_status = Column(String(50), default="PENDING")  # PENDING, ACCEPTED, REJECTED, MODIFIED
-    attorney_notes = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), index=True)
+    search_id: Mapped[str] = mapped_column(ForeignKey("search_executions.id", ondelete="CASCADE"), index=True)
+    doc_id: Mapped[str] = mapped_column(ForeignKey("patent_documents.id"), index=True)
+    element_id: Mapped[str] = mapped_column(String(32))
+    limitation_text: Mapped[str] = mapped_column(Text)
+    support_level: Mapped[str] = mapped_column(String(32))
+    analysis_method: Mapped[str] = mapped_column(String(32))
+    quote: Mapped[str | None] = mapped_column(Text)
+    quote_verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    passage_id: Mapped[str | None] = mapped_column(String(80))
+    section: Mapped[str | None] = mapped_column(String(16))
+    passage_number: Mapped[str | None] = mapped_column(String(16))
+    char_start: Mapped[int | None] = mapped_column(Integer)
+    char_end: Mapped[int | None] = mapped_column(Integer)
+    document_sha256: Mapped[str | None] = mapped_column(String(64))
+    score: Mapped[float] = mapped_column(Float, default=0.0)
+    matched_terms: Mapped[list] = mapped_column(JSON, default=list)
+    missing_terms: Mapped[list] = mapped_column(JSON, default=list)
+    numeric_checks: Mapped[list] = mapped_column(JSON, default=list)
+    rationale: Mapped[str | None] = mapped_column(Text)
+    provenance: Mapped[dict] = mapped_column(JSON, default=dict)
+    review_decision: Mapped[str] = mapped_column(String(20), default="UNREVIEWED")
+    review_notes: Mapped[str | None] = mapped_column(Text)
+    reviewed_by_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
+    reviewed_by_email: Mapped[str | None] = mapped_column(String(255))
+    reviewed_at: Mapped[dt.datetime | None] = mapped_column(DateTime)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
 
-    search = relationship("SearchExecution", back_populates="evidence_mappings")
-    workspace = relationship("Workspace")
+    reviews: Mapped[list[EvidenceReview]] = relationship(
+        back_populates="evidence", cascade="all, delete-orphan", order_by="EvidenceReview.created_at"
+    )
+
+
+class EvidenceReview(Base):
+    """Append-only history of human review decisions on an evidence cell."""
+
+    __tablename__ = "evidence_reviews"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), index=True)
+    evidence_id: Mapped[str] = mapped_column(ForeignKey("evidence_mappings.id", ondelete="CASCADE"), index=True)
+    decision: Mapped[str] = mapped_column(String(20))
+    previous_decision: Mapped[str] = mapped_column(String(20))
+    notes: Mapped[str | None] = mapped_column(Text)
+    reviewer_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
+    reviewer_email: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+
+    evidence: Mapped[EvidenceMapping] = relationship(back_populates="reviews")
 
 
 class Annotation(Base):
-    """User Annotation on Search Candidates scoped to a Workspace."""
+    """Candidate-level relevance note on a search result."""
 
     __tablename__ = "annotations"
+    __table_args__ = (UniqueConstraint("search_id", "doc_id", name="uq_annotation_search_doc"),)
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()), index=True)
-    workspace_id = Column(String(36), ForeignKey("workspaces.id"), nullable=True, index=True)
-    search_id = Column(String(36), ForeignKey("search_executions.id"), nullable=False, index=True)
-    doc_id = Column(String(64), ForeignKey("patent_documents.id"), nullable=False, index=True)
-    user_id = Column(String(100), default="examiner-1")
-    review_status = Column(
-        String(50), default="UNREVIEWED"
-    )  # UNREVIEWED, RELEVANT, HIGHLY_RELEVANT, NOT_RELEVANT, FLAGGED
-    notes = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
-
-    search = relationship("SearchExecution", back_populates="annotations")
-    workspace = relationship("Workspace")
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), index=True)
+    search_id: Mapped[str] = mapped_column(ForeignKey("search_executions.id", ondelete="CASCADE"), index=True)
+    doc_id: Mapped[str] = mapped_column(ForeignKey("patent_documents.id"), index=True)
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
+    user_email: Mapped[str | None] = mapped_column(String(255))
+    relevance: Mapped[str] = mapped_column(String(20), default="UNREVIEWED")
+    notes: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
 
 
 class SavedDocument(Base):
-    """Saved Patent Publication scoped to Workspace and User."""
-
     __tablename__ = "saved_documents"
+    __table_args__ = (UniqueConstraint("workspace_id", "project_id", "doc_id", name="uq_saved_scope"),)
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()), index=True)
-    workspace_id = Column(String(36), ForeignKey("workspaces.id"), nullable=True, index=True)
-    user_id = Column(String(36), ForeignKey("users.id"), nullable=True, index=True)
-    project_id = Column(String(36), ForeignKey("projects.id"), nullable=True, index=True)
-    doc_id = Column(String(64), ForeignKey("patent_documents.id"), nullable=False, index=True)
-    tags = Column(JSON, default=list)
-    notes = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
-
-    user = relationship("User", back_populates="saved_documents")
-    project = relationship("Project", back_populates="saved_documents")
-    workspace = relationship("Workspace")
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
+    project_id: Mapped[str | None] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    doc_id: Mapped[str] = mapped_column(ForeignKey("patent_documents.id"), index=True)
+    tags: Mapped[list] = mapped_column(JSON, default=list)
+    notes: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
 
 
 class AuditLog(Base):
-    """Compliance Audit Log scoped to Organization or User."""
+    """Security and activity log. Never stores claim text; only identifiers and hashes."""
 
     __tablename__ = "audit_logs"
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()), index=True)
-    org_id = Column(String(36), ForeignKey("organizations.id"), nullable=True, index=True)
-    user_id = Column(String(100), nullable=True, index=True)
-    user_email = Column(String(255), nullable=True)
-    action = Column(String(100), nullable=False, index=True)  # SEARCH, VIEW_DOC, EXPORT, ANNOTATE, CREATE_MATTER
-    resource_type = Column(String(50), nullable=False)
-    resource_id = Column(String(100), nullable=True)
-    details = Column(JSON, default=dict)
-    ip_address = Column(String(50), default="127.0.0.1")
-    created_at = Column(DateTime, default=datetime.datetime.utcnow, index=True)
-
-    organization = relationship("Organization", back_populates="audit_logs")
-
-
-class UsageMetric(Base):
-    __tablename__ = "usage_metrics"
-
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()), index=True)
-    org_id = Column(String(36), ForeignKey("organizations.id"), nullable=False, index=True)
-    period_month = Column(String(10), nullable=False, index=True)  # YYYY-MM
-    searches_count = Column(Integer, default=0)
-    documents_viewed = Column(Integer, default=0)
-    dossiers_exported = Column(Integer, default=0)
-    last_updated = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
-
-
-class EvaluationRecord(Base):
-    """Class 4: Internal Platform Benchmark Data (Restricted to platform administrators)."""
-
-    __tablename__ = "evaluation_records"
-
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()), index=True)
-    run_name = Column(String(100), nullable=False, index=True)
-    dataset_name = Column(String(100), nullable=False)
-    system_type = Column(String(50), nullable=False, index=True)  # baseline, dense_only, hybrid, full_rerank
-    p_at_5 = Column(Float, nullable=False)
-    r_at_5 = Column(Float, nullable=False)
-    mrr = Column(Float, nullable=False)
-    ndcg_at_5 = Column(Float, nullable=False)
-    execution_metadata = Column(JSON, default=dict)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow, index=True)
-
-
-class SupportSession(Base):
-    """
-    Time-limited, strictly logged support access for internal platform staff.
-    Allows designated platform administrators temporary troubleshooting access to customer workspaces.
-    """
-
-    __tablename__ = "support_sessions"
-
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()), index=True)
-    admin_user_id = Column(String(36), ForeignKey("users.id"), nullable=False, index=True)
-    workspace_id = Column(String(36), ForeignKey("workspaces.id"), nullable=False, index=True)
-    ticket_reference = Column(String(100), nullable=False)
-    reason = Column(Text, nullable=False)
-    is_active = Column(Boolean, default=True)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow, index=True)
-    expires_at = Column(DateTime, nullable=False, index=True)
-    revoked_at = Column(DateTime, nullable=True)
-    actions_performed_count = Column(Integer, default=0)
-
-    admin_user = relationship("User", foreign_keys=[admin_user_id])
-    workspace = relationship("Workspace", foreign_keys=[workspace_id])
-
-
-class QuarantineRecord(Base):
-    """
-    Holds isolated legacy customer records whose original ownership or workspace attribution
-    cannot be established with 100% certainty, safeguarding data without cross-tenant exposure.
-    """
-
-    __tablename__ = "quarantine_records"
-
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()), index=True)
-    entity_type = Column(
-        String(50), nullable=False, index=True
-    )  # project, search_execution, evidence_mapping, annotation
-    entity_id = Column(String(36), nullable=False, index=True)
-    original_data = Column(JSON, nullable=False)
-    reason = Column(String(255), nullable=False)
-    quarantined_at = Column(DateTime, default=datetime.datetime.utcnow, index=True)
-    reviewed_by = Column(String(36), nullable=True)
-    resolution_status = Column(String(50), default="PENDING")  # PENDING, RESTORED, PERMANENTLY_DELETED
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    org_id: Mapped[str | None] = mapped_column(ForeignKey("organizations.id"), index=True)
+    workspace_id: Mapped[str | None] = mapped_column(String(36), index=True)
+    user_id: Mapped[str | None] = mapped_column(String(36), index=True)
+    user_email: Mapped[str | None] = mapped_column(String(255))
+    action: Mapped[str] = mapped_column(String(64), index=True)
+    resource_type: Mapped[str] = mapped_column(String(64))
+    resource_id: Mapped[str | None] = mapped_column(String(100))
+    details: Mapped[dict] = mapped_column(JSON, default=dict)
+    ip_address: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow, index=True)

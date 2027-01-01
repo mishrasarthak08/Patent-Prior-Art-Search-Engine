@@ -1,54 +1,35 @@
-import React from "react";
-import { MarketingHeader } from "@/components/MarketingHeader";
-import { MarketingFooter } from "@/components/MarketingFooter";
+import { InfoPage, InfoSection } from "@/components/InfoPage";
 
-export default function PrivacyPolicyPage() {
+export const metadata = { title: "Privacy — Patent Prior-Art Search" };
+
+export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-[#F6F1E7] text-[#161412] flex flex-col font-sans">
-      <MarketingHeader />
-      <main className="flex-1 py-16 md:py-22">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 space-y-8">
-          <div className="border-b border-[#CBBFA7] pb-6 space-y-2">
-            <span className="font-mono text-xs uppercase tracking-wider text-[#147D55] font-bold">
-              LEGAL GOVERNANCE
-            </span>
-            <h1 className="font-serif text-3xl sm:text-4xl text-[#161412] font-normal font-display">
-              Privacy &amp; Data Governance Policy
-            </h1>
-            <p className="text-xs text-[#625B50] font-mono">
-              Effective Date: December 2026 &bull; Patent Prior-Art Search Engine
-            </p>
-          </div>
-
-          <div className="surface-panel p-7 space-y-6 text-xs text-[#524B42] leading-relaxed">
-            <section className="space-y-2">
-              <h2 className="text-sm font-semibold text-[#161412]">1. Confidentiality of Unfiled Disclosures</h2>
-              <p>
-                Claims, abstracts, and prior-art matters submitted inside customer workspaces represent private work product. Tenant queries and matter records are logically isolated across organization and personal workspaces.
-              </p>
-            </section>
-            <section className="space-y-2">
-              <h2 className="text-sm font-semibold text-[#181613]">2. Zero-Retention Confidential Mode</h2>
-              <p>
-                When Confidential Mode is enabled inside Workspace Settings, claim strings bypass external dense embedding API calls and analytics retention, operating on volatile in-session retrieval paths.
-              </p>
-            </section>
-            <section className="space-y-2">
-              <h2 className="text-sm font-semibold text-[#181613]">3. Prohibition on Model Training</h2>
-              <p>
-                Customer invention disclosures, limitation annotations, and exported dossiers are never used to train foundation models or third-party commercial classifiers.
-              </p>
-            </section>
-            <section className="space-y-2">
-              <h2 className="text-sm font-semibold text-[#181613]">4. Data Portability &amp; Deletion</h2>
-              <p>
-                Practitioners can download a complete JSON archive of personal matters, searches, saved references, and reviews from Settings at any time.
-              </p>
-            </section>
-          </div>
-        </div>
-      </main>
-      <MarketingFooter />
-    </div>
+    <InfoPage eyebrow="Privacy" title="What is stored and what leaves the server">
+      <InfoSection title="Stored in your deployment’s database">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Account details: name, email, bcrypt password hash, workspace memberships and roles.</li>
+          <li>Saved searches: the claim text, its limitations, the ranked results, evidence cells and their review history, unless you tick “Don’t save”.</li>
+          <li>Matters, saved references, relevance annotations and the audit log (which records a hash of the claim, never the text).</li>
+        </ul>
+      </InfoSection>
+      <InfoSection title="Sent outside the deployment">
+        <p>
+          By default nothing. If the operator configures a Google Gemini or Cohere API key and the platform policy allows it,
+          claim and limitation text may be sent to that provider for claim splitting, query expansion or reranking. Confidential
+          mode and confidential matters switch this off per request. Embeddings and reranking otherwise run on local models inside
+          the server.
+        </p>
+      </InfoSection>
+      <InfoSection title="Your controls">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Download a JSON copy of your account data from Settings &amp; privacy.</li>
+          <li>Delete your account: your personal workspace is removed and your name and email are anonymised in shared records.</li>
+          <li>Delete any search you ran; admins can delete any search in their workspace.</li>
+        </ul>
+      </InfoSection>
+      <InfoSection title="Cookies">
+        <p>Two first-party cookies: the session cookie (httpOnly) and a CSRF token. No analytics or advertising cookies.</p>
+      </InfoSection>
+    </InfoPage>
   );
 }

@@ -1,44 +1,34 @@
+"""Structured JSON logging with request correlation ids. Never log request bodies or claim text."""
+
+from __future__ import annotations
+
 import logging
 import sys
+from typing import Any
 
 from asgi_correlation_id import correlation_id
-from pythonjsonlogger import jsonlogger
+from pythonjsonlogger.json import JsonFormatter
 
 
-def setup_logger():
-    logger = logging.getLogger()
-    logger.setLevel(logging.INFO)
+class _Formatter(JsonFormatter):
+    def add_fields(self, log_record: dict[str, Any], record: logging.LogRecord, message_dict: dict[str, Any]) -> None:
+        super().add_fields(log_record, record, message_dict)
+        log_record["level"] = record.levelname
+        log_record["logger"] = record.name
+        cid = correlation_id.get()
+        if cid:
+            log_record["request_id"] = cid
 
-    # Remove existing handlers to avoid duplicates
-    for handler in logger.handlers[:]:
-        logger.removeHandler(handler)
 
+def configure_logging(level: str = "INFO") -> None:
+    root = logging.getLogger()
+    root.setLevel(level.upper())
+    for h in root.handlers[:]:
+        if getattr(h, "_pase", False):
+            root.removeHandler(h)
     handler = logging.StreamHandler(sys.stdout)
-
-    class CustomJsonFormatter(jsonlogger.JsonFormatter):
-        def add_fields(self, log_record, record, message_dict):
-            super().add_fields(log_record, record, message_dict)
-            if not log_record.get("timestamp"):
-                log_record["timestamp"] = self.formatTime(record, self.datefmt)
-            if log_record.get("level"):
-                log_record["level"] = log_record["level"].upper()
-            else:
-                log_record["level"] = record.levelname
-
-            # Inject correlation ID
-            cid = correlation_id.get()
-            if cid:
-                log_record["request_id"] = cid
-
-    formatter = CustomJsonFormatter("%(timestamp)s %(level)s %(name)s %(message)s")
-    handler.setFormatter(formatter)
-    logger.addHandler(handler)
-    return logger
-
-
-def get_logger(name: str):
-    return logging.getLogger(name)
-
-
-# Initialize on import
-setup_logger()
+    handler.setFormatter(_Formatter("%(asctime)s %(message)s"))
+    handler._pase = True  # type: ignore[attr-defined]
+    root.addHandler(handler)
+    # httpx logs full request URLs at INFO; provider URLs carry API keys as query params for some APIs.
+    logging.getLogger("httpx").setLevel(logging.WARNING)

@@ -36,7 +36,7 @@ export default function PatentLandingPage() {
         <section id="vocabulary" className="py-16 md:py-22 border-b border-[#CBBFA7] bg-[#F6F1E7]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
             <DraftingReveal className="max-w-3xl space-y-3">
-              <span className="font-mono text-[11px] font-bold text-[#D64928] uppercase tracking-wider">
+              <span className="font-mono text-[11px] font-bold text-[#A83A1F] uppercase tracking-wider">
                 FOLIO 01 &bull; THE DISCOVERY PROBLEM
               </span>
               <h2 className="text-3xl sm:text-5xl text-[#161412] font-serif font-normal leading-tight font-display">
@@ -79,13 +79,13 @@ export default function PatentLandingPage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
             <DraftingReveal className="max-w-3xl space-y-3">
               <span className="font-mono text-[11px] font-bold text-[#D98B14] uppercase tracking-wider">
-                FOLIO 03 &bull; LIVE CLAIM BENCHMARK
+                FOLIO 03 &bull; ILLUSTRATED WALKTHROUGH
               </span>
               <h2 className="text-3xl sm:text-5xl text-[#161412] font-serif font-normal leading-tight font-display">
-                Inspect limitation matching on authentic disclosures.
+                Follow one claim, limitation by limitation.
               </h2>
               <p className="text-base text-[#524B42] leading-relaxed">
-                Switch between Battery Chemistry, Neuromorphic Hardware, and Nanomedicine claims to trace individual limitations to verified specification paragraphs and record practitioner sign-off.
+                An illustration built from synthetic records (SYNTH-…), not real patents. Switch between three example claims, trace each limitation to a quoted passage, and record a review decision. The workbench itself searches real EPO publications.
               </p>
             </DraftingReveal>
 
@@ -103,10 +103,10 @@ export default function PatentLandingPage() {
                 FOLIO 04 &bull; CITATION &amp; FAMILY TOPOLOGY
               </span>
               <h2 className="text-3xl sm:text-5xl text-[#161412] font-serif font-normal leading-tight font-display">
-                Traverse citations, equivalents, and CPC families.
+                Follow citations and classification groups.
               </h2>
               <p className="text-base text-[#524B42] leading-relaxed">
-                Prior art rarely stands alone. Follow examiner backward citations, forward filings, and US–EP–WIPO family counterparts inside one connected knowledge canvas.
+                Prior art rarely stands alone. Follow examiner citations, with their X/Y/A categories, and the corpus documents that cite a reference. Family members collapse into one result.
               </p>
             </DraftingReveal>
 
@@ -127,7 +127,7 @@ export default function PatentLandingPage() {
                 Focused instruments with zero clutter.
               </h2>
               <p className="text-base text-[#524B42] leading-relaxed">
-                Every workspace route maps cleanly to one phase of real patent examination—searching claims, reviewing evidence matrices, reading &amp; diffing specifications, and compiling signed dossiers.
+                Each workspace page covers one step of a prior-art review: searching claims, reviewing evidence, reading specifications and exporting claim charts.
               </p>
             </DraftingReveal>
 
@@ -147,7 +147,7 @@ export default function PatentLandingPage() {
                   category: "EVIDENCE REVIEW",
                   color: "#D64928",
                   tint: "#FCECE6",
-                  desc: "Inspect verbatim quotes side-by-side across multiple publications, switch to heatmaps, and log partner sign-off.",
+                  desc: "Read verbatim quotes per limitation across several documents, scan the coverage matrix, and record review decisions with full history.",
                   href: "/app/claim-charts",
                   Icon: FileCheck,
                 },
@@ -156,17 +156,17 @@ export default function PatentLandingPage() {
                   category: "LIBRARY STUDIO",
                   color: "#6539A8",
                   tint: "#F0EAFD",
-                  desc: "Read full specifications with live phrase highlighting, diff two patents side-by-side, and traverse 2-hop citation graphs.",
-                  href: "/app/explorer?tab=graph",
+                  desc: "Read full specifications with the cited passage highlighted, compare up to four documents, and follow each document's citations.",
+                  href: "/app/explorer",
                   Icon: Share2,
                 },
                 {
-                  title: "Research Dossier Studio",
-                  category: "LEGAL REPORTS",
+                  title: "Claim Chart Exports",
+                  category: "EXPORTS",
                   color: "#147D55",
                   tint: "#E5F5EE",
-                  desc: "Curate selected prior-art references, author cover opinion notes, and export print-ready PDF, Markdown, or JSON.",
-                  href: "/app/dossier",
+                  desc: "Save references to matters and export claim charts as HTML, Markdown, CSV or JSON.",
+                  href: "/app/searches",
                   Icon: FileText,
                 },
               ].map((cap) => {
@@ -234,14 +234,14 @@ export default function PatentLandingPage() {
                   role: "Corporate In-House IP Teams",
                   focus: "Ethical Walls & Matter Governance",
                   color: "#D64928",
-                  desc: "Enforce tenant isolation, confidential matter access control lists, and non-repudiation audit trails alongside Zero-Retention inquiries.",
+                  desc: "Workspace isolation backed by PostgreSQL row-level security, ethical walls on confidential matters, an audit log, and searches that are neither saved nor sent to external AI when you ask.",
                   icon: Building,
                 },
                 {
                   role: "Technical Searchers & Engineers",
                   focus: "Precision Literature Discovery",
                   color: "#147D55",
-                  desc: "Search across domain-indexed collections without hallucinated numbers—every returned excerpt links to an exact paragraph and character span.",
+                  desc: "Every quoted excerpt is re-checked character-for-character against the stored document and links to its paragraph and character span.",
                   icon: UserCheck,
                 },
               ].map((persona) => {
@@ -281,7 +281,7 @@ export default function PatentLandingPage() {
                 FOLIO 07 &bull; TRUST &amp; VERIFIABILITY
               </span>
               <h2 className="text-3xl sm:text-5xl text-[#161412] font-serif font-normal leading-tight font-display">
-                Every claim chart grounded in source truth.
+                Every claim chart tied to its source text.
               </h2>
             </DraftingReveal>
 
@@ -300,11 +300,11 @@ export default function PatentLandingPage() {
             </div>
 
             <h2 className="text-4xl sm:text-6xl text-[#FAF7F0] font-serif font-normal leading-tight font-display">
-              Investigate prior art with source-verified precision.
+              Investigate prior art with the evidence in view.
             </h2>
 
             <p className="text-base text-[#CBBFA7] max-w-2xl mx-auto leading-relaxed">
-              Submit an independent patent claim, inspect its limitation breakdown, verify exact specification passages, and compile your research report in one uninterrupted workspace.
+              Paste an independent claim, inspect its limitations, check the quoted passages, and export a claim chart. Match levels are signals for review, not legal conclusions.
             </p>
 
             <div className="pt-3 flex flex-wrap justify-center gap-3.5">
@@ -316,25 +316,25 @@ export default function PatentLandingPage() {
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <Link
-                href="/pricing"
+                href="/documentation"
                 className="inline-flex items-center gap-2 rounded-[5px] border border-[#6E6659] bg-[#FAF7F0] px-6 py-3 text-xs font-semibold text-[#161412] hover:bg-[#EDE5D5] transition-colors"
               >
-                Review Pilot Plans
+                How it works
               </Link>
             </div>
 
             <div className="pt-6 flex flex-wrap items-center justify-center gap-8 font-mono text-xs text-[#CBBFA7]">
               <div className="flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5 text-[#8AD1B4]" aria-hidden="true" />
-                <span>Zero-Retention Confidential Mode</span>
+                <span>Confidential mode: no external AI calls</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5 text-[#8AD1B4]" aria-hidden="true" />
-                <span>Literal Substring Verification</span>
+                <span>Verbatim quote checks</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5 text-[#8AD1B4]" aria-hidden="true" />
-                <span>US · EP · WIPO Indexed Corpus</span>
+                <span>573 EPO battery publications</span>
               </div>
             </div>
           </DraftingReveal>

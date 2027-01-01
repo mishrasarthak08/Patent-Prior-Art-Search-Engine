@@ -1,36 +1,62 @@
+# Render Blueprint. NOT deployed or verified by the maintainers: review before use.
+# Free instances are too small (the embedding model and corpus index need roughly 1.5 GB of RAM).
+#
+# Row-level security: Render's database user owns the tables. FORCE ROW LEVEL SECURITY still applies
+# to the owner, and the backend refuses to start in production if its role is a superuser or has
+# BYPASSRLS. For separate migration and runtime roles, create them with deploy/postgres/init-roles.sh
+# and set DATABASE_URL (runtime) and DATABASE_ADMIN_URL (migrations) by hand.
+databases:
+  - name: pase-db
+    databaseName: pase
+    plan: basic-256mb
+
 services:
-  # 1. FastAPI Backend & In-Process AI Retrieval Engine
   - type: web
-    name: patent-search-backend
-    env: python
-    region: oregon
-    plan: free
-    buildCommand: pip install -r backend/requirements.txt
-    startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
+    name: pase-backend
+    runtime: docker
+    dockerfilePath: backend/Dockerfile
+    dockerContext: .
+    plan: standard
+    healthCheckPath: /ready
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.12.5
       - key: ENVIRONMENT
         value: production
-      - key: CONFIDENTIAL_MODE
+      - key: DEMO_MODE
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase: { name: pase-db, property: connectionString }
+      - key: DB_AUTO_MIGRATE
         value: "true"
       - key: JWT_SECRET_KEY
         generateValue: true
+      - key: EXTERNAL_AI_POLICY
+        value: deny
+      - key: RERANKER_PROVIDER
+        value: none
+      - key: FRONTEND_URL # https URL of pase-frontend
+        sync: false
+      - key: CORS_ORIGINS # same origin as FRONTEND_URL
+        sync: false
+      - key: EMAIL_BACKEND
+        value: smtp
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: FORWARDED_ALLOW_IPS # the service is reachable only through Render's proxy, so trust its X-Forwarded-For
+        value: "*"
 
-  # 2. Next.js 16 Frontend Web Application
   - type: web
-    name: patent-search-frontend
-    env: node
-    region: oregon
-    plan: free
-    rootDir: frontend
-    buildCommand: npm install && npm run build
-    startCommand: npm start -- -p $PORT
+    name: pase-frontend
+    runtime: docker
+    dockerfilePath: frontend/Dockerfile
+    dockerContext: frontend
+    plan: starter
+    healthCheckPath: /login
     envVars:
-      - key: NODE_VERSION
-        value: 20.11.0
-      - key: BACKEND_INTERNAL_URL
-        fromService:
-          type: web
-          name: patent-search-backend
-          property: hostport
+      - key: BACKEND_INTERNAL_URL # build argument: baked into the /api rewrites
+        fromService: { type: web, name: pase-backend, property: hostport }

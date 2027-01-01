@@ -1,222 +1,141 @@
-# Enterprise Patent Intelligence & Prior-Art Research Platform
+# Patent Prior-Art Search Engine
 
-[![CI Full Gate](https://github.com/mishrasarthak08/Patent-Prior-Art-Search-Engine/actions/workflows/ci_full_gate.yml/badge.svg)](https://github.com/mishrasarthak08/Patent-Prior-Art-Search-Engine/actions/workflows/ci_full_gate.yml)
-[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/release/python-3120/)
-[![Next.js 16](https://img.shields.io/badge/Next.js-16.1.6-black)](https://nextjs.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.111.0-009688.svg?style=flat&logo=FastAPI&logoColor=white)](https://fastapi.tiangolo.com)
-[![Qdrant](https://img.shields.io/badge/Qdrant-Vector%20DB-red)](https://qdrant.tech/)
-[![Code Style: Ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
-[![Type Checked: Mypy](https://img.shields.io/badge/mypy-checked-blue)](http://mypy-lang.org/)
+[![CI](https://github.com/mishrasarthak08/Patent-Prior-Art-Search-Engine/actions/workflows/ci_full_gate.yml/badge.svg)](https://github.com/mishrasarthak08/Patent-Prior-Art-Search-Engine/actions/workflows/ci_full_gate.yml)
 
-An enterprise-grade, hybrid-retrieval, and evidence-grounded patent intelligence platform for patent attorneys, patent examiners, and corporate IP research teams.
+Paste a patent claim. The system splits it into limitations, searches a corpus of real European
+battery patents with lexical and semantic retrieval, and lays out the evidence for each limitation
+in each result. Every quote in that evidence is copied verbatim from the source, and the
+reviewer can accept or reject it.
 
-The platform decomposes complex patent claims into atomic limitation trees, performs parallel field-weighted lexical and dense vector search with metadata filtering, fuses results via Reciprocal Rank Fusion (RRF), applies full-disclosure cross-encoder reranking, and synthesizes verifiable claim charts with automated substring quotation verification against authoritative patent texts.
+It is a research workbench, not an oracle. Rankings and match levels are signals that help a
+person review faster. They are not legal conclusions, and the product says so wherever they
+appear.
 
----
+![Search results with the coverage matrix](docs/screenshots/search-results-1440.png)
 
-## 🏛 Platform Architecture
+## What it does
 
-```mermaid
-flowchart TD
-    subgraph UI["Enterprise Console (Next.js 16 / React 19)"]
-        UI_INV["Prior Art Investigator"]
-        UI_CHART["Claim Chart Matrix"]
-        UI_READER["Full Patent Reader"]
-        UI_HIST["Matters & Audit History"]
-        UI_DIAG["Ablation & Diagnostics"]
-    end
+- **Claim decomposition with exact offsets.** Each limitation is a slice of the claim you typed.
+- **Hybrid retrieval.** Field-weighted BM25 and local dense embeddings (bge-small, Qdrant),
+  combined with reciprocal-rank fusion. Results respect the prior-art cutoff, CPC/IPC prefixes,
+  date ranges and family de-duplication.
+- **Evidence per limitation and document.** The best passage, a quote cut from the source with
+  its character offsets, numeric range checks ("at least 80 mol%" against the stated values),
+  the terms found and missing, and a match band.
+- **Human review.** Accept, partially accept, reject or flag each evidence cell, with notes and a
+  full history. Exports (JSON, CSV, Markdown, HTML) can leave out rejected evidence.
+- **Iterative search.** Follow-up searches target limitations with no good evidence yet. A gap
+  counts as resolved only when new evidence actually covers it.
+- **Teams.** Organisations, workspaces, five roles, matters with ethical walls for
+  confidential work, invitations, an audit log, and PostgreSQL row-level security.
+- **Privacy controls.** Confidential mode guarantees that no claim text reaches an external AI
+  provider; the response reports how many external calls were made. A separate "don't save"
+  option leaves nothing stored except an audit hash.
 
-    subgraph API["FastAPI Application Layer"]
-        EP_SEARCH["/api/v1/search"]
-        EP_PROJECT["/api/v1/projects"]
-        EP_EVIDENCE["/api/v1/searches/{id}/evidence"]
-        EP_ANNOTATE["/api/v1/searches/{id}/annotate"]
-        EP_DOC["/api/v1/documents/{id}"]
-    end
+Everything runs on CPU with no paid API keys. Gemini (claim decomposition, HyDE) and Cohere
+(rerank) are optional, and no external call is made without a key and a policy that allows it.
 
-    subgraph LangGraph["Search & Analysis Orchestrator"]
-        N_DECOMP["Atomic Claim Decomposition"]
-        N_HYDE["HyDE Query Expansion"]
-        subgraph ParallelRetrieval["Parallel Hybrid Retrieval"]
-            N_BM25["Field-Weighted BM25 (Title/Abstract/Claims/Desc)"]
-            N_DENSE["Dense Semantic (Qdrant + text-embedding-004)"]
-        end
-        N_FUSION["Reciprocal Rank Fusion (RRF k=60)"]
-        N_RERANK["Context-Expanded Cross-Encoder (Cohere v3)"]
-        N_CHART["Limitation Evidence Analyzer"]
-        N_VERIFY["Automated Substring Verifier"]
-    end
+## Measured results
 
-    subgraph Storage["Persistence & Indexes"]
-        DB[(Relational DB: SQLite / PostgreSQL)]
-        VEC[(Qdrant Vector DB)]
-        CORPUS[(Multi-Domain Parquet Corpus)]
-    end
+Measured on 573 EP H01M (battery) publications from the EPO publication server. There are 124
+queries, each claim 1 of a patent, and the relevance judgments are the 165 examiner citations
+from the search reports. See [docs/EVALUATION.md](docs/EVALUATION.md) for the method, confidence
+intervals and caveats.
 
-    UI --> API
-    API --> LangGraph
-    N_DECOMP --> N_HYDE
-    N_HYDE --> ParallelRetrieval
-    N_BM25 --> N_FUSION
-    N_DENSE --> N_FUSION
-    N_FUSION --> N_RERANK
-    N_RERANK --> N_CHART
-    N_CHART --> N_VERIFY
-    
-    N_BM25 -.-> DB
-    N_DENSE -.-> VEC
-    API -.-> DB
-```
+| | Recall@20 | Recall@10 | MRR | nDCG@10 |
+|---|---|---|---|---|
+| BM25 baseline | 0.739 | 0.632 | 0.423 | 0.454 |
+| **Hybrid (default)** | **0.814** | 0.640 | 0.402 | 0.428 |
+| Hybrid + local cross-encoder | 0.814 | 0.648 | 0.401 | 0.437 |
 
----
+- Hybrid retrieval finds an examiner citation in the top 20 for 105 of 124 queries; BM25 alone
+  does so for 96.
+- Reranking added no measurable quality and about 2 s of latency, so it is off by default.
+- 7,736 of 7,736 evidence quotes re-verified verbatim at their stored offsets.
+- Median API search latency is 1.75 s on a laptop CPU (p95 8.5 s on a busy machine).
 
-## ✨ Key Enterprise Capabilities
+The judgments are incomplete, because only cited documents count as relevant, so absolute
+scores understate real recall. The sample for checking evidence locations against examiners is
+tiny (4 of 8 agree).
 
-1. **Traceable Claim Limitation Decomposition**: Parses raw patent claims into preamble, transition, and limitation elements with exact character offsets (`start_char`, `end_char`), preserved verbatim legal terminology, and fallback AST parsing under LLM rate limits.
-2. **True Hybrid Retrieval with Legal Metadata Filtering**:
-   - Field-weighted BM25 evaluating Title ($\times 3.0$), Abstract ($\times 2.0$), Claims ($\times 2.0$), and Description ($\times 1.0$).
-   - Dense vector retrieval via Qdrant with native metadata push-down filters for CPC classification prefixes, publication date ranges, jurisdictions, and patent family deduplication.
-3. **Full-Disclosure Cross-Encoder Context Expansion**: Expands candidate snippets to 1,500-character disclosure windows before Cohere v3 cross-encoder scoring to eliminate false negatives from truncated snippets.
-4. **Verifiable Claim Chart Engine**: Evaluates evidence at the limitation level (`DIRECTLY_SUPPORTED`, `PARTIALLY_SUPPORTED`, `RELATED_DISCLOSURE`, `NOT_FOUND`) with automated substring quotation verification against full patent disclosures.
-5. **Durable Relational Persistence**: Built on SQLAlchemy ORM (SQLite / PostgreSQL) to manage legal matters, query histories, attorney annotations, and versioned evaluation benchmarks.
-6. **Scientific IR Evaluation Harness**: Built-in benchmark suite evaluating 5 pipeline variants (BM25 Only, Dense Only, Hybrid RRF, Hybrid Rerank, Full Pipeline) on NDCG@10, MAP@10, Recall@10, and MRR.
-7. **Production Next.js 16 Workspace**: 5 specialized tabs:
-   - **Investigator**: Advanced search with interactive claim breakdown and real-time execution profiling.
-   - **Claim Chart & Evidence**: Side-by-side limitation-to-prior-art mapping with verification badges and confidence meters.
-   - **Patent Reader**: Complete multi-section viewer (Abstract, Claims, Description) with attorney annotation toolbar.
-   - **Matters & History**: Prior art search audit trail with persistence.
-   - **Ablation & Diagnostics**: Visual benchmarking radar and component ablation lift tables.
+## Quick start
 
----
-
-## 📂 Repository Structure
-
-```text
-├── backend/
-│   ├── app/
-│   │   ├── config.py                 # Pydantic Settings & environment validation
-│   │   ├── main.py                   # FastAPI REST API endpoints
-│   │   ├── schemas.py                # Pydantic data contracts (ClaimElement, Evidence, etc.)
-│   │   ├── db/                       # Relational persistence layer
-│   │   │   ├── models.py             # SQLAlchemy models (Project, PatentDocument, etc.)
-│   │   │   └── session.py            # Database engine & session maker
-│   │   ├── corpus/                   # Ingestion & multi-domain patent loader
-│   │   │   └── corpus_loader.py      # Multi-domain seed patents & parquet generator
-│   │   └── retrieval/                # Search & AI orchestrator
-│   │       ├── bm25_retriever.py     # Field-weighted BM25 with metadata filters
-│   │       ├── dense_retriever.py    # Qdrant semantic vector search
-│   │       ├── fusion.py             # Reciprocal Rank Fusion (RRF)
-│   │       ├── reranker.py           # Cohere Cross-Encoder with window expansion
-│   │       ├── evidence_analyzer.py  # Claim chart analyzer & quotation verifier
-│   │       ├── explain.py            # Grounded summary synthesizer
-│   │       ├── query_understanding.py# Atomic claim decomposition & HyDE
-│   │       └── graph.py              # LangGraph parallel state orchestrator
-│   ├── Dockerfile                    # Production backend container
-│   └── requirements.txt              # Production Python dependencies
-├── frontend/                         # Next.js 16 + React 19 + Tailwind UI
-│   ├── src/app/page.tsx              # 5-Tab Enterprise Console
-│   └── package.json
-├── data/
-│   ├── corpus/corpus.parquet         # Seeded multi-domain patent dataset
-│   └── patent_platform.db            # SQLite relational database
-├── eval/
-│   ├── benchmark_dataset.json        # Curated multi-domain evaluation benchmark
-│   └── results/lift_table.csv        # Persisted ablation comparison metrics
-├── tests/
-│   ├── eval/                         # Evaluation harness & ablation runner
-│   │   ├── harness.py
-│   │   └── run_eval.py
-│   ├── test_api.py                   # API endpoint tests
-│   ├── test_enterprise_platform.py   # Relational persistence & filter tests
-│   ├── test_explain.py               # Evidence explanation tests
-│   ├── test_phase6_hardening.py      # Hardening & error handling tests
-│   ├── test_query_understanding.py   # Claim decomposition tests
-│   └── test_retrieval.py             # Retrieval & reranker tests
-├── docker-compose.yml                # Multi-service local composition
-└── pyproject.toml                    # Ruff & Mypy configurations
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Python 3.12+
-- Node.js 20+
-- (Optional) Docker & Docker Compose
-
-### 1. Environment Setup
-Create a `.env` file in the root directory:
-```bash
-cp .env.example .env
-```
-Key configuration variables:
-```ini
-# Security & Persistence
-API_AUTH_TOKEN=""                      # Optional Bearer token for API protection
-DATABASE_URL="sqlite:///./data/patent_platform.db"
-CONFIDENTIAL_MODE="true"               # Enforce zero data retention / no-training flags
-
-# External AI Providers (Optional — system falls back gracefully if unset)
-GOOGLE_API_KEY="your-gemini-key"
-COHERE_API_KEY="your-cohere-key"
-
-# Vector Search Engine
-QDRANT_URL="http://localhost:6333"
-QDRANT_COLLECTION="patents"
-```
-
-### 2. Local Backend Execution
-```bash
-# Set up virtual environment and install dependencies
-uv venv --python 3.12 .venv
-source .venv/bin/activate
-uv pip install -r backend/requirements.txt -r tests/requirements-test.txt
-
-# Seed the database and multi-domain corpus
-python -m backend.app.corpus.corpus_loader
-
-# Run the FastAPI server
-uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
-```
-
-### 3. Local Frontend Execution
-```bash
-cd frontend
-npm install
-npm run dev
-```
-Access the application at `http://localhost:3000`.
-
-### 4. Running with Docker Compose
-To launch the complete enterprise stack (FastAPI Backend + Qdrant Vector Engine + Next.js Frontend):
-```bash
-docker compose up -d --build
-```
-
----
-
-## 🧪 Testing, Quality Gates & Benchmarks
-
-The project enforces zero-compromise quality gates:
+**Docker Compose** (PostgreSQL with RLS, Qdrant, API, web):
 
 ```bash
-# Run the complete test suite (23 passing tests)
-pytest tests/
-
-# Execute static type checking (0 errors across 20 source files)
-mypy backend/app
-
-# Run Ruff linter and code formatter
-ruff check .
-ruff format --check .
-
-# Run the scientific retrieval evaluation suite
-python tests/eval/run_eval.py
+cp .env.example .env        # fill in the four database passwords and JWT_SECRET_KEY
+docker compose up --build   # http://localhost:3000
+./scripts/smoke_test.sh     # optional end-to-end check of the running stack
 ```
 
----
+**Without Docker** (SQLite, embedded Qdrant):
 
-## ⚖️ Statutory Legal Notice
+```bash
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+cp .env.example .env        # set JWT_SECRET_KEY
+uvicorn backend.app.main:app --port 8000
 
-> **IMPORTANT**: This software is an automated decision-support research engine designed to identify potentially relevant technical literature. It does **NOT** provide legal advice, patentability determinations, infringement analyses, or formal Freedom-to-Operate (FTO) clearances. All claims, citations, and evidence charts produced by this system must be independently reviewed and verified by a qualified, registered patent attorney or patent agent.
+cd frontend && npm install -g npm@11 && npm ci && npm run dev   # http://localhost:3000
+```
+
+Sign in with one of the demo accounts listed on the login page. The first start downloads a
+65 MB embedding model and builds the dense index in the background (about 3 minutes). Until
+then, searches run lexical-only and say so.
+
+Details, production settings, backups and hosted-platform notes are in
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Tests and CI
+
+| Suite | Command | Count |
+|---|---|---|
+| Backend unit and API | `pytest tests/unit tests/api` | 97 |
+| PostgreSQL integration (RLS, pooled-connection isolation, backup/restore, RLS-bypass guard) | `TEST_DATABASE_ADMIN_URL=… pytest tests/integration -m postgres` | 4 |
+| Local models (embedder, cross-encoder) | `pytest tests/models -m models` | 2 |
+| Browser: workflows | `npx playwright test e2e/workflow.spec.ts` | 7 |
+| Browser: accessibility (axe, WCAG 2.1 AA) | `npx playwright test e2e/a11y.spec.ts` | 2 (17 pages) |
+| Browser: layout at 360–1920 px | `npx playwright test e2e/responsive.spec.ts` | 12 |
+
+CI ([.github/workflows/ci_full_gate.yml](.github/workflows/ci_full_gate.yml)) runs all of these
+as separate jobs, plus: ruff, ruff format, mypy, pip-audit, ESLint, `tsc`, `next build`,
+npm audit, an OpenAPI/TypeScript contract drift check, a Docker Compose smoke test and a secret
+scan. No step is allowed to swallow a failure.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Evidence review](docs/screenshots/search-review-1440.png) | ![Document viewer](docs/screenshots/document-1440.png) |
+| Evidence review: verbatim quotes, numeric checks, review decisions | Document viewer: passages, citations, citation graph |
+| ![Explorer](docs/screenshots/explorer-1440.png) | ![Mobile](docs/screenshots/search-results-390.png) |
+| Corpus explorer | 390 px phone layout |
+
+Screenshots at all six widths are in [docs/screenshots/](docs/screenshots/). The
+evidence-review screenshot also shows a real weakness: "a negative electrode comprising
+graphite" is marked a strong match on a passage that mentions graphite as a *conductive
+material*. Lexical evidence finds the right words; it cannot tell what role they play. That is
+why every cell needs a reviewer's decision.
+
+## Limitations
+
+- **Small, single-domain corpus.** 573 English EP battery publications. Other languages,
+  offices (US, WO, JP) and technologies are not indexed. USPTO bulk data could not be reached
+  when the corpus was built.
+- **Heuristic evidence bands.** They rank what to read first. They do not decide disclosure.
+- **Optional AI providers not tested live.** Gemini and Cohere are tested only against mocked
+  HTTP, because no credentials were available.
+- **No load testing.** Search concurrency is capped (4 by default); extra requests get 503.
+- **Hosted blueprints not verified.** The Render, Railway and Vercel files have not been
+  deployed.
+- **Unfixed dependency advisory.** pip-audit reports CVE-2026-137940 in pillow, a transitive
+  dependency of fastembed with no fixed release. The service never loads image models. CI
+  ignores this one ID explicitly.
+
+## Documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): pipeline, evidence model, tenancy and RLS, auth, privacy
+- [docs/EVALUATION.md](docs/EVALUATION.md): benchmark method and results, latency, build times
+- [docs/DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md): where the corpus comes from, synthetic fixtures, the fabricated-data fix
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): local, Compose, production checklist, backups
+- [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md): design decisions and trade-offs, with a five-minute demo script

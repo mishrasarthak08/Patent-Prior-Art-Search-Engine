@@ -1,73 +1,61 @@
-from backend.app.schemas import RetrievedDocument
+"""
+Deterministic Reciprocal Rank Fusion and family collapsing.
+
+RRF(d) = sum over ranked lists L of 1 / (k + rank_L(d)), rank starting at 1.
+
+Correctness properties enforced here (each covered by a regression test):
+
+* Each input list is de-duplicated (first occurrence wins) before fusion, so a document that a
+  single retriever returns twice cannot inflate its own score.
+* Input lists are keyed by name and processed in sorted-name order; the result never depends on
+  which asynchronous retrieval finished first.
+* Ties are broken by doc_id, so the output order is a pure function of the inputs.
+* The raw RRF score is reported unnormalised. It is a rank-aggregation score, not a probability.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 
 
-def reciprocal_rank_fusion(
-    lists_of_docs: list[list[RetrievedDocument]],
-    k_rrf: int = 60,
-    weights: list[float] | None = None,
-) -> list[RetrievedDocument]:
-    """
-    Implements Weighted Reciprocal Rank Fusion with robust deduplication,
-    provenance tracking, and normalized composite ranking scores.
+@dataclass
+class FusedCandidate:
+    doc_id: str
+    rrf_score: float
+    contributions: dict[str, int] = field(default_factory=dict)  # list name -> 1-based rank
 
-    RRF_score(d) = sum_m( w_m / (k_rrf + rank_m(d) + 1) )
-    """
-    rrf_scores: dict[str, float] = {}
-    doc_registry: dict[str, RetrievedDocument] = {}
 
-    if not lists_of_docs:
-        return []
+def reciprocal_rank_fusion(ranked_lists: Mapping[str, Sequence[str]], k: int = 60) -> list[FusedCandidate]:
+    scores: dict[str, float] = {}
+    contributions: dict[str, dict[str, int]] = {}
+    for name in sorted(ranked_lists):
+        seen: set[str] = set()
+        rank = 0
+        for doc_id in ranked_lists[name]:
+            if doc_id in seen:
+                continue
+            seen.add(doc_id)
+            rank += 1
+            scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)
+            contributions.setdefault(doc_id, {})[name] = rank
+    fused = [FusedCandidate(d, round(s, 8), contributions[d]) for d, s in scores.items()]
+    fused.sort(key=lambda c: (-c.rrf_score, c.doc_id))
+    return fused
 
-    if weights is None or len(weights) != len(lists_of_docs):
-        weights = [1.0] * len(lists_of_docs)
 
-    for list_idx, doc_list in enumerate(lists_of_docs):
-        list_weight = weights[list_idx]
-        for rank, doc in enumerate(doc_list):
-            doc_id = doc.doc_id
-            score = list_weight / (k_rrf + rank + 1)
-
-            if doc_id not in rrf_scores:
-                rrf_scores[doc_id] = 0.0
-                doc_registry[doc_id] = RetrievedDocument(
-                    doc_id=doc.doc_id,
-                    publication_number=doc.publication_number or doc.doc_id,
-                    title=doc.title,
-                    snippet=doc.snippet,
-                    abstract=doc.abstract,
-                    assignee=doc.assignee,
-                    publication_date=doc.publication_date,
-                    family_id=doc.family_id,
-                    cpc_codes=list(doc.cpc_codes or []),
-                    retrieval_sources=list(doc.retrieval_sources),
-                    raw_scores=dict(doc.raw_scores),
-                    fused_score=0.0,
-                    matched_elements=list(doc.matched_elements),
-                )
-
-            rrf_scores[doc_id] += score
-
-            # Merge sources, scores, and matched limitation elements
-            reg_doc = doc_registry[doc_id]
-            for src in doc.retrieval_sources:
-                if src not in reg_doc.retrieval_sources:
-                    reg_doc.retrieval_sources.append(src)
-            reg_doc.raw_scores.update(doc.raw_scores)
-            for elem_id in doc.matched_elements:
-                if elem_id not in reg_doc.matched_elements:
-                    reg_doc.matched_elements.append(elem_id)
-
-    if not rrf_scores:
-        return []
-
-    # Normalize fused scores so highest document is 1.0 (or normalized relative to max theoretical score)
-    max_score = max(rrf_scores.values()) if rrf_scores else 1.0
-
-    fused_docs: list[RetrievedDocument] = []
-    for doc_id, raw_rrf in rrf_scores.items():
-        doc = doc_registry[doc_id]
-        doc.fused_score = round(raw_rrf / max_score if max_score > 0 else raw_rrf, 4)
-        fused_docs.append(doc)
-
-    fused_docs.sort(key=lambda d: d.fused_score, reverse=True)
-    return fused_docs
+def collapse_families(
+    candidates: Sequence[FusedCandidate], family_of: Mapping[str, str]
+) -> tuple[list[FusedCandidate], dict[str, list[str]]]:
+    """Keeps the best-ranked member of each family; returns (kept, representative -> collapsed members)."""
+    kept: list[FusedCandidate] = []
+    rep_for_family: dict[str, str] = {}
+    collapsed: dict[str, list[str]] = {}
+    for c in candidates:
+        fam = family_of.get(c.doc_id, f"DOC:{c.doc_id}")
+        if fam in rep_for_family:
+            collapsed.setdefault(rep_for_family[fam], []).append(c.doc_id)
+            continue
+        rep_for_family[fam] = c.doc_id
+        kept.append(c)
+    return kept, collapsed

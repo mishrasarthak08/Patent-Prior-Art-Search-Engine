@@ -1,41 +1,88 @@
-version: '3.8'
+# Full stack: PostgreSQL (row-level security) + Qdrant + FastAPI + Next.js.
+#   cp .env.example .env   # then fill in the passwords and JWT secret
+#   docker compose up --build
+# Frontend: http://localhost:3000   API docs: http://localhost:8000/docs
+# Ports busy? Set FRONTEND_PORT / BACKEND_PORT in .env (CORS and links follow FRONTEND_PORT).
+#
+# This compose file runs in development/demo mode (seeded demo accounts, emails written to a spool
+# directory). For production set ENVIRONMENT=production, DEMO_MODE=false, SMTP settings and an https
+# FRONTEND_URL; the backend refuses to start if any of these is unsafe.
+
+x-db-urls: &db-urls
+  DATABASE_URL: postgresql://pase_app:${PASE_APP_PASSWORD:?set in .env}@postgres:5432/pase
+  DATABASE_ADMIN_URL: postgresql://pase_owner:${PASE_OWNER_PASSWORD:?set in .env}@postgres:5432/pase
 
 services:
-  qdrant:
-    image: qdrant/qdrant:latest
-    ports:
-      - "6333:6333"
-      - "6334:6334"
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      PASE_OWNER_PASSWORD: ${PASE_OWNER_PASSWORD}
+      PASE_APP_PASSWORD: ${PASE_APP_PASSWORD}
+      PASE_BACKUP_PASSWORD: ${PASE_BACKUP_PASSWORD:?set in .env}
     volumes:
-      - ./qdrant_data:/qdrant/storage
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres/init-roles.sh:/docker-entrypoint-initdb.d/10-init-roles.sh:ro
+    healthcheck:
+      # TCP only comes up after the init scripts finish, so this cannot pass before the roles exist.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d pase"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  qdrant:
+    image: qdrant/qdrant:v1.21.0  # matches qdrant-client==1.21.0
+    volumes:
+      - qdrantdata:/qdrant/storage
+
+  # Release step: schema migrations as the owning role, before the app starts.
+  migrate:
+    image: pase-backend:local
+    build: { context: ., dockerfile: backend/Dockerfile }
+    command: ["python", "-m", "backend.app.db.migrate"]
+    environment:
+      <<: *db-urls
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
 
   backend:
-    build: 
-      context: .
-      dockerfile: backend/Dockerfile
-    ports:
-      - "8000:8000"
+    image: pase-backend:local
+    build: { context: ., dockerfile: backend/Dockerfile }
     environment:
-      - QDRANT_HOST=${QDRANT_HOST:-qdrant}
-      - QDRANT_PORT=${QDRANT_PORT:-6333}
-      - QDRANT_API_KEY=${QDRANT_API_KEY:-}
-      - API_KEY=${API_KEY:-dev_key}
-    env_file:
-      - .env
-    depends_on:
-      - qdrant
+      <<: *db-urls
+      ENVIRONMENT: development
+      DEMO_MODE: "true"
+      DB_AUTO_MIGRATE: "false"
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?set in .env}
+      QDRANT_URL: http://qdrant:6333
+      CORS_ORIGINS: http://localhost:${FRONTEND_PORT:-3000}
+      FRONTEND_URL: http://localhost:${FRONTEND_PORT:-3000}
+      EXTERNAL_AI_POLICY: ${EXTERNAL_AI_POLICY:-deny}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      COHERE_API_KEY: ${COHERE_API_KEY:-}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     volumes:
-      - ./backend:/app/backend
-      - ./eval:/app/eval
-      - ./data:/app/data
+      - models:/app/data/models
+      - emailspool:/app/data/email_spool
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      qdrant: { condition: service_started }
 
   frontend:
+    image: pase-frontend:local
     build:
       context: ./frontend
+      args:
+        BACKEND_INTERNAL_URL: http://backend:8000
     ports:
-      - "3000:3000"
-    environment:
-      - NEXT_PUBLIC_API_URL=http://backend:8000
-      - NEXT_PUBLIC_APP_API_KEY=${API_KEY:-dev_key}
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
     depends_on:
-      - backend
+      backend: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  qdrantdata:
+  models:
+  emailspool:

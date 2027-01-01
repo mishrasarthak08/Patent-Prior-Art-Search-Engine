@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Shield } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, type SystemStatus } from "@/lib/api";
 import { useAsync } from "@/lib/useAsync";
 import { useSession } from "@/lib/session";
 import { Alert, Badge, Button, Field, Loading, PageHeader, Panel, inputClass } from "@/components/ui";
@@ -102,7 +102,7 @@ export default function SettingsPage() {
           </Panel>
           {status.data && (
             <Panel title="System status">
-              <pre tabIndex={0} aria-label="System status JSON" className="max-h-80 overflow-auto rounded-[5px] bg-[#FBF7EF] p-3 font-mono text-[11px]">{JSON.stringify(status.data, null, 2)}</pre>
+              <SystemStatusView data={status.data} />
             </Panel>
           )}
         </div>
@@ -220,5 +220,58 @@ function DataPanel() {
         {error && <Alert>{error}</Alert>}
       </div>
     </Panel>
+  );
+}
+
+type Obj = Record<string, unknown>;
+const obj = (v: unknown): Obj => (v && typeof v === "object" ? (v as Obj) : {});
+const str = (v: unknown): string => (v === null || v === undefined || v === "" ? "—" : String(v));
+
+function StateBadge({ state }: { state: unknown }) {
+  const s = str(state);
+  const tone = s === "ready" ? "green" : s === "building" ? "ochre" : s === "—" ? "neutral" : "red";
+  return <Badge tone={tone}>{s}</Badge>;
+}
+
+function SystemStatusView({ data }: { data: SystemStatus }) {
+  const corpus = obj(data.corpus);
+  const lexical = obj(data.lexical);
+  const dense = obj(data.dense);
+  const reranker = obj(data.reranker);
+  const rows: [string, React.ReactNode][] = [
+    ["Corpus", `${Number(corpus.documents ?? 0).toLocaleString()} documents · ${Number(corpus.passages ?? 0).toLocaleString()} passages`],
+    ["Fingerprint", <code key="fp" className="font-mono text-[11px]">{str(corpus.fingerprint).slice(0, 16)}</code>],
+    ["Lexical index", <StateBadge key="lex" state={lexical.state} />],
+    [
+      "Dense index",
+      <span key="dense" className="flex flex-wrap items-center gap-1.5">
+        <StateBadge state={dense.state} />
+        <span className="text-[#524B42]">
+          {str(dense.model)} · {str(dense.store)}
+        </span>
+      </span>,
+    ],
+    ["Reranker", reranker.provider === "none" ? "off (fusion order is final)" : `${str(reranker.provider)} · ${str(reranker.model)}`],
+    ["External AI policy", <Badge key="pol" tone={data.external_ai_policy === "deny" ? "green" : "ochre"}>{str(data.external_ai_policy)}</Badge>],
+    ["Environment", `${str(data.environment)}${data.demo_mode ? " · demo mode" : ""}`],
+    ["Engine version", str(data.engine_version)],
+  ];
+  return (
+    <div className="space-y-3">
+      <dl className="grid grid-cols-[minmax(0,9rem)_1fr] gap-x-4 gap-y-2 text-[12.5px]">
+        {rows.map(([k, v]) => (
+          <React.Fragment key={k}>
+            <dt className="text-[#625B50]">{k}</dt>
+            <dd className="min-w-0 break-words text-[#161412]">{v}</dd>
+          </React.Fragment>
+        ))}
+      </dl>
+      <details className="text-[12px]">
+        <summary className="cursor-pointer font-semibold text-[#3B352E]">Full status (JSON)</summary>
+        <pre tabIndex={0} aria-label="System status JSON" className="mt-2 max-h-80 overflow-auto rounded-[5px] bg-[#FBF7EF] p-3 font-mono text-[11px]">
+          {JSON.stringify(data, null, 2)}
+        </pre>
+      </details>
+    </div>
   );
 }

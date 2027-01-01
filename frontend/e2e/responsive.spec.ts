@@ -20,6 +20,16 @@ async function check(page: Page, name: string, width: number) {
     await page.waitForTimeout(400); // let entrance motion settle
     // Public pages scroll the document, so capture it all; the workbench scrolls inside <main>, so capture the viewport.
     const publicPage = name === "landing" || name === "login";
+    if (publicPage) {
+      // Sections animate in when scrolled into view; a full-page capture never scrolls, so walk the page first.
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y < height; y += 600) {
+        await page.evaluate((top) => window.scrollTo(0, top), y);
+        await page.waitForTimeout(150);
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(600);
+    }
     await page.screenshot({ path: `../docs/screenshots/${name}-${width}.png`, fullPage: publicPage });
   }
 }

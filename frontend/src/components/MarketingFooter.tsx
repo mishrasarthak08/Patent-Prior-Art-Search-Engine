@@ -81,7 +81,7 @@ export function MarketingFooter() {
                 { label: "API Docs & Methodology FAQ", href: "/documentation" },
                 { label: "Privacy & Data Governance", href: "/privacy" },
                 { label: "Terms of Service", href: "/terms" },
-                { label: "Provision Evaluation Account", href: "/register", bold: true },
+                { label: "Create an account", href: "/register", bold: true },
               ].map((link) => (
                 <li key={link.href}>
                   <Link

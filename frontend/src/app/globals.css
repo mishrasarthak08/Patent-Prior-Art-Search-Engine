@@ -84,8 +84,14 @@
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-* {
-  border-color: var(--border-subtle);
+/* Default border colour. Kept in the base layer: unlayered CSS outranks every Tailwind utility, so a bare
+   `* { border-color }` here would override border-transparent and every border-[colour] class. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border-subtle);
+  }
 }
 
 html {

@@ -46,7 +46,7 @@ export function ForensicTrustSchematic() {
             <div className="p-5 rounded-[6px] border border-[#CBBFA7] border-l-4 border-l-[#D64928] bg-[#F6F1E7] space-y-3 h-full">
               <div className="flex items-center justify-between font-mono text-xs">
                 <span className="font-bold text-[#A83A1F]">02. PARAGRAPH PROVENANCE</span>
-                <span className="text-[#6E6659]">USPTO / EPO</span>
+                <span className="text-[#6E6659]">EPO XML</span>
               </div>
               <h4 className="font-semibold text-sm text-[#161412]">Bracketed Delimiter Parsing</h4>
               <p className="text-xs text-[#524B42] leading-relaxed">

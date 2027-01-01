@@ -214,7 +214,7 @@ export function AnatomyOfInventionHero() {
             <span className="truncate">FOLIO 01 / ARCHIVAL LITHOGRAPH</span>
           </span>
           <span className="hidden sm:inline text-[#CBBFA7]">PROJECTION: 30° AXONOMETRIC</span>
-          <span className="hidden md:inline text-[#CBBFA7]">CORPORA: USPTO · EPO · WIPO</span>
+          <span className="hidden md:inline text-[#CBBFA7]">CORPUS: EPO · H01M · ENGLISH</span>
         </div>
         <div className="hidden sm:flex items-center gap-3 font-bold text-[#A0DAC1] shrink-0">
           <span>FIG. 1 VERBATIM CLAIM TRACE</span>
